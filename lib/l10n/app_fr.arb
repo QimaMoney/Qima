@@ -1631,5 +1631,8 @@
   "loanSettled": "Enregistré. Le prêt est maintenant cohérent.",
   "loanReview": "{name} : {amount} inexpliqués",
   "helpAccountsStep6Title": "Contrôler un prêt",
-  "helpAccountsStep6Body": "Indiquez le montant financé d’un prêt. Qima le compare au capital remboursé et au restant, et vous interroge sur tout surplus, comme une assurance incluse."
+  "helpAccountsStep6Body": "Indiquez le montant financé d’un prêt. Qima le compare au capital remboursé et au restant, et vous interroge sur tout surplus, comme une assurance incluse.",
+  "entryForeign": "Payé {amount} · 1 {currency} = {rate} {billedIn}",
+  "helpImportStatementStep5Title": "Scans et achats en devises",
+  "helpImportStatementStep5Body": "Un PDF scanné est lu page par page depuis ses images. Un achat en devise garde le montant payé, le montant facturé et les frais de la banque sur une ligne à part."
 }

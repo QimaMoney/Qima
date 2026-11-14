@@ -16,7 +16,8 @@ abstract class TextRecognitionService {
   Future<List<String>?> recognize(String imagePath, List<String> languageTags);
 
   /// A statement PDF, screenshot or photo as pages of positioned text: a
-  /// PDF's own text where it has some, Vision for scanned pages and images.
+  /// PDF's own text where it has some, Vision for scanned pages and images,
+  /// and both for a page whose own text looked jumbled.
   /// Null when the file can't be read.
   Future<List<DocPage>?> readDocument(String path, List<String> languageTags);
 }
@@ -71,7 +72,10 @@ class PlatformTextRecognition implements TextRecognitionService {
       if (pages == null) return null;
       return [
         for (final p in pages)
-          DocPage([for (final t in (p['tokens'] as List? ?? const [])) DocToken.fromJson(t as Map<dynamic, dynamic>)]),
+          DocPage(
+            [for (final t in (p['tokens'] as List? ?? const [])) DocToken.fromJson(t as Map<dynamic, dynamic>)],
+            recognized: p['ocr'] is List ? [for (final t in p['ocr'] as List) DocToken.fromJson(t as Map<dynamic, dynamic>)] : null,
+          ),
       ];
     } on MissingPluginException {
       return null;

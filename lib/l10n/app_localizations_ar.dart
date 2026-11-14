@@ -5784,4 +5784,22 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get helpAccountsStep6Body =>
       'أدخل المبلغ الممول للقرض. تقارنه قيمة بما سددته من الأصل وبالمتبقي، وتسألك عن أي زيادة مثل تأمين مضاف.';
+
+  @override
+  String entryForeign(
+    String amount,
+    String currency,
+    String rate,
+    String billedIn,
+  ) {
+    return 'دُفع $amount · ١ $currency = $rate $billedIn';
+  }
+
+  @override
+  String get helpImportStatementStep5Title =>
+      'المستندات الممسوحة والمشتريات الأجنبية';
+
+  @override
+  String get helpImportStatementStep5Body =>
+      'يُقرأ ملف PDF الممسوح صفحةً صفحة من صوره. وتحتفظ العملية بعملة أجنبية بالمبلغ المدفوع بها، والمبلغ المخصوم، ورسوم البنك في سطر مستقل.';
 }

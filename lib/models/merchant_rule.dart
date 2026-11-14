@@ -61,6 +61,19 @@ class RuleSubject {
     unicode: true,
   );
 
+  /// The name after a payee label ("المستفيد: أحمد علي SA03…" gives
+  /// "أحمد علي"), up to the first figure; empty when there is no label.
+  String get payee {
+    final m = _payee.firstMatch(descriptor);
+    final found = m?[1]?.trim() ?? '';
+    final words = <String>[];
+    for (final w in found.split(RegExp(r'\s+'))) {
+      if (RegExp(r'[\d٠-٩*]').hasMatch(w)) break;
+      words.add(w);
+    }
+    return words.join(' ').trim();
+  }
+
   /// Who a transfer was with: the words after a payee label, else the name.
   String get beneficiary {
     final m = _payee.firstMatch(descriptor);

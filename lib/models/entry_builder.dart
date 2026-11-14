@@ -97,6 +97,18 @@ class EntryBuilder {
           [_line(category, amount, currency: from.currency), _line(from, -amount)],
           merchant: merchant, status: status);
 
+  /// A charge in another currency: [billed] to [category], and the bank's
+  /// [fee] on it to Interest & fees, both paid from [from] in one entry.
+  BookEntry spendWithFee(BookAccount from, BookAccount category, int billed, int fee, DateTime date, {String merchant = ''}) => _entry(
+      EntryTemplate.spend,
+      date,
+      [
+        _line(category, billed, currency: from.currency),
+        if (fee != 0) _line(_interest, fee, currency: from.currency),
+        _line(from, -(billed + fee)),
+      ],
+      merchant: merchant);
+
   /// Salary or other income arriving in [to].
   BookEntry income(BookAccount to, BookAccount category, int amount, DateTime date, {String merchant = ''}) =>
       _entry(EntryTemplate.income, date, [_line(to, amount), _line(category, -amount, currency: to.currency)], merchant: merchant);

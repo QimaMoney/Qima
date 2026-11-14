@@ -1631,5 +1631,8 @@
   "loanSettled": "Registrado. El préstamo ya cuadra.",
   "loanReview": "{name}: {amount} sin explicar",
   "helpAccountsStep6Title": "Revisar un préstamo",
-  "helpAccountsStep6Body": "Indica el importe financiado de un préstamo. Qima lo compara con lo pagado al capital y lo que queda, y te pregunta por cualquier exceso, como un seguro incluido."
+  "helpAccountsStep6Body": "Indica el importe financiado de un préstamo. Qima lo compara con lo pagado al capital y lo que queda, y te pregunta por cualquier exceso, como un seguro incluido.",
+  "entryForeign": "Pagado {amount} · 1 {currency} = {rate} {billedIn}",
+  "helpImportStatementStep5Title": "Escaneos y cargos en divisas",
+  "helpImportStatementStep5Body": "Un PDF escaneado se lee página a página desde sus imágenes. Un cargo en otra divisa guarda lo pagado en ella, lo cobrado y la comisión del banco en su propia línea."
 }

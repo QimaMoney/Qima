@@ -33,7 +33,15 @@ class DocToken extends Equatable {
 
 class DocPage {
   final List<DocToken> tokens;
-  const DocPage(this.tokens);
+
+  /// The same page read from its picture, when its own text looked
+  /// jumbled: the import reads both and keeps the better.
+  final List<DocToken>? recognized;
+
+  const DocPage(this.tokens, {this.recognized});
+
+  /// This page as read from its picture, when it was.
+  DocPage get asRecognized => recognized == null ? this : DocPage(recognized!);
 
   /// A spreadsheet or CSV as pages of cells: each row a line, each column at
   /// its own place across the page, so the same reader handles both.
@@ -77,6 +85,15 @@ class StatementRow extends Equatable {
   /// transaction. Kept for the person to decide, unticked.
   final bool doubtful;
 
+  /// A charge made in another currency: what was paid in it, as the
+  /// statement printed it. [amount] stays what the account was billed.
+  final double? foreignAmount;
+  final String? foreignCurrency;
+
+  /// The bank's fee on that charge, printed as a row of its own and folded
+  /// into this one: [amount] includes it.
+  final double? fxFee;
+
   const StatementRow({
     required this.date,
     required this.description,
@@ -88,6 +105,9 @@ class StatementRow extends Equatable {
     this.balance,
     this.line,
     this.doubtful = false,
+    this.foreignAmount,
+    this.foreignCurrency,
+    this.fxFee,
   });
 
   bool get isIn => amount > 0;
@@ -103,10 +123,23 @@ class StatementRow extends Equatable {
         balance: balance,
         line: line,
         doubtful: doubtful,
+        foreignAmount: foreignAmount,
+        foreignCurrency: foreignCurrency,
+        fxFee: fxFee,
       );
 
   StatementRow copyWith(
-          {DateTime? date, bool? dateGuessed, String? description, double? amount, bool? signGuessed, String? currency, double? balance, bool? doubtful}) =>
+          {DateTime? date,
+          bool? dateGuessed,
+          String? description,
+          double? amount,
+          bool? signGuessed,
+          String? currency,
+          double? balance,
+          bool? doubtful,
+          double? foreignAmount,
+          String? foreignCurrency,
+          double? fxFee}) =>
       StatementRow(
         date: date ?? this.date,
         description: description ?? this.description,
@@ -118,10 +151,13 @@ class StatementRow extends Equatable {
         balance: balance ?? this.balance,
         line: line,
         doubtful: doubtful ?? this.doubtful,
+        foreignAmount: foreignAmount ?? this.foreignAmount,
+        foreignCurrency: foreignCurrency ?? this.foreignCurrency,
+        fxFee: fxFee ?? this.fxFee,
       );
 
   @override
-  List<Object?> get props => [date, dateGuessed, description, detail, amount, signGuessed, currency, balance, line, doubtful];
+  List<Object?> get props => [date, dateGuessed, description, detail, amount, signGuessed, currency, balance, line, doubtful, foreignAmount, foreignCurrency, fxFee];
 
   @override
   String toString() => 'StatementRow(${date.toIso8601String().substring(0, 10)}, $description, $amount ${currency ?? ''})';
@@ -978,6 +1014,8 @@ class StatementReader {
           dateGuessed: date == null,
           description: text,
           detail: foreign == null ? '' : '${foreign.major.toStringAsFixed(2)} ${foreign.currency}',
+          foreignAmount: foreign?.major,
+          foreignCurrency: foreign?.currency,
           amount: (money?.major ?? 0) * sign,
           signGuessed: signGuessed,
           currency: ccy,
@@ -1024,6 +1062,38 @@ class StatementReader {
     return start.length >= 2 ? start : run(line.cells.reversed);
   }
 
+  /// The bank's fee on a foreign-currency charge, printed as a row of its
+  /// own, folded into that charge: the nearest earlier foreign charge going
+  /// the same way within three days that has no fee yet. The charge's
+  /// amount then includes the fee, so the statement still adds up; a fee
+  /// with no such charge stays a row.
+  static List<StatementRow> withFxFees(List<StatementRow> rows) {
+    if (!rows.any((r) => _fxFeeWords.hasMatch(r.description))) return rows;
+    final out = <StatementRow>[];
+    for (final r in rows) {
+      if (_fxFeeWords.hasMatch(r.description) && r.foreignAmount == null) {
+        final at = out.lastIndexWhere((c) =>
+            c.foreignAmount != null && c.fxFee == null && c.amount.sign == r.amount.sign && c.date.difference(r.date).inDays.abs() <= 3);
+        if (at >= 0) {
+          final c = out[at];
+          out[at] = c.copyWith(amount: c.amount + r.amount, fxFee: r.amount.abs(), balance: r.balance ?? c.balance);
+          continue;
+        }
+      }
+      out.add(r);
+    }
+    return out;
+  }
+
+  static final _fxFeeWords = RegExp(
+    r'(?:foreign|international|intl|cross[- ]?border|currency|fx|exchange|conversion)[^\n]{0,20}\b(?:fee|charge|commission)|'
+    r'(?:fee|charge|commission)[^\n]{0,12}(?:foreign|international|intl|currency|fx)|'
+    r'رسوم[^\n]{0,20}(?:دولية|الدولية|عملة|العملة|أجنبية|الأجنبية|تحويل العملة|صرف)|عمولة[^\n]{0,20}(?:دولية|عملة|أجنبية|صرف)|'
+    r'frais[^\n]{0,20}(?:change|étranger|etranger|devise)|comisi[oó]n[^\n]{0,20}(?:divisa|cambio|extranjer|internacional)',
+    caseSensitive: false,
+    unicode: true,
+  );
+
   /// Rows read without columns whose figures are a foreign amount and then
   /// another figure, in a list whose rows carry no balance: the other
   /// figure is the amount in the statement's own currency (card rows), not
@@ -1046,6 +1116,8 @@ class StatementReader {
                 signGuessed: r.signGuessed,
                 line: r.line,
                 doubtful: r.doubtful,
+                foreignAmount: r.amount.abs(),
+                foreignCurrency: r.currency,
               ),
     ];
   }
@@ -1507,7 +1579,7 @@ class StatementReader {
     // Only when the rows found are that one transaction read in pieces; a
     // short list with a "Total" line under it keeps its rows.
     if (single != null && (rows.isEmpty || rows.any((r) => _same(r.amount.abs(), single.$1.single.amount.abs())))) return single;
-    rows = _beforeOpeningDoubtful(_undatedDoubtful(rows, bubbles), pageLines);
+    rows = withFxFees(_beforeOpeningDoubtful(_undatedDoubtful(rows, bubbles), pageLines));
     var facts = this.facts(pages, rows);
     final settled = _lastFromClosing(rows, facts);
     if (!identical(settled, rows)) {

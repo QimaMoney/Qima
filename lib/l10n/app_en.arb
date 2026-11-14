@@ -3538,5 +3538,9 @@
   "loanReview": "{name}: {amount} unexplained",
   "@loanReview": {"placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}}},
   "helpAccountsStep6Title": "Check a loan",
-  "helpAccountsStep6Body": "Give a loan the amount financed. Qima compares it with what you paid toward the principal and what is left, and asks about anything more, such as bundled insurance."
+  "helpAccountsStep6Body": "Give a loan the amount financed. Qima compares it with what you paid toward the principal and what is left, and asks about anything more, such as bundled insurance.",
+  "entryForeign": "Paid {amount} · 1 {currency} = {rate} {billedIn}",
+  "@entryForeign": {"placeholders": {"amount": {"type": "String"}, "currency": {"type": "String"}, "rate": {"type": "String"}, "billedIn": {"type": "String"}}},
+  "helpImportStatementStep5Title": "Scans and foreign charges",
+  "helpImportStatementStep5Body": "A scanned PDF is read page by page from its pictures. A charge in another currency keeps what you paid in it, what you were billed and the bank’s fee as its own line."
 }

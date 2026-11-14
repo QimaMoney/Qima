@@ -95,6 +95,16 @@ class EntryDetailScreen extends StatelessWidget {
                   if (fromHoldings) Text(l10n.entryFromHoldings, key: const ValueKey('entryFromHoldings'), style: TextStyle(color: colors.textTertiary)),
                   if (originalText(entry) case final original?)
                     Text(l10n.entryOriginal(original), key: const ValueKey('entryOriginal'), style: TextStyle(color: colors.textTertiary, fontSize: 13)),
+                  if (entry.foreign case final f?)
+                    if (entry.lines.where((l) => book.accounts[l.accountId]?.side.onBalanceSheet ?? false).firstOrNull?.currency case final billedIn?)
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text(
+                          l10n.entryForeign(minorText(f.amount, f.currency, hidden: hidden), f.currency, f.rate(billedIn).toStringAsFixed(4), billedIn),
+                          key: const ValueKey('entryForeign'),
+                          style: TextStyle(color: colors.textTertiary, fontSize: 13),
+                        ),
+                      ),
                   if (entry.business) Text(l10n.entryBusiness, key: const ValueKey('entryBusinessLabel'), style: TextStyle(color: colors.brandText, fontSize: 13)),
                   if (entry.note.isNotEmpty) ...[
                     const SizedBox(height: DS.spaceXS),
