@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'book_account.dart' show dayFromJson, dayToJson;
+import 'merchant_rule.dart';
 import 'message_shape.dart';
 import 'syncable.dart';
 
@@ -88,6 +89,12 @@ class MoneySettings extends Equatable implements Syncable {
   /// to a category id). Imports use them first; Categories lists them.
   final Map<String, String> categoryRules;
 
+  /// What the person taught about merchants (Categories › Rules): an alias,
+  /// a category and the business flag, by what a transaction says. Newest
+  /// first; the first rule that sets something wins. Used before
+  /// [categoryRules].
+  final List<MerchantRule> merchantRules;
+
   /// The account each bank message sender's messages went to, by
   /// `senderKey`, learned on the review screen.
   final Map<String, String> messageSenders;
@@ -113,6 +120,7 @@ class MoneySettings extends Equatable implements Syncable {
     this.valueReviewMonths = 6,
     this.importedHashes = const [],
     this.categoryRules = const {},
+    this.merchantRules = const [],
     this.messageSenders = const {},
     this.messageShapes = const [],
     this.autoAddMessages = false,
@@ -161,6 +169,7 @@ class MoneySettings extends Equatable implements Syncable {
     int? valueReviewMonths,
     List<String>? importedHashes,
     Map<String, String>? categoryRules,
+    List<MerchantRule>? merchantRules,
     Map<String, String>? messageSenders,
     List<MessageShape>? messageShapes,
     bool? autoAddMessages,
@@ -176,6 +185,7 @@ class MoneySettings extends Equatable implements Syncable {
         valueReviewMonths: valueReviewMonths ?? this.valueReviewMonths,
         importedHashes: importedHashes ?? this.importedHashes,
         categoryRules: categoryRules ?? this.categoryRules,
+        merchantRules: merchantRules ?? this.merchantRules,
         messageSenders: messageSenders ?? this.messageSenders,
         messageShapes: messageShapes ?? this.messageShapes,
         autoAddMessages: autoAddMessages ?? this.autoAddMessages,
@@ -194,6 +204,7 @@ class MoneySettings extends Equatable implements Syncable {
         'valueReviewMonths': valueReviewMonths,
         if (importedHashes.isNotEmpty) 'imported': importedHashes,
         if (categoryRules.isNotEmpty) 'categoryRules': categoryRules,
+        if (merchantRules.isNotEmpty) 'merchantRules': [for (final r in merchantRules) r.toJson()],
         if (messageSenders.isNotEmpty) 'messageSenders': messageSenders,
         if (messageShapes.isNotEmpty) 'messageShapes': [for (final s in messageShapes) s.toJson()],
         if (autoAddMessages) 'autoAddMessages': true,
@@ -212,6 +223,7 @@ class MoneySettings extends Equatable implements Syncable {
       valueReviewMonths: (json['valueReviewMonths'] as num?)?.toInt() ?? 6,
       importedHashes: names('imported'),
       categoryRules: {for (final e in ((json['categoryRules'] as Map?) ?? const {}).entries) e.key as String: e.value as String},
+      merchantRules: [for (final r in (json['merchantRules'] as List? ?? const [])) ?MerchantRule.fromJson(r)],
       messageSenders: {for (final e in ((json['messageSenders'] as Map?) ?? const {}).entries) e.key as String: e.value as String},
       messageShapes: [for (final s in (json['messageShapes'] as List? ?? const [])) ?MessageShape.fromJson(s)],
       autoAddMessages: json['autoAddMessages'] as bool? ?? false,
@@ -221,7 +233,7 @@ class MoneySettings extends Equatable implements Syncable {
 
   @override
   List<Object?> get props => [features, homeOrder, hiddenCards, budgets, budgetCurrency, seenWhatsNew, valueReviewMonths, importedHashes, categoryRules,
-        messageSenders, messageShapes, autoAddMessages, askedBankMessages];
+        merchantRules, messageSenders, messageShapes, autoAddMessages, askedBankMessages];
 }
 
 /// How often a planned payment comes back.

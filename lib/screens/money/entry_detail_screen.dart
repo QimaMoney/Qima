@@ -7,6 +7,7 @@ import '../../blocs/money_cubit.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/book_account.dart';
 import '../../models/book_entry.dart';
+import '../../models/categorizer.dart';
 import '../../theme/design_system.dart';
 import '../../theme/money_labels.dart';
 import '../../theme/qima_colors.dart';
@@ -15,6 +16,7 @@ import '../../widgets/money_widgets.dart';
 import '../../theme/help_topics.dart';
 import '../../widgets/help_button.dart';
 import 'entry_editor_screen.dart';
+import 'rules_screens.dart';
 
 /// One transaction: what it was, and How it adds up (14.8), its lines in
 /// words. People never see "debit" or "credit".
@@ -91,6 +93,9 @@ class EntryDetailScreen extends StatelessWidget {
                   Text(DateFormat.yMMMMEEEEd(locale).format(entry.date), style: TextStyle(color: colors.textSecondary)),
                   if (!entry.counts) Text(l10n.entryDeclinedHelp, style: TextStyle(color: colors.textTertiary)),
                   if (fromHoldings) Text(l10n.entryFromHoldings, key: const ValueKey('entryFromHoldings'), style: TextStyle(color: colors.textTertiary)),
+                  if (originalText(entry) case final original?)
+                    Text(l10n.entryOriginal(original), key: const ValueKey('entryOriginal'), style: TextStyle(color: colors.textTertiary, fontSize: 13)),
+                  if (entry.business) Text(l10n.entryBusiness, key: const ValueKey('entryBusinessLabel'), style: TextStyle(color: colors.brandText, fontSize: 13)),
                   if (entry.note.isNotEmpty) ...[
                     const SizedBox(height: DS.spaceXS),
                     Text(entry.note, style: TextStyle(color: colors.textSecondary)),
@@ -98,6 +103,10 @@ class EntryDetailScreen extends StatelessWidget {
                 ],
               ),
             ),
+            if (entry.counts && !fromHoldings && entry.template != EntryTemplate.opening) ...[
+              const SizedBox(height: DS.spaceMD),
+              _NameAndCategory(entry: entry),
+            ],
             // A spend that was really a loan or a repayment, or an income
             // that was: the same transaction becomes that, kept in place.
             if (entry.counts && (entry.template == EntryTemplate.spend || entry.template == EntryTemplate.income)) ...[
@@ -282,6 +291,97 @@ class _AllTransactionsScreenState extends State<AllTransactionsScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The text a renamed or aliased entry arrived as, when its name now
+/// differs from it; null otherwise.
+String? originalText(BookEntry e) {
+  final raw = e.rawMerchant.trim();
+  if (raw.isEmpty || e.merchant.trim().isEmpty) return null;
+  final first = raw.split(' · ').first.trim();
+  return first == e.merchant.trim() ? null : raw;
+}
+
+/// Rename, change the category, or mark business or personal; each change
+/// offers to become a rule for every transaction like it.
+class _NameAndCategory extends StatelessWidget {
+  final BookEntry entry;
+
+  const _NameAndCategory({required this.entry});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final money = context.read<MoneyCubit>();
+    final book = money.state.book;
+    final category = Categorizer.categoryOf(entry, book);
+    return MoneySection(
+      key: const ValueKey('entryNameAndCategory'),
+      title: l10n.entryNameAndCategory,
+      children: [
+        MoneyRow(
+          key: const ValueKey('entryRename'),
+          icon: Icons.drive_file_rename_outline,
+          title: l10n.entryRename,
+          subtitle: entry.merchant.isEmpty ? null : entry.merchant,
+          onTap: () async {
+            final name = await showDialog<String>(
+              context: context,
+              builder: (_) => NamePrompt(title: l10n.entryRename, initial: entry.merchant, fieldKey: const ValueKey('entryRenameField')),
+            );
+            if (name == null || name.isEmpty || name == entry.merchant || !context.mounted) return;
+            await money.renameEntry(entry.id, name);
+            if (context.mounted) offerRule(context, entry, name: name);
+          },
+        ),
+        if (category != null)
+          MoneyRow(
+            key: const ValueKey('entryChangeCategory'),
+            icon: MoneyIcons.account(category),
+            title: l10n.entryChangeCategory,
+            subtitle: l10n.accountName(category),
+            onTap: () async {
+              final options = [
+                for (final c in money.state.categories(category.side))
+                  if (!Categorizer.isUncategorized(c.id)) c,
+              ];
+              final picked = await showModalBottomSheet<BookAccount>(
+                context: context,
+                showDragHandle: true,
+                isScrollControlled: true,
+                useSafeArea: true,
+                builder: (sheet) => SafeArea(
+                  child: ListView(shrinkWrap: true, children: [
+                    for (final c in options)
+                      ListTile(
+                        key: ValueKey('entryCategory-${c.id}'),
+                        leading: Icon(MoneyIcons.account(c)),
+                        title: Text(l10n.accountName(c)),
+                        trailing: c.id == category.id ? Icon(Icons.check, color: sheet.colors.brandText) : null,
+                        onTap: () => Navigator.of(sheet).pop(c),
+                      ),
+                  ]),
+                ),
+              );
+              if (picked == null || picked.id == category.id || !context.mounted) return;
+              await money.answer([entry.id], categoryId: picked.id);
+              if (context.mounted) offerRule(context, entry, categoryId: picked.id);
+            },
+          ),
+        SwitchListTile(
+          key: const ValueKey('entryBusiness'),
+          secondary: const Icon(Icons.business_center_outlined),
+          title: Text(l10n.entryBusiness),
+          subtitle: Text(l10n.entryBusinessHint),
+          value: entry.business,
+          onChanged: (v) async {
+            await money.setBusiness([entry.id], v);
+            if (context.mounted) offerRule(context, entry, business: v);
+          },
+        ),
+      ],
     );
   }
 }

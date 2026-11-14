@@ -1,6 +1,7 @@
 import 'book.dart';
 import 'book_account.dart';
 import 'book_entry.dart';
+import 'merchant_rule.dart';
 
 /// Where a category guess came from.
 enum CategorySource {
@@ -49,10 +50,13 @@ class UncategorizedGroup {
 class Categorizer {
   final Book book;
   final Map<String, String> rules;
+
+  /// The person's merchant rules, consulted before [rules].
+  final List<MerchantRule> learned;
   final Map<String, Map<String, int>> _counts = {};
   final Map<String, Map<String, DateTime>> _latest = {};
 
-  Categorizer(this.book, {this.rules = const {}}) {
+  Categorizer(this.book, {this.rules = const {}, this.learned = const []}) {
     for (final e in book.entries) {
       if (!e.counts) continue;
       final category = categoryOf(e, book);
@@ -78,11 +82,18 @@ class Categorizer {
 
   /// The category for [text] (a statement row's name, with its [detail]
   /// when the name gives no merchant):
-  /// 1. the person's rule for the merchant,
+  /// 1. the person's rule for the merchant: a merchant rule matching the
+  ///    text first, then the category picked for its merchant key,
   /// 2. what most of their entries for it use (the latest wins a tie),
   /// 3. a known word, from [keywords],
   /// 4. Uncategorized.
   CategoryGuess guess(String text, {required bool isIn, String detail = '', Map<String, List<String>> keywords = const {}, bool Function(String id)? isIncomeKeyword}) {
+    if (learned.isNotEmpty) {
+      final subject = RuleSubject(
+          merchant: text.isNotEmpty ? text : detail, descriptor: [text, detail].where((s) => s.isNotEmpty).join(' · '), isIn: isIn);
+      final ruled = RuleEngine.outcome(learned, subject, usable: (id) => _usable(id, isIn)).categoryId;
+      if (ruled != null) return CategoryGuess(ruled, CategorySource.rule);
+    }
     var key = merchantKey(text);
     if (key.isEmpty) key = merchantKey(detail);
     if (key.isNotEmpty) {
