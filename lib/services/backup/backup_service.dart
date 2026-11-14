@@ -21,6 +21,7 @@ import '../../models/zakat.dart';
 import '../../models/book_account.dart';
 import '../../models/book_entry.dart';
 import '../../models/money_settings.dart';
+import '../../models/reconciliation.dart';
 import '../alerts_store.dart';
 import '../book_store.dart';
 import '../custom_instrument_store.dart';
@@ -169,6 +170,7 @@ class BackupService {
             'entries': [for (final r in await book.entries.exportRecords()) r.toJson()],
             'recurring': [for (final r in await book.recurring.exportRecords()) r.toJson()],
             'settings': [for (final r in await book.settings.exportRecords()) r.toJson()],
+            'snapshots': [for (final r in await book.snapshots.exportRecords()) r.toJson()],
           };
 
     return BackupPayload(
@@ -392,6 +394,7 @@ class BackupService {
     await book.accounts.importRecords(_decodeRecords(data['accounts'] ?? const [], BookAccount.fromJson), replace: replace);
     await book.entries.importRecords(_decodeRecords(data['entries'] ?? const [], BookEntry.fromJson), replace: replace);
     await book.recurring.importRecords(_decodeRecords(data['recurring'] ?? const [], RecurringPayment.fromJson), replace: replace);
+    await book.snapshots.importRecords(_decodeRecords(data['snapshots'] ?? const [], BalanceSnapshot.fromJson), replace: replace);
     final settings = _decodeRecords(data['settings'] ?? const [], MoneySettings.fromJson);
     // Money's settings are one record: a merge keeps the newer copy, a
     // replace takes the backup's only if it has one.

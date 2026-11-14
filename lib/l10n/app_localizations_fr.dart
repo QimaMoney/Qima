@@ -5508,4 +5508,161 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get helpAskMeStep3Body =>
       'Activez Retenir mes réponses : chacune devient une règle et le prochain import ne redemande pas.';
+
+  @override
+  String get reconcileTitle => 'Contrôles de solde';
+
+  @override
+  String get reconcileAdd => 'Ajouter le solde de la banque';
+
+  @override
+  String get reconcileEmpty => 'Aucun solde contrôlé';
+
+  @override
+  String get reconcileEmptyBody =>
+      'Ajoutez le solde affiché par l’app ou le relevé de votre banque. Qima calcule ce qu’il attendait ce jour-là et explique l’écart.';
+
+  @override
+  String get reconcileSourceManual => 'Saisi';
+
+  @override
+  String get reconcileSourceScreenshot => 'Capture d’écran';
+
+  @override
+  String get reconcileSourceStatement => 'Relevé';
+
+  @override
+  String reconcileOn(String date, String source) {
+    return '$date · $source';
+  }
+
+  @override
+  String reconcileStart(String date) {
+    return 'Solde de clôture du relevé, $date';
+  }
+
+  @override
+  String get reconcileOpening => 'Solde d’ouverture';
+
+  @override
+  String get reconcileCharges => 'Dépenses depuis';
+
+  @override
+  String get reconcilePayments => 'Paiements et remboursements depuis';
+
+  @override
+  String get reconcileMoneyIn => 'Entrées depuis';
+
+  @override
+  String get reconcileMoneyOut => 'Sorties depuis';
+
+  @override
+  String get reconcilePending => 'Opérations en attente';
+
+  @override
+  String get reconcileExpected => 'Qima attend';
+
+  @override
+  String get reconcileBankShows => 'La banque affiche';
+
+  @override
+  String get reconcileGap => 'Écart';
+
+  @override
+  String get reconcileStatusResolved => 'Résolu';
+
+  @override
+  String get reconcileStatusExplained => 'Expliqué, non confirmé';
+
+  @override
+  String get reconcileStatusOpen => 'Ouvert';
+
+  @override
+  String get reconcileLikely => 'Explication probable';
+
+  @override
+  String get reconcileSmall => 'Un petit écart, sans doute un arrondi.';
+
+  @override
+  String get reconcileReasonPending =>
+      'En attente ; la banque ne la compte peut-être pas encore';
+
+  @override
+  String get reconcileReasonNotPosted => 'Comptabilisée après ce jour';
+
+  @override
+  String get reconcileReasonEarly =>
+      'Datée juste après ; la banque l’affiche peut-être déjà';
+
+  @override
+  String get reconcileReasonFee => 'Des frais peut-être pas encore prélevés';
+
+  @override
+  String get reconcileReasonFxFee => 'Frais de change, facturés à part';
+
+  @override
+  String get reconcileReasonRefund => 'Remboursement pas encore crédité';
+
+  @override
+  String reconcileLeft(String amount) {
+    return '$amount encore inexpliqués';
+  }
+
+  @override
+  String get reconcileConfirm => 'C’est bien ça';
+
+  @override
+  String get reconcileBook => 'Enregistrer l’écart';
+
+  @override
+  String get reconcileBookedNote =>
+      'L’écart est enregistré : vos comptes correspondent à la banque.';
+
+  @override
+  String get reconcileBookedEntry => 'Voir l’écriture';
+
+  @override
+  String get reconcileReopen => 'Rouvrir';
+
+  @override
+  String get reconcileHistory => 'Historique';
+
+  @override
+  String get reconcileDelete => 'Supprimer ce contrôle';
+
+  @override
+  String get reconcileDeleteMessage =>
+      'Seul le solde ajouté est supprimé ; rien d’enregistré ne change.';
+
+  @override
+  String get helpReconcileSummary =>
+      'Comparez un compte au solde affiché par la banque et voyez ce qui explique l’écart.';
+
+  @override
+  String get helpReconcileStep1Title => 'Ajoutez le solde de la banque';
+
+  @override
+  String get helpReconcileStep1Body =>
+      'Saisissez-le ou importez un relevé ou une capture : son solde de clôture est gardé ici.';
+
+  @override
+  String get helpReconcileStep2Title => 'Ce que Qima attend';
+
+  @override
+  String get helpReconcileStep2Body =>
+      'Le solde du dernier relevé, plus ce qui a été comptabilisé depuis, moins les paiements et remboursements, plus les opérations en attente.';
+
+  @override
+  String get helpReconcileStep3Title => 'L’explication probable';
+
+  @override
+  String get helpReconcileStep3Body =>
+      'Qima cherche le moins d’opérations en attente ou non comptabilisées, de frais, de frais de change et de remboursements dont la somme fait l’écart.';
+
+  @override
+  String get helpReconcileStep4Title => 'Régler l’écart';
+
+  @override
+  String get helpReconcileStep4Body =>
+      'Confirmez l’explication ou enregistrez l’écart comme opération ou comme solde d’ouverture modifié. Chaque contrôle reste dans l’historique.';
 }

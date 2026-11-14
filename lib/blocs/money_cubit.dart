@@ -12,6 +12,7 @@ import '../models/deterministic_uuid.dart';
 import '../models/entry_builder.dart';
 import '../models/holding_transaction.dart';
 import '../models/merchant_rule.dart';
+import '../models/reconciliation.dart';
 import '../models/money.dart';
 import '../models/money_analysis.dart';
 import '../models/message_shape.dart';
@@ -34,12 +35,16 @@ class MoneyState extends Equatable {
   final List<RecurringPayment> recurring;
   final MoneySettings settings;
 
+  /// Balances the bank showed, to check the book against.
+  final List<BalanceSnapshot> snapshots;
+
   MoneyState({
     this.loaded = false,
     this.accounts = const [],
     this.entries = const [],
     this.recurring = const [],
     this.settings = const MoneySettings(),
+    this.snapshots = const [],
   });
 
   late final Book book = Book(accounts, entries);
@@ -90,6 +95,7 @@ class MoneyState extends Equatable {
     List<BookEntry>? entries,
     List<RecurringPayment>? recurring,
     MoneySettings? settings,
+    List<BalanceSnapshot>? snapshots,
   }) =>
       MoneyState(
         loaded: loaded ?? this.loaded,
@@ -97,10 +103,14 @@ class MoneyState extends Equatable {
         entries: entries ?? this.entries,
         recurring: recurring ?? this.recurring,
         settings: settings ?? this.settings,
+        snapshots: snapshots ?? this.snapshots,
       );
 
+  /// [accountId]'s checked balances against the book, newest first.
+  List<BalanceCheck> reconciliations(String accountId) => Reconciler.history(book, snapshots, accountId);
+
   @override
-  List<Object?> get props => [loaded, accounts, entries, recurring, settings];
+  List<Object?> get props => [loaded, accounts, entries, recurring, settings, snapshots];
 }
 
 /// Raised when an entry would not balance or posts somewhere it can't.
@@ -143,8 +153,9 @@ class MoneyCubit extends Cubit<MoneyState> {
     final entries = await store.entries.load();
     final recurring = await store.recurring.load();
     final settings = await store.loadSettings();
+    final snapshots = await store.snapshots.load();
     if (isClosed) return;
-    emit(state.copyWith(loaded: true, accounts: accounts, entries: entries, recurring: recurring, settings: settings));
+    emit(state.copyWith(loaded: true, accounts: accounts, entries: entries, recurring: recurring, settings: settings, snapshots: snapshots));
   }
 
   /// Reloads the one store whose cloud key changed on another device.
@@ -159,10 +170,56 @@ class MoneyCubit extends Cubit<MoneyState> {
       case BookStore.recurringKey:
         final r = await store.recurring.adoptCloudChanges();
         if (r != null && !isClosed) emit(state.copyWith(recurring: r));
+      case BookStore.snapshotsKey:
+        final s = await store.snapshots.adoptCloudChanges();
+        if (s != null && !isClosed) emit(state.copyWith(snapshots: s));
       case BookStore.settingsKey:
         final s = await store.settings.adoptCloudChanges();
         if (s != null && !isClosed) emit(state.copyWith(settings: s.isEmpty ? const MoneySettings() : s.first));
     }
+  }
+
+  // -------------------------------------------------------------------
+  // Balance checks
+  // -------------------------------------------------------------------
+
+  /// Keeps a balance the bank showed. One per account, day and source: a
+  /// second statement for the same day replaces the first.
+  Future<void> saveSnapshot(BalanceSnapshot snapshot) async {
+    final same = state.snapshots.where((s) =>
+        s.id != snapshot.id && s.accountId == snapshot.accountId && s.source == snapshot.source && snapshot.source == SnapshotSource.statement && s.date.year == snapshot.date.year && s.date.month == snapshot.date.month && s.date.day == snapshot.date.day);
+    for (final s in same.toList()) {
+      await store.snapshots.delete(s.id);
+    }
+    final list = await store.snapshots.upsert(snapshot);
+    if (!isClosed) emit(state.copyWith(snapshots: list));
+  }
+
+  Future<void> deleteSnapshot(String id) async {
+    final list = await store.snapshots.delete(id);
+    if (!isClosed) emit(state.copyWith(snapshots: list));
+  }
+
+  /// The person says the suggested explanation, or the gap as it is, is
+  /// right; or, with [resolved] false, that it is open again.
+  Future<void> confirmSnapshot(String id, {bool resolved = true}) async {
+    final s = state.snapshots.where((x) => x.id == id).firstOrNull;
+    if (s == null) return;
+    await saveSnapshot(s.copyWith(resolution: resolved ? SnapshotResolution.confirmed : SnapshotResolution.none, clearBooked: true));
+  }
+
+  /// Books [id]'s whole gap the way the person chose, dated on the
+  /// snapshot's day, so the book agrees with what the bank showed.
+  Future<BookEntry?> bookDifference(String id, BalanceWay way) async {
+    final s = state.snapshots.where((x) => x.id == id).firstOrNull;
+    final account = s == null ? null : state.book.accounts[s.accountId];
+    if (s == null || account == null) return null;
+    final r = Reconciler.of(state.book, s, state.snapshots);
+    final e = builder.balanceBy(way, book: state.book, account: account, tracked: r.expected, target: s.amount, date: s.date);
+    if (e == null) return null;
+    await saveEntry(e);
+    await saveSnapshot(s.copyWith(resolution: SnapshotResolution.booked, bookedEntryId: e.id));
+    return e;
   }
 
   // -------------------------------------------------------------------

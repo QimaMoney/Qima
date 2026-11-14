@@ -5497,4 +5497,159 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get helpAskMeStep3Body =>
       'فعّل «تذكّر إجاباتي» فتصبح كل إجابة قاعدة، فلا يسألك الاستيراد التالي مجددًا.';
+
+  @override
+  String get reconcileTitle => 'مطابقة الرصيد';
+
+  @override
+  String get reconcileAdd => 'أضف رصيد البنك';
+
+  @override
+  String get reconcileEmpty => 'لم يُطابق أي رصيد بعد';
+
+  @override
+  String get reconcileEmptyBody =>
+      'أضف الرصيد الذي يظهر في تطبيق البنك أو الكشف. تحسب قيمة ما توقعته في ذلك اليوم وتشرح أي فرق.';
+
+  @override
+  String get reconcileSourceManual => 'مُدخل يدويًا';
+
+  @override
+  String get reconcileSourceScreenshot => 'لقطة شاشة';
+
+  @override
+  String get reconcileSourceStatement => 'كشف حساب';
+
+  @override
+  String reconcileOn(String date, String source) {
+    return '$date · $source';
+  }
+
+  @override
+  String reconcileStart(String date) {
+    return 'الرصيد الختامي للكشف، $date';
+  }
+
+  @override
+  String get reconcileOpening => 'الرصيد الافتتاحي';
+
+  @override
+  String get reconcileCharges => 'المشتريات منذ ذلك';
+
+  @override
+  String get reconcilePayments => 'السدادات والمستردات منذ ذلك';
+
+  @override
+  String get reconcileMoneyIn => 'الوارد منذ ذلك';
+
+  @override
+  String get reconcileMoneyOut => 'الصادر منذ ذلك';
+
+  @override
+  String get reconcilePending => 'مبالغ معلّقة';
+
+  @override
+  String get reconcileExpected => 'تتوقع قيمة';
+
+  @override
+  String get reconcileBankShows => 'يُظهر البنك';
+
+  @override
+  String get reconcileGap => 'الفرق';
+
+  @override
+  String get reconcileStatusResolved => 'تمت التسوية';
+
+  @override
+  String get reconcileStatusExplained => 'له تفسير، لم يُؤكَّد';
+
+  @override
+  String get reconcileStatusOpen => 'مفتوح';
+
+  @override
+  String get reconcileLikely => 'التفسير الأرجح';
+
+  @override
+  String get reconcileSmall => 'فرق صغير، غالبًا بسبب التقريب.';
+
+  @override
+  String get reconcileReasonPending => 'معلّقة؛ قد لا يحتسبها البنك بعد';
+
+  @override
+  String get reconcileReasonNotPosted => 'تُقيَّد بعد هذا اليوم';
+
+  @override
+  String get reconcileReasonEarly =>
+      'مؤرخة بعده بقليل؛ قد يُظهرها البنك بالفعل';
+
+  @override
+  String get reconcileReasonFee => 'رسوم ربما لم يخصمها البنك بعد';
+
+  @override
+  String get reconcileReasonFxFee => 'رسوم العملة الأجنبية، تُحتسب منفصلة';
+
+  @override
+  String get reconcileReasonRefund => 'مبلغ مسترد لم يُضَف بعد';
+
+  @override
+  String reconcileLeft(String amount) {
+    return '$amount ما زال بلا تفسير';
+  }
+
+  @override
+  String get reconcileConfirm => 'هذا هو السبب';
+
+  @override
+  String get reconcileBook => 'سجّل الفرق';
+
+  @override
+  String get reconcileBookedNote => 'سُجّل الفرق، فأصبح الدفتر مطابقًا للبنك.';
+
+  @override
+  String get reconcileBookedEntry => 'اعرض ما سُجّل';
+
+  @override
+  String get reconcileReopen => 'أعد فتحه';
+
+  @override
+  String get reconcileHistory => 'السجل';
+
+  @override
+  String get reconcileDelete => 'احذف هذه المطابقة';
+
+  @override
+  String get reconcileDeleteMessage =>
+      'يُحذف الرصيد الذي أضفته فقط؛ ولا يتغير شيء مما سُجّل.';
+
+  @override
+  String get helpReconcileSummary =>
+      'طابق الحساب مع الرصيد الذي يُظهره البنك، واعرف ما يفسّر أي فرق.';
+
+  @override
+  String get helpReconcileStep1Title => 'أضف رصيد البنك';
+
+  @override
+  String get helpReconcileStep1Body =>
+      'اكتبه، أو استورد كشفًا أو لقطة شاشة: يُحفظ رصيدها الختامي هنا تلقائيًا.';
+
+  @override
+  String get helpReconcileStep2Title => 'ما تتوقعه قيمة';
+
+  @override
+  String get helpReconcileStep2Body =>
+      'الرصيد الختامي لآخر كشف، مضافًا إليه ما قُيّد بعده، مطروحًا منه السدادات والمستردات، مضافًا إليه المبالغ المعلّقة.';
+
+  @override
+  String get helpReconcileStep3Title => 'التفسير الأرجح';
+
+  @override
+  String get helpReconcileStep3Body =>
+      'تبحث قيمة عن أقل عدد من المبالغ المعلّقة أو غير المقيدة والرسوم ورسوم العملة والمستردات التي يساوي مجموعها الفرق.';
+
+  @override
+  String get helpReconcileStep4Title => 'سوِّ الفرق';
+
+  @override
+  String get helpReconcileStep4Body =>
+      'أكّد التفسير، أو سجّل الفرق كعملية أو كتعديل للرصيد الافتتاحي. تبقى كل مطابقة في السجل.';
 }

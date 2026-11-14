@@ -8,6 +8,8 @@ import 'package:qima/models/categorizer.dart';
 import 'package:qima/models/merchant_rule.dart';
 import 'package:qima/models/minor_units.dart';
 import 'package:qima/models/money.dart';
+import 'package:qima/models/entry_builder.dart';
+import 'package:qima/models/reconciliation.dart';
 import 'package:qima/services/book_store.dart';
 import 'package:qima/services/local_file_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -186,6 +188,60 @@ void main() {
       final moved = m.state.entries.single;
       expect(moved.date, DateTime(2026, 11, 1, 9, 30));
       expect(moved.doubts, isEmpty);
+    });
+  });
+
+  group('balance checks', () {
+    test('a booked difference makes the check resolved and the book agree; it survives a reload', () async {
+      final m = cubit();
+      await m.load();
+      final card = account('card', AccountType.credit, side: AccountSide.owe);
+      await m.addAccount(card, opening: sar(400), openedOn: DateTime(2026, 10, 1));
+      await m.saveEntry(m.builder.spend(card, m.state.book.accounts['category.dining']!, sar(100), DateTime(2026, 11, 3)));
+      const id = 'snap';
+      await m.saveSnapshot(BalanceSnapshot(id: id, accountId: 'card', date: DateTime(2026, 11, 10), amount: sar(523)));
+      final check = m.state.reconciliations('card').single;
+      expect(check.expected, sar(500));
+      expect(check.gap, sar(23));
+      expect(check.status, GapStatus.open);
+
+      final e = await m.bookDifference(id, BalanceWay.transaction);
+      expect(e, isNotNull);
+      final after = m.state.reconciliations('card').single;
+      expect(after.gap, 0);
+      expect(after.snapshot.resolution, SnapshotResolution.booked);
+      expect(after.snapshot.bookedEntryId, e!.id);
+      expect(m.state.book.balanceOf('card', asOf: DateTime(2026, 11, 10, 23, 59)), sar(523));
+
+      final again = cubit();
+      await again.load();
+      expect(again.state.snapshots, m.state.snapshots);
+    });
+
+    test('confirming an explanation resolves it, and it can be opened again', () async {
+      final m = cubit();
+      await m.load();
+      final bank = account('bank', AccountType.debit);
+      await m.addAccount(bank, opening: sar(1000), openedOn: DateTime(2026, 10, 1));
+      await m.saveEntry(m.builder.spend(bank, m.state.book.accounts['category.dining']!, sar(60), DateTime(2026, 11, 4), status: EntryStatus.pending));
+      await m.saveSnapshot(BalanceSnapshot(id: 's', accountId: 'bank', date: DateTime(2026, 11, 5), amount: sar(1000)));
+      expect(m.state.reconciliations('bank').single.status, GapStatus.explained);
+      await m.confirmSnapshot('s');
+      expect(m.state.reconciliations('bank').single.status, GapStatus.resolved);
+      await m.confirmSnapshot('s', resolved: false);
+      expect(m.state.reconciliations('bank').single.status, GapStatus.explained);
+      await m.deleteSnapshot('s');
+      expect(m.state.snapshots, isEmpty);
+    });
+
+    test('a second statement for the same day replaces the first; typed balances are all kept', () async {
+      final m = cubit();
+      await m.load();
+      await m.saveSnapshot(BalanceSnapshot(id: 'a', accountId: 'bank', date: DateTime(2026, 10, 31), amount: 1, source: SnapshotSource.statement));
+      await m.saveSnapshot(BalanceSnapshot(id: 'b', accountId: 'bank', date: DateTime(2026, 10, 31, 12), amount: 2, source: SnapshotSource.statement));
+      await m.saveSnapshot(BalanceSnapshot(id: 'c', accountId: 'bank', date: DateTime(2026, 10, 31), amount: 3));
+      await m.saveSnapshot(BalanceSnapshot(id: 'd', accountId: 'bank', date: DateTime(2026, 10, 31), amount: 4));
+      expect({for (final s in m.state.snapshots) s.id}, {'b', 'c', 'd'});
     });
   });
 }

@@ -24,6 +24,7 @@ enum HelpTopicId {
   categories,
   rules,
   askMe,
+  reconcile,
   budget,
   recurring,
   people,
@@ -178,6 +179,17 @@ HelpTopic helpTopicFor(BuildContext context, HelpTopicId id) {
           HelpStep(icon: Icons.translate, title: l10n.helpRulesStep2Title, body: l10n.helpRulesStep2Body),
           HelpStep(icon: Icons.manage_search, title: l10n.helpRulesStep3Title, body: l10n.helpRulesStep3Body),
           HelpStep(icon: Icons.label_outline, title: l10n.helpRulesStep4Title, body: l10n.helpRulesStep4Body),
+        ],
+      );
+    case HelpTopicId.reconcile:
+      return HelpTopic(
+        title: l10n.reconcileTitle,
+        summary: l10n.helpReconcileSummary,
+        steps: [
+          HelpStep(icon: Icons.fact_check_outlined, title: l10n.helpReconcileStep1Title, body: l10n.helpReconcileStep1Body),
+          HelpStep(icon: Icons.functions, title: l10n.helpReconcileStep2Title, body: l10n.helpReconcileStep2Body),
+          HelpStep(icon: Icons.lightbulb_outline, title: l10n.helpReconcileStep3Title, body: l10n.helpReconcileStep3Body),
+          HelpStep(icon: Icons.task_alt, title: l10n.helpReconcileStep4Title, body: l10n.helpReconcileStep4Body),
         ],
       );
     case HelpTopicId.askMe:
