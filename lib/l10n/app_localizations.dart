@@ -9070,6 +9070,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A merchant shown under your name keeps the bank’s text next to it, so you remember the mapping.'**
   String get helpRulesStep4Body;
+
+  /// No description provided for @askMeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask me'**
+  String get askMeTitle;
+
+  /// No description provided for @askMeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 question about your imports} other{{count} questions about your imports}}'**
+  String askMeCount(int count);
+
+  /// No description provided for @askMeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to ask'**
+  String get askMeEmpty;
+
+  /// No description provided for @askMeEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When an import leaves Qima unsure what something is, it asks here.'**
+  String get askMeEmptyBody;
+
+  /// No description provided for @askRemember.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember my answers'**
+  String get askRemember;
+
+  /// No description provided for @askRememberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each answer becomes a rule, used on the next import'**
+  String get askRememberHint;
+
+  /// No description provided for @askMerchant.
+  ///
+  /// In en, this message translates to:
+  /// **'What was {name}?'**
+  String askMerchant(String name);
+
+  /// No description provided for @askTransferOut.
+  ///
+  /// In en, this message translates to:
+  /// **'What was this transfer for?'**
+  String get askTransferOut;
+
+  /// No description provided for @askTransferIn.
+  ///
+  /// In en, this message translates to:
+  /// **'What was this money for?'**
+  String get askTransferIn;
+
+  /// No description provided for @askDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Did this money come in or go out?'**
+  String get askDirection;
+
+  /// No description provided for @askDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Did this happen on {date}?'**
+  String askDate(String date);
+
+  /// No description provided for @askReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Is this a real transaction?'**
+  String get askReading;
+
+  /// No description provided for @askMoreCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Other…'**
+  String get askMoreCategories;
+
+  /// No description provided for @askToMyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'To my account…'**
+  String get askToMyAccount;
+
+  /// No description provided for @askFromMyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'From my account…'**
+  String get askFromMyAccount;
+
+  /// No description provided for @askYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get askYes;
+
+  /// No description provided for @askChangeDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Another day'**
+  String get askChangeDate;
+
+  /// No description provided for @askKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get askKeep;
+
+  /// No description provided for @askDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete it'**
+  String get askDelete;
+
+  /// No description provided for @askMoreEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{and 1 more} other{and {count} more}}'**
+  String askMoreEntries(int count);
+
+  /// No description provided for @helpAskMeSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'The questions an import left: a merchant Qima doesn’t know, a transfer with no name, a direction or date it guessed.'**
+  String get helpAskMeSummary;
+
+  /// No description provided for @helpAskMeStep1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'One question each'**
+  String get helpAskMeStep1Title;
+
+  /// No description provided for @helpAskMeStep1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries from the same merchant come together, so one answer sorts them all.'**
+  String get helpAskMeStep1Body;
+
+  /// No description provided for @helpAskMeStep2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an answer'**
+  String get helpAskMeStep2Title;
+
+  /// No description provided for @helpAskMeStep2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your most used categories are one tap away. A transfer can also go to one of your own accounts.'**
+  String get helpAskMeStep2Body;
+
+  /// No description provided for @helpAskMeStep3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember the answer'**
+  String get helpAskMeStep3Title;
+
+  /// No description provided for @helpAskMeStep3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Remember my answers and each one becomes a rule, so the next import doesn’t ask again.'**
+  String get helpAskMeStep3Body;
 }
 
 class _AppLocalizationsDelegate

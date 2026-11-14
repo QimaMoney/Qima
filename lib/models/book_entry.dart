@@ -263,6 +263,7 @@ class BookEntry extends Equatable implements Syncable {
   BookEntry copyWith(
           {DateTime? date,
           DateTime? postedDate,
+          EntryTemplate? template,
           EntryStatus? status,
           List<EntryLine>? lines,
           String? merchant,
@@ -276,7 +277,7 @@ class BookEntry extends Equatable implements Syncable {
         id: id,
         date: date ?? this.date,
         postedDate: postedDate ?? this.postedDate,
-        template: template,
+        template: template ?? this.template,
         status: status ?? this.status,
         baseCurrency: baseCurrency,
         lines: lines ?? this.lines,

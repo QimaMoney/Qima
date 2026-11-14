@@ -6,6 +6,7 @@ import '../models/book.dart';
 import '../models/book_account.dart';
 import '../models/book_entry.dart';
 import '../models/categorizer.dart';
+import '../models/clarification.dart';
 import '../models/default_categories.dart';
 import '../models/deterministic_uuid.dart';
 import '../models/entry_builder.dart';
@@ -67,6 +68,9 @@ class MoneyState extends Equatable {
 
   /// Uncategorized entries grouped by merchant (Money › To categorize).
   late final List<UncategorizedGroup> uncategorized = Categorizer.uncategorized(book);
+
+  /// What imports left Qima unsure of, one question each (Money › Ask me).
+  late final List<AskItem> askMe = AskQueue.of(book);
 
   /// True once the person has added anything Money keeps: Home then calls
   /// its total Net worth instead of Portfolio.
@@ -701,6 +705,69 @@ class MoneyCubit extends Cubit<MoneyState> {
     ]);
     if (rule != null) await saveRule(rule);
   }
+
+  /// Ask me: [entryIds] were moves to or from the person's own [accountId]
+  /// (a transfer, or a card payment). Their category line becomes that
+  /// account's, with the same amounts, so nothing counts as spending.
+  Future<void> answerTransfer(Iterable<String> entryIds, String accountId) async {
+    final ids = entryIds.toSet();
+    final book = state.book;
+    final to = book.accounts[accountId];
+    if (to == null || !to.side.onBalanceSheet) return;
+    final changed = <BookEntry>[];
+    for (final e in state.entries) {
+      if (!ids.contains(e.id)) continue;
+      final category = Categorizer.categoryOf(e, book);
+      if (category == null) continue;
+      final moved = e.copyWith(doubts: const {}, lines: [
+        for (final l in e.lines) l.accountId == category.id ? EntryLine(accountId: to.id, amount: l.amount, currency: l.currency, baseAmount: l.baseAmount) : l,
+      ]);
+      final template = to.type == AccountType.credit && moved.lines.any((l) => l.accountId == to.id && l.amount > 0) ? EntryTemplate.cardPayment : EntryTemplate.transfer;
+      changed.add(moved.copyWith(template: template));
+    }
+    await _saveAll(changed);
+  }
+
+  /// Ask me: whether [entryId] was money in. The other way round turns its
+  /// lines around (the figures stay) and sends it to Uncategorized on the
+  /// other side, to be asked about next.
+  Future<void> setDirection(String entryId, {required bool isIn}) async {
+    final e = state.entries.where((x) => x.id == entryId).firstOrNull;
+    if (e == null) return;
+    final book = state.book;
+    final category = Categorizer.categoryOf(e, book);
+    final wasIn = RuleEngine.entryIsIn(e, book);
+    final doubts = {...e.doubts}..remove(EntryDoubt.sign);
+    if (wasIn == isIn || category == null) {
+      await _saveAll([e.copyWith(doubts: doubts)]);
+      return;
+    }
+    final to = Categorizer.uncategorizedFor(isIn: isIn);
+    final flipped = [
+      for (final l in e.lines)
+        EntryLine(accountId: l.accountId == category.id ? to : l.accountId, amount: -l.amount, currency: l.currency, baseAmount: -l.baseAmount),
+    ];
+    await _saveAll([e.copyWith(template: isIn ? EntryTemplate.income : EntryTemplate.spend, lines: flipped, doubts: doubts)]);
+  }
+
+  /// Ask me: [entryId] happened on [date] (or on the day it carries, when
+  /// null: the guess was right).
+  Future<void> confirmDate(String entryId, {DateTime? date}) async {
+    final e = state.entries.where((x) => x.id == entryId).firstOrNull;
+    if (e == null) return;
+    final doubts = {...e.doubts}..remove(EntryDoubt.date);
+    final on = date == null ? e.date : DateTime(date.year, date.month, date.day, e.date.hour, e.date.minute);
+    await _saveAll([e.copyWith(date: on, doubts: doubts)]);
+  }
+
+  /// Ask me: [entryId] was read right after all; nothing to ask.
+  Future<void> keepAsRead(String entryId) async {
+    final e = state.entries.where((x) => x.id == entryId).firstOrNull;
+    if (e == null || e.doubts.isEmpty) return;
+    await _saveAll([e.copyWith(doubts: const {})]);
+  }
+
+  Future<void> setAskMeRemembers(bool on) => _saveSettings(state.settings.copyWith(askMeRemembers: on));
 
   /// Remembers categories picked for merchants, by rule key.
   Future<void> learnCategories(Map<String, String> rules) async {

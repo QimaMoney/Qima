@@ -288,11 +288,15 @@ class RuleEngine {
     // transaction from them (with another reference) matches too.
     final merchant = Categorizer.merchantKey(s.merchant);
     final beneficiary = Categorizer.merchantKey(s.beneficiary);
+    // A transfer that names no one but an account: its last four digits.
+    final numbers = [for (final run in s.digitRuns) if (run.length >= 6) run];
     final (field, pattern) = merchant.isNotEmpty
         ? (RuleField.merchant, merchant)
         : beneficiary.isNotEmpty
             ? (RuleField.beneficiary, beneficiary)
-            : (RuleField.descriptor, s.descriptor.trim());
+            : numbers.isNotEmpty
+                ? (RuleField.accountSuffix, numbers.last.substring(numbers.last.length - 4))
+                : (RuleField.descriptor, s.descriptor.trim());
     return MerchantRule(id: id, field: field, pattern: pattern, isIn: s.isIn);
   }
 }

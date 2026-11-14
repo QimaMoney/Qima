@@ -5361,4 +5361,111 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpRulesStep4Body =>
       'A merchant shown under your name keeps the bank’s text next to it, so you remember the mapping.';
+
+  @override
+  String get askMeTitle => 'Ask me';
+
+  @override
+  String askMeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count questions about your imports',
+      one: '1 question about your imports',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get askMeEmpty => 'Nothing to ask';
+
+  @override
+  String get askMeEmptyBody =>
+      'When an import leaves Qima unsure what something is, it asks here.';
+
+  @override
+  String get askRemember => 'Remember my answers';
+
+  @override
+  String get askRememberHint =>
+      'Each answer becomes a rule, used on the next import';
+
+  @override
+  String askMerchant(String name) {
+    return 'What was $name?';
+  }
+
+  @override
+  String get askTransferOut => 'What was this transfer for?';
+
+  @override
+  String get askTransferIn => 'What was this money for?';
+
+  @override
+  String get askDirection => 'Did this money come in or go out?';
+
+  @override
+  String askDate(String date) {
+    return 'Did this happen on $date?';
+  }
+
+  @override
+  String get askReading => 'Is this a real transaction?';
+
+  @override
+  String get askMoreCategories => 'Other…';
+
+  @override
+  String get askToMyAccount => 'To my account…';
+
+  @override
+  String get askFromMyAccount => 'From my account…';
+
+  @override
+  String get askYes => 'Yes';
+
+  @override
+  String get askChangeDate => 'Another day';
+
+  @override
+  String get askKeep => 'Keep it';
+
+  @override
+  String get askDelete => 'Delete it';
+
+  @override
+  String askMoreEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'and $count more',
+      one: 'and 1 more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get helpAskMeSummary =>
+      'The questions an import left: a merchant Qima doesn’t know, a transfer with no name, a direction or date it guessed.';
+
+  @override
+  String get helpAskMeStep1Title => 'One question each';
+
+  @override
+  String get helpAskMeStep1Body =>
+      'Entries from the same merchant come together, so one answer sorts them all.';
+
+  @override
+  String get helpAskMeStep2Title => 'Tap an answer';
+
+  @override
+  String get helpAskMeStep2Body =>
+      'Your most used categories are one tap away. A transfer can also go to one of your own accounts.';
+
+  @override
+  String get helpAskMeStep3Title => 'Remember the answer';
+
+  @override
+  String get helpAskMeStep3Body =>
+      'Turn on Remember my answers and each one becomes a rule, so the next import doesn’t ask again.';
 }

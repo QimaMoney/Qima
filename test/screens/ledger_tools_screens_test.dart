@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +15,7 @@ import 'package:qima/models/merchant_rule.dart';
 import 'package:qima/models/minor_units.dart';
 import 'package:qima/models/money.dart';
 import 'package:qima/models/quote.dart';
+import 'package:qima/screens/money/categorize_screen.dart';
 import 'package:qima/screens/money/entry_detail_screen.dart';
 import 'package:qima/screens/money/rules_screens.dart';
 import 'package:qima/services/local_file_store.dart';
@@ -181,13 +181,25 @@ void main() {
       await tester.runAsync(seed);
       await tester.runAsync(() => money.saveRule(const MerchantRule(
           id: 'r', field: RuleField.accountSuffix, pattern: '7731', isIn: false, displayName: 'A long display name for a family transfer', categoryId: 'category.home', business: false)));
-      size(tester, const Size(320, 2000));
+      final un = money.state.book.accounts[SystemAccount.uncategorized.id]!;
+      final bank = money.state.book.accounts['bank']!;
+      await tester.runAsync(() async {
+        await money.saveEntry(money.builder.spend(bank, un, sar(250), DateTime(2026, 11, 5)).copyWith(rawMerchant: 'Transfer · to SA00 0000 0000 7731 · a long note from the bank about this transfer', doubts: {EntryDoubt.payee}));
+        await money.saveEntry(money.builder.spend(bank, un, sar(12), DateTime(2026, 11, 6), merchant: 'A very long merchant name from a blurry screenshot').copyWith(doubts: {EntryDoubt.sign}));
+        await money.saveEntry(money.builder.spend(bank, un, sar(9), DateTime(2026, 11, 7), merchant: 'Corner shop').copyWith(doubts: {EntryDoubt.date}));
+        await money.saveEntry(money.builder.spend(bank, un, sar(3), DateTime(2026, 11, 8), merchant: 'Blur').copyWith(doubts: {EntryDoubt.reading}));
+        for (var i = 0; i < 5; i++) {
+          await money.saveEntry(money.builder.spend(bank, un, sar(40), DateTime(2026, 11, 1 + i), merchant: 'PayeeName Gym Club International'));
+        }
+      });
+      size(tester, const Size(320, 3000));
       for (final screen in <Widget>[
         const RulesScreen(),
         RuleEditorScreen(existing: money.state.settings.merchantRules.single),
         const RuleEditorScreen(),
         const RulePreviewScreen(rules: [MerchantRule(id: 'p', field: RuleField.merchant, pattern: 'onsa bour', displayName: 'Byzade restaurant')]),
         EntryDetailScreen(entryId: onsa1.id),
+        const AskMeScreen(),
       ]) {
         await tester.pumpWidget(wrap(screen, locale));
         await tester.pump(const Duration(milliseconds: 400));

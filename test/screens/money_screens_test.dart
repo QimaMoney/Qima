@@ -932,7 +932,7 @@ void main() {
     });
   });
 
-  testWidgets('to categorize: one pick sorts a merchant\'s entries, is remembered, and can be forgotten', (tester) async {
+  testWidgets('ask me: one answer sorts a merchant\'s entries and, when asked to, is kept as a rule', (tester) async {
     await tester.runAsync(seed);
     size(tester, const Size(390, 2400));
     final l10n = await AppLocalizations.delegate.load(const Locale('en'));
@@ -945,38 +945,33 @@ void main() {
 
     await tester.pumpWidget(wrap(const MoneyScreen(), const Locale('en')));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text(l10n.toCategorizeCount(2)), findsOneWidget);
+    // Both entries from the gym are one question.
+    expect(find.text(l10n.askMeCount(1)), findsOneWidget);
 
-    await tester.pumpWidget(wrap(const ToCategorizeScreen(), const Locale('en')));
+    await tester.pumpWidget(wrap(const AskMeScreen(), const Locale('en')));
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text(l10n.importCategory));
+    expect(find.text(l10n.askMerchant('FT26AA02 - PayeeName Gym Club')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('askMeRemember')));
+    await tester.pump();
+    for (var i = 0; i < 40 && !money.state.settings.askMeRemembers; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump();
+    }
+    await tester.tap(find.byKey(const ValueKey('ask-merchant:out:gym club-more')));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.catHealth));
     await tester.pumpAndSettle();
     // The save started from the tap: let its storage finish between frames.
-    for (var i = 0; i < 40 && money.state.uncategorized.isNotEmpty; i++) {
+    for (var i = 0; i < 40 && (money.state.uncategorized.isNotEmpty || money.state.settings.merchantRules.isEmpty); i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pump();
     }
     await tester.pumpAndSettle();
     expect(money.state.uncategorized, isEmpty);
-    expect(money.state.settings.categoryRules, {'out:gym club': 'category.health'});
-    expect(find.text(l10n.toCategorizeEmpty), findsOneWidget);
-
-    await tester.pumpWidget(wrap(const CategoriesScreen(), const Locale('en')));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text(l10n.categoriesLearned), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('rule:out:gym club')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.categoriesForget));
-    await tester.pumpAndSettle();
-    // The save started from the tap: let its storage finish between frames.
-    for (var i = 0; i < 40 && money.state.settings.categoryRules.isNotEmpty; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-      await tester.pump();
-    }
-    await tester.pumpAndSettle();
-    expect(money.state.settings.categoryRules, isEmpty);
+    final rule = money.state.settings.merchantRules.single;
+    expect(rule.pattern, 'gym club');
+    expect(rule.categoryId, 'category.health');
+    expect(find.text(l10n.askMeEmpty), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

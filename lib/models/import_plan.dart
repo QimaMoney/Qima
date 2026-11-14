@@ -303,11 +303,13 @@ class ImportPlanner {
     return out;
   }
 
-  /// What the importer could not settle about [row], for Ask me: a
-  /// transfer with no name, a direction or date it guessed, or a picture
-  /// it read with doubt. An uncategorized row waits in Ask me anyway.
-  static Set<EntryDoubt> doubtsOf(StatementRow row, {required bool transfer, bool fromPicture = false}) => {
-        if (transfer && Categorizer.merchantKey(row.description).isEmpty && Categorizer.merchantKey(row.detail).isEmpty) EntryDoubt.payee,
+  /// What the importer could not settle about [row], for Ask me: money
+  /// sent or received with no name to say who it was ([betweenOwnAccounts]
+  /// excepted: the person said where it went), a direction or date it
+  /// guessed, or a picture it read with doubt. An uncategorized row waits
+  /// in Ask me anyway.
+  static Set<EntryDoubt> doubtsOf(StatementRow row, {required bool betweenOwnAccounts, bool fromPicture = false}) => {
+        if (!betweenOwnAccounts && Categorizer.merchantKey(row.description).isEmpty && Categorizer.merchantKey(row.detail).isEmpty) EntryDoubt.payee,
         if (row.signGuessed) EntryDoubt.sign,
         if (row.dateGuessed) EntryDoubt.date,
         if (fromPicture && row.doubtful) EntryDoubt.reading,

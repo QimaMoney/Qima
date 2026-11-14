@@ -133,5 +133,59 @@ void main() {
       expect(Categorizer.categoryOf(answered, m.state.book)!.id, 'category.home');
       expect(m.state.settings.merchantRules, [rule]);
     });
+
+    test('a guessed direction can be turned around; the figures stay and the category moves side', () async {
+      final m = cubit();
+      await m.load();
+      final bank = account('bank', AccountType.debit);
+      await m.addAccount(bank, opening: sar(1000), openedOn: DateTime(2026, 10, 1));
+      final un = m.state.book.accounts[SystemAccount.uncategorized.id]!;
+      final e = m.builder.spend(bank, un, sar(300), DateTime(2026, 11, 4), merchant: 'ACME').copyWith(doubts: {EntryDoubt.sign});
+      await m.saveEntry(e);
+      expect(m.state.book.balanceOf('bank'), sar(700));
+      await m.setDirection(e.id, isIn: true);
+      final flipped = m.state.entries.firstWhere((x) => x.id == e.id);
+      expect(flipped.template, EntryTemplate.income);
+      expect(flipped.doubts, isEmpty);
+      expect(Categorizer.categoryOf(flipped, m.state.book)!.id, SystemAccount.uncategorizedIncome.id);
+      expect(m.state.book.balanceOf('bank'), sar(1300));
+      // Saying it was right as read only clears the doubt.
+      await m.saveEntry(flipped.copyWith(doubts: {EntryDoubt.sign}));
+      await m.setDirection(e.id, isIn: true);
+      expect(m.state.book.balanceOf('bank'), sar(1300));
+      expect(m.state.entries.firstWhere((x) => x.id == e.id).doubts, isEmpty);
+    });
+
+    test('a bare transfer can be a move to the person’s own account; nothing counts as spending', () async {
+      final m = cubit();
+      await m.load();
+      final bank = account('bank', AccountType.debit);
+      final card = account('card', AccountType.credit, side: AccountSide.owe);
+      await m.addAccount(bank, opening: sar(1000), openedOn: DateTime(2026, 10, 1));
+      await m.addAccount(card, opening: sar(400), openedOn: DateTime(2026, 10, 1));
+      final un = m.state.book.accounts[SystemAccount.uncategorized.id]!;
+      final e = m.builder.spend(bank, un, sar(250), DateTime(2026, 11, 4)).copyWith(doubts: {EntryDoubt.payee});
+      await m.saveEntry(e);
+      await m.answerTransfer([e.id], 'card');
+      final moved = m.state.entries.firstWhere((x) => x.id == e.id);
+      expect(moved.template, EntryTemplate.cardPayment);
+      expect(moved.doubts, isEmpty);
+      expect(m.state.book.balanceOf('card'), sar(150));
+      expect(m.state.book.balanceOf('bank'), sar(750));
+      expect(m.state.book.spending(), isEmpty);
+    });
+
+    test('a guessed date is confirmed or moved', () async {
+      final m = cubit();
+      await m.load();
+      final bank = account('bank', AccountType.debit);
+      await m.addAccount(bank);
+      final e = m.builder.spend(bank, m.state.book.accounts['category.other']!, sar(5), DateTime(2026, 11, 4, 9, 30)).copyWith(doubts: {EntryDoubt.date});
+      await m.saveEntry(e);
+      await m.confirmDate(e.id, date: DateTime(2026, 11, 1));
+      final moved = m.state.entries.single;
+      expect(moved.date, DateTime(2026, 11, 1, 9, 30));
+      expect(moved.doubts, isEmpty);
+    });
   });
 }
