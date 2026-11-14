@@ -22,6 +22,9 @@ import 'services/import/import_inbox.dart';
 import 'services/import/statement_files.dart';
 import 'services/backup/backup_reminder_notifier.dart';
 import 'services/notification_service.dart';
+import 'models/money_settings.dart';
+import 'services/budget_alerts.dart';
+import 'theme/money_labels.dart';
 import 'services/planned_reminders.dart';
 import 'screens/money/more_money_screens.dart';
 import 'services/preferences.dart';
@@ -130,6 +133,39 @@ class _QimaAppState extends State<QimaApp> {
     if (payload != null) _handleNotificationTap(payload);
   }
 
+  /// Posts the budget alerts the month now calls for and reschedules the
+  /// daily summary, when the budget feature is on.
+  Future<void> _budgetAlerts(MoneyState money, AppLocalizations l10n) async {
+    final settings = money.settings;
+    final app = _cubit.state;
+    final alerts = BudgetAlerts(notifications: _cubit.notificationService, preferences: _cubit.preferences);
+    final on = settings.has(MoneyFeature.budget) && settings.budgets.isNotEmpty;
+    final ccy = app.baseCurrency;
+    String amount(double v) => moneyText(v, ccy, hidden: false);
+    final now = DateTime.now();
+    if (on && settings.budgetAlerts) {
+      await alerts.check(
+        _money.monthAnalysis(now, currency: ccy, rates: app.rates),
+        today: now,
+        categoryName: (id) {
+          final c = money.book.accounts[id];
+          return c == null ? id : l10n.accountName(c);
+        },
+        money: amount,
+        l10n: l10n,
+        hideAmounts: app.hideBalances,
+      );
+    }
+    await alerts.scheduleDigest(
+      on ? settings.budgetDigestAt : null,
+      now: now,
+      analysisFor: (day) => _money.monthAnalysis(day, currency: ccy, rates: app.rates),
+      money: amount,
+      l10n: l10n,
+      hideAmounts: app.hideBalances,
+    );
+  }
+
   /// [payload] is either a `WatchCard.id` (a price alert notification, set
   /// in `RefreshPipeline._notify`), [backupReminderNotificationPayload]
   /// (the Phase 6 backup-reminder notification, set in
@@ -152,6 +188,10 @@ class _QimaAppState extends State<QimaApp> {
       }
       if (payload == plannedReminderPayload) {
         navigator.push(MaterialPageRoute(builder: (_) => const RecurringScreen()));
+        return;
+      }
+      if (payload == budgetAlertPayload) {
+        navigator.push(MaterialPageRoute(builder: (_) => const BudgetScreen()));
         return;
       }
       if (payload == zakatReminderNotificationPayload) {
@@ -215,13 +255,36 @@ class _QimaAppState extends State<QimaApp> {
               // triggered right after unlocking still surface normally.
               // Planned payment reminders follow the plans, in the language
               // the app shows.
-              return BlocListener<MoneyCubit, MoneyState>(
-                listenWhen: (previous, current) => previous.recurring != current.recurring,
-                listener: (context, money) {
-                  final l10n = AppLocalizations.of(context);
-                  if (l10n == null || !_cubit.state.initialized) return;
-                  unawaited(PlannedReminders(notifications: _cubit.notificationService, preferences: _cubit.preferences).sync(money.recurring, l10n));
-                },
+              return MultiBlocListener(
+                listeners: [
+                  BlocListener<MoneyCubit, MoneyState>(
+                    listenWhen: (previous, current) => previous.recurring != current.recurring,
+                    listener: (context, money) {
+                      final l10n = AppLocalizations.of(context);
+                      if (l10n == null || !_cubit.state.initialized) return;
+                      unawaited(PlannedReminders(notifications: _cubit.notificationService, preferences: _cubit.preferences).sync(money.recurring, l10n));
+                    },
+                  ),
+                  // Budget alerts and the daily summary follow the book.
+                  BlocListener<MoneyCubit, MoneyState>(
+                    listenWhen: (previous, current) => current.loaded && (previous.entries != current.entries || previous.settings != current.settings),
+                    listener: (context, money) {
+                      final l10n = AppLocalizations.of(context);
+                      if (l10n == null || !_cubit.state.initialized) return;
+                      unawaited(_budgetAlerts(money, l10n));
+                    },
+                  ),
+                  // Summaries already scheduled drop their amounts when
+                  // balances are hidden.
+                  BlocListener<AppCubit, AppState>(
+                    listenWhen: (previous, current) => previous.hideBalances != current.hideBalances,
+                    listener: (context, app) {
+                      final l10n = AppLocalizations.of(context);
+                      if (l10n == null || !app.initialized || !_money.state.loaded) return;
+                      unawaited(_budgetAlerts(_money.state, l10n));
+                    },
+                  ),
+                ],
                 child: LockGate(child: content),
               );
             },

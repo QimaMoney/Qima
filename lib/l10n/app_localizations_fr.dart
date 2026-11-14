@@ -5665,4 +5665,64 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get helpReconcileStep4Body =>
       'Confirmez l’explication ou enregistrez l’écart comme opération ou comme solde d’ouverture modifié. Chaque contrôle reste dans l’historique.';
+
+  @override
+  String budgetAlertNearTitle(String category, int percent) {
+    return '$category : $percent % du budget utilisé';
+  }
+
+  @override
+  String budgetAlertOverTitle(String category) {
+    return '$category : budget atteint';
+  }
+
+  @override
+  String budgetAlertBody(String spent, String limit, int percent, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours restants',
+      one: 'dernier jour du mois',
+    );
+    return '$spent dépensés sur $limit ($percent %) · $_temp0';
+  }
+
+  @override
+  String budgetAlertBodyHidden(int percent, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours restants',
+      one: 'dernier jour du mois',
+    );
+    return '$percent % utilisé · $_temp0';
+  }
+
+  @override
+  String get budgetDigestTitle => 'Votre budget aujourd’hui';
+
+  @override
+  String get budgetAlertsTitle => 'Alertes à 80 % et 100 %';
+
+  @override
+  String get budgetAlertsHint => 'Une fois par catégorie et par mois';
+
+  @override
+  String get budgetDigestSetting => 'Résumé quotidien';
+
+  @override
+  String get budgetDigestHint =>
+      'Dépensé, limite et jours restants, à l’heure choisie';
+
+  @override
+  String budgetDigestTime(String time) {
+    return 'Chaque jour à $time';
+  }
+
+  @override
+  String get helpBudgetStep4Title => 'Alertes et résumé quotidien';
+
+  @override
+  String get helpBudgetStep4Body =>
+      'Qima vous prévient une fois quand une catégorie atteint 80 % de son budget, et une fois à 100 %. Un résumé quotidien peut arriver à l’heure choisie. Les montants sont masqués si vous cachez les soldes.';
 }

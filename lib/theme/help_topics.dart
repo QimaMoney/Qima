@@ -210,6 +210,7 @@ HelpTopic helpTopicFor(BuildContext context, HelpTopicId id) {
           HelpStep(icon: Icons.add_circle_outline, title: l10n.helpBudgetStep1Title, body: l10n.helpBudgetStep1Body),
           HelpStep(icon: Icons.speed, title: l10n.helpBudgetStep2Title, body: l10n.helpBudgetStep2Body),
           HelpStep(icon: Icons.info_outline, title: l10n.helpBudgetStep3Title, body: l10n.helpBudgetStep3Body),
+          HelpStep(icon: Icons.notifications_active_outlined, title: l10n.helpBudgetStep4Title, body: l10n.helpBudgetStep4Body),
         ],
       );
     case HelpTopicId.recurring:

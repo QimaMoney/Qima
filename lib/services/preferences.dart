@@ -145,6 +145,7 @@ class Preferences {
   static const String _plainSummariesKey = 'plainSummaries';
   static const String _speechLanguageKey = 'speechLanguage';
   static const String _plannedReminderIdsKey = 'plannedReminderIds';
+  static const String _budgetAlertsSentKey = 'budgetAlertsSent';
   static const String _onDeviceModelKey = 'onDeviceModel';
   static const String _appLockEnabledKey = 'appLockEnabled';
   static const String _lockGraceKey = 'lockGrace';
@@ -347,6 +348,14 @@ class Preferences {
 
   Future<void> setPlannedReminderIds(List<int> ids) async {
     await local.setStringList(_plannedReminderIdsKey, [for (final id in ids) '$id']);
+  }
+
+  /// v5: the budget alerts this device already posted, as
+  /// `<year-month>:<category id>:<threshold>`, so each goes out once.
+  Set<String> get budgetAlertsSent => {...?local.getStringList(_budgetAlertsSentKey)};
+
+  Future<void> setBudgetAlertsSent(Set<String> keys) async {
+    await local.setStringList(_budgetAlertsSentKey, keys.toList()..sort());
   }
 
   /// v4: whether the OS's on-device model may help read typed purchases

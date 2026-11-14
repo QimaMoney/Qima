@@ -5652,4 +5652,68 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get helpReconcileStep4Body =>
       'أكّد التفسير، أو سجّل الفرق كعملية أو كتعديل للرصيد الافتتاحي. تبقى كل مطابقة في السجل.';
+
+  @override
+  String budgetAlertNearTitle(String category, int percent) {
+    return '$category: استُخدم $percent٪ من الميزانية';
+  }
+
+  @override
+  String budgetAlertOverTitle(String category) {
+    return '$category: بلغت الميزانية حدّها';
+  }
+
+  @override
+  String budgetAlertBody(String spent, String limit, int percent, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'بقي $days يومًا',
+      few: 'بقي $days أيام',
+      two: 'بقي يومان',
+      one: 'آخر يوم في الشهر',
+    );
+    return 'صُرف $spent من $limit ($percent٪) · $_temp0';
+  }
+
+  @override
+  String budgetAlertBodyHidden(int percent, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'بقي $days يومًا',
+      few: 'بقي $days أيام',
+      two: 'بقي يومان',
+      one: 'آخر يوم في الشهر',
+    );
+    return 'استُخدم $percent٪ · $_temp0';
+  }
+
+  @override
+  String get budgetDigestTitle => 'ميزانيتك اليوم';
+
+  @override
+  String get budgetAlertsTitle => 'تنبيه عند ٨٠٪ و١٠٠٪';
+
+  @override
+  String get budgetAlertsHint => 'مرة واحدة لكل فئة في الشهر';
+
+  @override
+  String get budgetDigestSetting => 'ملخص يومي';
+
+  @override
+  String get budgetDigestHint =>
+      'المصروف والحد والأيام المتبقية، في وقت تختاره';
+
+  @override
+  String budgetDigestTime(String time) {
+    return 'كل يوم الساعة $time';
+  }
+
+  @override
+  String get helpBudgetStep4Title => 'تنبيهات وملخص يومي';
+
+  @override
+  String get helpBudgetStep4Body =>
+      'تنبّهك قيمة مرة عندما تبلغ فئة ٨٠٪ من ميزانيتها ومرة عند ١٠٠٪. ويمكن أن يصلك ملخص يومي في وقت تختاره. تُخفى المبالغ عند إخفاء الأرصدة.';
 }

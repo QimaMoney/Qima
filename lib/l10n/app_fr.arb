@@ -1599,5 +1599,17 @@
   "helpReconcileStep3Title": "L’explication probable",
   "helpReconcileStep3Body": "Qima cherche le moins d’opérations en attente ou non comptabilisées, de frais, de frais de change et de remboursements dont la somme fait l’écart.",
   "helpReconcileStep4Title": "Régler l’écart",
-  "helpReconcileStep4Body": "Confirmez l’explication ou enregistrez l’écart comme opération ou comme solde d’ouverture modifié. Chaque contrôle reste dans l’historique."
+  "helpReconcileStep4Body": "Confirmez l’explication ou enregistrez l’écart comme opération ou comme solde d’ouverture modifié. Chaque contrôle reste dans l’historique.",
+  "budgetAlertNearTitle": "{category} : {percent} % du budget utilisé",
+  "budgetAlertOverTitle": "{category} : budget atteint",
+  "budgetAlertBody": "{spent} dépensés sur {limit} ({percent} %) · {days, plural, =1{dernier jour du mois} other{{days} jours restants}}",
+  "budgetAlertBodyHidden": "{percent} % utilisé · {days, plural, =1{dernier jour du mois} other{{days} jours restants}}",
+  "budgetDigestTitle": "Votre budget aujourd’hui",
+  "budgetAlertsTitle": "Alertes à 80 % et 100 %",
+  "budgetAlertsHint": "Une fois par catégorie et par mois",
+  "budgetDigestSetting": "Résumé quotidien",
+  "budgetDigestHint": "Dépensé, limite et jours restants, à l’heure choisie",
+  "budgetDigestTime": "Chaque jour à {time}",
+  "helpBudgetStep4Title": "Alertes et résumé quotidien",
+  "helpBudgetStep4Body": "Qima vous prévient une fois quand une catégorie atteint 80 % de son budget, et une fois à 100 %. Un résumé quotidien peut arriver à l’heure choisie. Les montants sont masqués si vous cachez les soldes."
 }

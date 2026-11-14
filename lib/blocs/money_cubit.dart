@@ -826,6 +826,12 @@ class MoneyCubit extends Cubit<MoneyState> {
 
   Future<void> setAskMeRemembers(bool on) => _saveSettings(state.settings.copyWith(askMeRemembers: on));
 
+  Future<void> setBudgetAlerts(bool on) => _saveSettings(state.settings.copyWith(budgetAlerts: on));
+
+  /// The daily budget summary at [minutes] after midnight, or off when null.
+  Future<void> setBudgetDigest(int? minutes) =>
+      _saveSettings(minutes == null ? state.settings.copyWith(clearBudgetDigest: true) : state.settings.copyWith(budgetDigestAt: minutes));
+
   /// Remembers categories picked for merchants, by rule key.
   Future<void> learnCategories(Map<String, String> rules) async {
     if (rules.isEmpty) return;

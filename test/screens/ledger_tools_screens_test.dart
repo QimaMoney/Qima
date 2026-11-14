@@ -18,6 +18,7 @@ import 'package:qima/models/quote.dart';
 import 'package:qima/screens/money/categorize_screen.dart';
 import 'package:qima/screens/money/entry_detail_screen.dart';
 import 'package:qima/screens/money/reconcile_screen.dart';
+import 'package:qima/screens/money/more_money_screens.dart';
 import 'package:qima/models/reconciliation.dart';
 import 'package:qima/screens/money/rules_screens.dart';
 import 'package:qima/services/local_file_store.dart';
@@ -223,6 +224,19 @@ void main() {
     await settle(tester, () => money.state.snapshots.single.resolution == SnapshotResolution.booked);
     expect(money.state.book.balanceOf('bank', asOf: DateTime(2026, 11, 10, 23, 59)), sar(4800));
     expect(find.byKey(const ValueKey('reconcileBooked')), findsOneWidget);
+  });
+
+  testWidgets('budget alerts can be turned off on the Budget screen', (tester) async {
+    await tester.runAsync(seed);
+    await tester.runAsync(() => money.setBudget('category.dining', sar(1000)));
+    size(tester, const Size(390, 2400));
+    await tester.pumpWidget(wrap(const BudgetScreen()));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.budgetAlertsTitle), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('budgetAlerts')));
+    await settle(tester, () => !money.state.settings.budgetAlerts);
+    expect(money.state.settings.budgetAlerts, isFalse);
+    expect(find.text(l10n.budgetDigestHint), findsOneWidget);
   });
 
   for (final locale in const [Locale('en'), Locale('ar'), Locale('fr'), Locale('es')]) {
