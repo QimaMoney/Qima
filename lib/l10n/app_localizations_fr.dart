@@ -5725,4 +5725,73 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get helpBudgetStep4Body =>
       'Qima vous prévient une fois quand une catégorie atteint 80 % de son budget, et une fois à 100 %. Un résumé quotidien peut arriver à l’heure choisie. Les montants sont masqués si vous cachez les soldes.';
+
+  @override
+  String get loanFinanced => 'Montant financé';
+
+  @override
+  String get loanFinancedHelp =>
+      'Le prix de ce que le prêt a financé, hors intérêts, assurance ou frais';
+
+  @override
+  String get loanCheckTitle => 'Contrôle du prêt';
+
+  @override
+  String get loanBorrowed => 'Emprunté';
+
+  @override
+  String get loanCharges => 'Frais dans Qima';
+
+  @override
+  String get loanPrincipalPaid => 'Remboursé sur le capital';
+
+  @override
+  String get loanProfitPaid => 'Intérêts payés';
+
+  @override
+  String get loanShouldBeLeft => 'Devrait rester';
+
+  @override
+  String loanLenderLeft(String date) {
+    return 'Restant selon le prêteur ($date)';
+  }
+
+  @override
+  String get loanBookLeft => 'Restant dans Qima';
+
+  @override
+  String get loanExcess => 'Inexpliqué';
+
+  @override
+  String loanExcessBody(String amount) {
+    return 'Le prêt contient $amount de plus que ce qu’expliquent le montant financé et vos paiements. Cela peut être une assurance ou des frais inclus.';
+  }
+
+  @override
+  String get loanCountCost => 'Le compter comme un coût';
+
+  @override
+  String get loanPartOfLoan => 'Il faisait partie du prêt';
+
+  @override
+  String get loanAddFinanced =>
+      'Ajoutez le montant financé pour contrôler ce prêt';
+
+  @override
+  String get loanCostCategory => 'Quel type de coût ?';
+
+  @override
+  String get loanSettled => 'Enregistré. Le prêt est maintenant cohérent.';
+
+  @override
+  String loanReview(String name, String amount) {
+    return '$name : $amount inexpliqués';
+  }
+
+  @override
+  String get helpAccountsStep6Title => 'Contrôler un prêt';
+
+  @override
+  String get helpAccountsStep6Body =>
+      'Indiquez le montant financé d’un prêt. Qima le compare au capital remboursé et au restant, et vous interroge sur tout surplus, comme une assurance incluse.';
 }

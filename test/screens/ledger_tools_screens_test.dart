@@ -19,11 +19,13 @@ import 'package:qima/screens/money/categorize_screen.dart';
 import 'package:qima/screens/money/entry_detail_screen.dart';
 import 'package:qima/screens/money/reconcile_screen.dart';
 import 'package:qima/screens/money/more_money_screens.dart';
+import 'package:qima/screens/money/accounts_screens.dart';
 import 'package:qima/models/reconciliation.dart';
 import 'package:qima/screens/money/rules_screens.dart';
 import 'package:qima/services/local_file_store.dart';
 import 'package:qima/services/price_repository.dart';
 import 'package:qima/theme/app_theme.dart';
+import 'package:qima/theme/money_labels.dart';
 import 'package:qima/widgets/help_button.dart';
 
 class _OfflineRepository extends PriceRepository {
@@ -237,6 +239,27 @@ void main() {
     await settle(tester, () => !money.state.settings.budgetAlerts);
     expect(money.state.settings.budgetAlerts, isFalse);
     expect(find.text(l10n.budgetDigestHint), findsOneWidget);
+  });
+
+  testWidgets('a loan holding more than it financed asks, and counting it as a cost settles it', (tester) async {
+    await tester.runAsync(seed);
+    await tester.runAsync(() async {
+      final loan = acct('loan', 'Car loan', AccountType.loan, side: AccountSide.owe).copyWith(cost: sar(100000));
+      await money.addAccount(loan, opening: sar(106000), openedOn: DateTime(2026, 1, 1));
+      await money.saveEntry(money.builder.loanPayment(money.state.book.accounts['bank']!, loan, principal: sar(2000), profit: sar(300), date: DateTime(2026, 2, 1)));
+    });
+    size(tester, const Size(390, 2400));
+    await tester.pumpWidget(wrap(const AccountDetailScreen(accountId: 'loan')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('loanExcess')), findsOneWidget);
+    expect(find.text(l10n.loanExcessBody(minorText(sar(6000), 'SAR', hidden: false))), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('loanCountCost')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('loanCost-category.bills')));
+    await settle(tester, () => money.state.loansToReview.isEmpty);
+    expect(find.byKey(const ValueKey('loanExcess')), findsNothing);
+    expect(money.state.book.balanceOf('loan'), sar(104000));
   });
 
   for (final locale in const [Locale('en'), Locale('ar'), Locale('fr'), Locale('es')]) {

@@ -143,6 +143,8 @@ class BookAccount extends Equatable implements Syncable {
   final DateTime? boughtOn;
 
   /// For an asset: the price paid, in minor units of [currency], if known.
+  /// For a loan or installment plan: the amount financed, the price of
+  /// what it paid for before any profit, insurance or fee.
   final int? cost;
 
   /// For an asset: the loan secured on it, so its page can show what part

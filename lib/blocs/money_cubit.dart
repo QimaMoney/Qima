@@ -11,6 +11,7 @@ import '../models/default_categories.dart';
 import '../models/deterministic_uuid.dart';
 import '../models/entry_builder.dart';
 import '../models/holding_transaction.dart';
+import '../models/loan_check.dart';
 import '../models/merchant_rule.dart';
 import '../models/reconciliation.dart';
 import '../models/money.dart';
@@ -105,6 +106,15 @@ class MoneyState extends Equatable {
         settings: settings ?? this.settings,
         snapshots: snapshots ?? this.snapshots,
       );
+
+  /// [accountId] held up against the amount it financed, for a loan.
+  LoanCheck? loanCheck(String accountId) {
+    final a = book.accounts[accountId];
+    return a == null || !LoanChecker.applies(a) ? null : LoanChecker.of(book, a, snapshots);
+  }
+
+  /// Loans whose balance holds more than they should (Needs review).
+  late final List<LoanCheck> loansToReview = LoanChecker.flagged(book, accounts, snapshots);
 
   /// [accountId]'s checked balances against the book, newest first.
   List<BalanceCheck> reconciliations(String accountId) => Reconciler.history(book, snapshots, accountId);
@@ -220,6 +230,41 @@ class MoneyCubit extends Cubit<MoneyState> {
     await saveEntry(e);
     await saveSnapshot(s.copyWith(resolution: SnapshotResolution.booked, bookedEntryId: e.id));
     return e;
+  }
+
+  /// A loan's unexplained excess was a cost (insurance or a fee bundled
+  /// into it): it is booked to [categoryId] as spending on the loan. The
+  /// part the book already carried moves out of the opening balance, so
+  /// the loan's balance stays; the part only the lender showed is added on
+  /// the day of the lender's balance.
+  Future<void> countLoanExcess(String accountId, String categoryId) async {
+    final c = state.loanCheck(accountId);
+    final category = state.book.accounts[categoryId];
+    if (c == null || category == null || !c.unexplained) return;
+    final loan = c.account;
+    final changed = <BookEntry>[];
+    if (c.inBook > 0) {
+      final first = state.entriesFor(loan.id).map((e) => e.date).fold<DateTime?>(null, (a, b) => a == null || b.isBefore(a) ? b : a) ?? _now();
+      final opening = builder.balanceBy(BalanceWay.opening, book: state.book, account: loan, tracked: c.inBook, target: 0, date: first);
+      if (opening != null) changed.add(opening);
+      changed.add(builder.spend(loan, category, c.inBook, first));
+    }
+    if (c.onlyLender > 0) changed.add(builder.spend(loan, category, c.onlyLender, c.lender!.date));
+    // Together, so the loan never reads as settled half-way.
+    await _saveAll(changed);
+  }
+
+  /// A loan's unexplained excess was part of what was borrowed: the amount
+  /// financed grows by it, and the book's opening balance takes the part
+  /// only the lender showed.
+  Future<void> excessWasBorrowed(String accountId) async {
+    final c = state.loanCheck(accountId);
+    if (c == null || !c.unexplained) return;
+    if (c.financedGiven) await updateAccount(c.account.copyWith(cost: c.financed + c.excess));
+    if (c.onlyLender != 0) {
+      final e = builder.balanceBy(BalanceWay.opening, book: state.book, account: c.account, tracked: c.bookRemaining, target: c.remaining, date: c.lender!.date);
+      if (e != null) await saveEntry(e);
+    }
   }
 
   // -------------------------------------------------------------------

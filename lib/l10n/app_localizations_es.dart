@@ -5723,4 +5723,73 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get helpBudgetStep4Body =>
       'Qima te avisa una vez cuando una categoría llega al 80 % de su presupuesto y otra al 100 %. Un resumen diario puede llegar a la hora que elijas. Los importes se ocultan si ocultas los saldos.';
+
+  @override
+  String get loanFinanced => 'Importe financiado';
+
+  @override
+  String get loanFinancedHelp =>
+      'El precio de lo que pagó el préstamo, sin intereses, seguro ni comisiones';
+
+  @override
+  String get loanCheckTitle => 'Revisión del préstamo';
+
+  @override
+  String get loanBorrowed => 'Prestado';
+
+  @override
+  String get loanCharges => 'Cargos en Qima';
+
+  @override
+  String get loanPrincipalPaid => 'Pagado al capital';
+
+  @override
+  String get loanProfitPaid => 'Intereses pagados';
+
+  @override
+  String get loanShouldBeLeft => 'Debería quedar';
+
+  @override
+  String loanLenderLeft(String date) {
+    return 'Lo que queda según el prestamista ($date)';
+  }
+
+  @override
+  String get loanBookLeft => 'Lo que queda en Qima';
+
+  @override
+  String get loanExcess => 'Sin explicar';
+
+  @override
+  String loanExcessBody(String amount) {
+    return 'El préstamo tiene $amount más de lo que explican el importe financiado y tus pagos. Puede ser un seguro o una comisión incluida.';
+  }
+
+  @override
+  String get loanCountCost => 'Contarlo como un gasto';
+
+  @override
+  String get loanPartOfLoan => 'Era parte del préstamo';
+
+  @override
+  String get loanAddFinanced =>
+      'Añade el importe financiado para revisar este préstamo';
+
+  @override
+  String get loanCostCategory => '¿Qué tipo de gasto?';
+
+  @override
+  String get loanSettled => 'Registrado. El préstamo ya cuadra.';
+
+  @override
+  String loanReview(String name, String amount) {
+    return '$name: $amount sin explicar';
+  }
+
+  @override
+  String get helpAccountsStep6Title => 'Revisar un préstamo';
+
+  @override
+  String get helpAccountsStep6Body =>
+      'Indica el importe financiado de un préstamo. Qima lo compara con lo pagado al capital y lo que queda, y te pregunta por cualquier exceso, como un seguro incluido.';
 }

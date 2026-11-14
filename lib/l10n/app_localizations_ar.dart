@@ -5716,4 +5716,72 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get helpBudgetStep4Body =>
       'تنبّهك قيمة مرة عندما تبلغ فئة ٨٠٪ من ميزانيتها ومرة عند ١٠٠٪. ويمكن أن يصلك ملخص يومي في وقت تختاره. تُخفى المبالغ عند إخفاء الأرصدة.';
+
+  @override
+  String get loanFinanced => 'المبلغ المموَّل';
+
+  @override
+  String get loanFinancedHelp =>
+      'ثمن ما موّله القرض، قبل الأرباح والتأمين والرسوم';
+
+  @override
+  String get loanCheckTitle => 'فحص القرض';
+
+  @override
+  String get loanBorrowed => 'المبلغ المقترض';
+
+  @override
+  String get loanCharges => 'الرسوم المسجلة في قيمة';
+
+  @override
+  String get loanPrincipalPaid => 'المسدَّد من أصل القرض';
+
+  @override
+  String get loanProfitPaid => 'الأرباح المدفوعة';
+
+  @override
+  String get loanShouldBeLeft => 'يُفترض أن يتبقى';
+
+  @override
+  String loanLenderLeft(String date) {
+    return 'المتبقي حسب الجهة المقرضة ($date)';
+  }
+
+  @override
+  String get loanBookLeft => 'المتبقي في قيمة';
+
+  @override
+  String get loanExcess => 'غير مفسَّر';
+
+  @override
+  String loanExcessBody(String amount) {
+    return 'يحمل القرض $amount أكثر مما يفسّره المبلغ الممول ودفعاتك. قد يكون تأمينًا أو رسومًا أُضيفت إليه.';
+  }
+
+  @override
+  String get loanCountCost => 'احسبه تكلفة';
+
+  @override
+  String get loanPartOfLoan => 'كان جزءًا من القرض';
+
+  @override
+  String get loanAddFinanced => 'أضف المبلغ الممول لفحص هذا القرض';
+
+  @override
+  String get loanCostCategory => 'ما نوع هذه التكلفة؟';
+
+  @override
+  String get loanSettled => 'تم التسجيل. أصبح القرض متسقًا.';
+
+  @override
+  String loanReview(String name, String amount) {
+    return '$name: $amount غير مفسَّر';
+  }
+
+  @override
+  String get helpAccountsStep6Title => 'افحص القرض';
+
+  @override
+  String get helpAccountsStep6Body =>
+      'أدخل المبلغ الممول للقرض. تقارنه قيمة بما سددته من الأصل وبالمتبقي، وتسألك عن أي زيادة مثل تأمين مضاف.';
 }

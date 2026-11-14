@@ -9586,6 +9586,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Qima tells you once when a category reaches 80% of its budget and once at 100%. A daily summary can come at a time you pick. Amounts are left out when you hide balances.'**
   String get helpBudgetStep4Body;
+
+  /// No description provided for @loanFinanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount financed'**
+  String get loanFinanced;
+
+  /// No description provided for @loanFinancedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The price the loan paid for, before profit, insurance or fees'**
+  String get loanFinancedHelp;
+
+  /// No description provided for @loanCheckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan check'**
+  String get loanCheckTitle;
+
+  /// No description provided for @loanBorrowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Borrowed'**
+  String get loanBorrowed;
+
+  /// No description provided for @loanCharges.
+  ///
+  /// In en, this message translates to:
+  /// **'Charges in Qima'**
+  String get loanCharges;
+
+  /// No description provided for @loanPrincipalPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid toward the principal'**
+  String get loanPrincipalPaid;
+
+  /// No description provided for @loanProfitPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit paid'**
+  String get loanProfitPaid;
+
+  /// No description provided for @loanShouldBeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Should be left'**
+  String get loanShouldBeLeft;
+
+  /// No description provided for @loanLenderLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'The lender says is left ({date})'**
+  String loanLenderLeft(String date);
+
+  /// No description provided for @loanBookLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left in Qima'**
+  String get loanBookLeft;
+
+  /// No description provided for @loanExcess.
+  ///
+  /// In en, this message translates to:
+  /// **'Unexplained'**
+  String get loanExcess;
+
+  /// No description provided for @loanExcessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The loan holds {amount} more than the amount financed and your payments explain. It may be insurance or a fee bundled into it.'**
+  String loanExcessBody(String amount);
+
+  /// No description provided for @loanCountCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Count it as a cost'**
+  String get loanCountCost;
+
+  /// No description provided for @loanPartOfLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'It was part of the loan'**
+  String get loanPartOfLoan;
+
+  /// No description provided for @loanAddFinanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the amount financed to check this loan'**
+  String get loanAddFinanced;
+
+  /// No description provided for @loanCostCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Which kind of cost?'**
+  String get loanCostCategory;
+
+  /// No description provided for @loanSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked. The loan now adds up.'**
+  String get loanSettled;
+
+  /// No description provided for @loanReview.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {amount} unexplained'**
+  String loanReview(String name, String amount);
+
+  /// No description provided for @helpAccountsStep6Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Check a loan'**
+  String get helpAccountsStep6Title;
+
+  /// No description provided for @helpAccountsStep6Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Give a loan the amount financed. Qima compares it with what you paid toward the principal and what is left, and asks about anything more, such as bundled insurance.'**
+  String get helpAccountsStep6Body;
 }
 
 class _AppLocalizationsDelegate
