@@ -11035,7 +11035,7 @@ abstract class AppLocalizations {
   /// Inflation help step 2 body.
   ///
   /// In en, this message translates to:
-  /// **'The rate is how much prices rose over the 12 months to a month, quarter or year. Switch between those where the country publishes them, and compare any two periods.'**
+  /// **'Every rate is a yearly one: a month, quarter or year against the same one a year before. By month, By quarter and By year only change how often a figure comes. Quarters and years are drawn as bars, so you can tap one and weigh it against another. “So far” is how much prices have moved since the start of this year, which is not a full year.'**
   String get helpInflationStep2Body;
 
   /// Inflation help step 3 title.
@@ -11083,13 +11083,13 @@ abstract class AppLocalizations {
   /// Inflation screen: what the big rate covers, for a month or quarter. {period} is like 'Oct 2026'.
   ///
   /// In en, this message translates to:
-  /// **'Over the 12 months to {period}'**
+  /// **'Year to {period}'**
   String inflationRateTo(String period);
 
   /// Inflation screen: what the big rate covers, for a whole year. {period} is like '2025'.
   ///
   /// In en, this message translates to:
-  /// **'Over {period}'**
+  /// **'Full year {period}'**
   String inflationRateYear(String period);
 
   /// Inflation screen: how old the latest figure is, counted from the end of its period.
@@ -11155,19 +11155,19 @@ abstract class AppLocalizations {
   /// Inflation screen: switch to monthly figures.
   ///
   /// In en, this message translates to:
-  /// **'Monthly'**
+  /// **'By month'**
   String get inflationMonthly;
 
   /// Inflation screen: switch to quarterly figures.
   ///
   /// In en, this message translates to:
-  /// **'Quarterly'**
+  /// **'By quarter'**
   String get inflationQuarterly;
 
   /// Inflation screen: switch to yearly figures.
   ///
   /// In en, this message translates to:
-  /// **'Yearly'**
+  /// **'By year'**
   String get inflationYearly;
 
   /// A quarter, like Q3 2026.
@@ -11179,7 +11179,7 @@ abstract class AppLocalizations {
   /// Inflation screen: heading over the chart.
   ///
   /// In en, this message translates to:
-  /// **'Rate over time'**
+  /// **'Annual rate over time'**
   String get inflationRateOverTime;
 
   /// Screen reader description of the inflation chart.
@@ -11344,6 +11344,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The IMF and the World Bank have not reviewed or endorsed Qima.'**
   String get inflationCreditsNoEndorsement;
+
+  /// No description provided for @inflationAnnualRateVs.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual rate · {period} against {before}'**
+  String inflationAnnualRateVs(String period, String before);
+
+  /// No description provided for @inflationLatestFullYear.
+  ///
+  /// In en, this message translates to:
+  /// **'The latest full year published'**
+  String get inflationLatestFullYear;
+
+  /// No description provided for @inflationYtdLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{year} so far ({from} to {to}): {change}'**
+  String inflationYtdLine(String year, String from, String to, String change);
+
+  /// No description provided for @inflationYtdRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{year} so far'**
+  String inflationYtdRow(String year);
+
+  /// No description provided for @inflationYtdSpan.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}, not a full year'**
+  String inflationYtdSpan(String from, String to);
+
+  /// No description provided for @inflationYtdLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Lighter bar: {year} so far, {from} to {to}'**
+  String inflationYtdLegend(String year, String from, String to);
 }
 
 class _AppLocalizationsDelegate

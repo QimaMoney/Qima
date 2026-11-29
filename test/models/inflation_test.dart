@@ -142,4 +142,45 @@ void main() {
       expect(read.annualRates, const {2024: 0.28});
     });
   });
+
+  group('the year under way', () {
+    InflationSeries months(Map<(int, int), double> levels, {Map<int, double> annualRates = const {}}) => InflationSeries(
+          country: 'EGY',
+          index: {for (final e in levels.entries) InflationPeriod.month(e.key.$1, e.key.$2): e.value},
+          annualRates: annualRates,
+          fetchedAt: DateTime.utc(2026, 11, 1),
+        );
+
+    test('is the newest month against the December before, not scaled up to a year', () {
+      final ytd = months({(2025, 12): 200, (2026, 1): 202, (2026, 9): 210}).yearToDate!;
+      expect(ytd.year, 2026);
+      expect(ytd.from, const InflationPeriod.month(2026, 1));
+      expect(ytd.through, const InflationPeriod.month(2026, 9));
+      expect(ytd.change, closeTo(0.05, 1e-12));
+    });
+
+    test('is not made up when the December before is missing', () {
+      expect(months({(2026, 1): 202, (2026, 9): 210}).yearToDate, isNull);
+    });
+
+    test('ends once the year has a yearly figure of its own', () {
+      expect(months({(2025, 12): 200, (2026, 12): 220}, annualRates: const {2026: 0.1}).yearToDate, isNull);
+    });
+
+    test('falls back to quarters when there are no months', () {
+      final series = InflationSeries(
+        country: 'EGY',
+        index: {const InflationPeriod.quarter(2025, 4): 100, const InflationPeriod.quarter(2026, 2): 103},
+        fetchedAt: DateTime.utc(2026, 11, 1),
+      );
+      final ytd = series.yearToDate!;
+      expect(ytd.from, const InflationPeriod.quarter(2026, 1));
+      expect(ytd.through, const InflationPeriod.quarter(2026, 2));
+      expect(ytd.change, closeTo(0.03, 1e-12));
+    });
+
+    test('a country with yearly figures only has none', () {
+      expect(InflationSeries(country: 'EGY', annualRates: const {2025: 0.1}, fetchedAt: DateTime.utc(2026)).yearToDate, isNull);
+    });
+  });
 }

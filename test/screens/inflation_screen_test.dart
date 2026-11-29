@@ -12,6 +12,7 @@ import 'package:qima/services/preferences.dart';
 import 'package:qima/theme/app_theme.dart';
 import 'package:qima/theme/inflation_labels.dart';
 import 'package:qima/theme/price_chart.dart';
+import 'package:qima/widgets/period_bars.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/app_blocs.dart';
@@ -67,7 +68,8 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.text(pct('26.8')), findsWidgets);
     expect(tester.widget<Text>(find.byKey(const ValueKey('inflationLatestRate'))).data, pct('26.8'));
-    expect(find.text(en.inflationRateTo('Sep 2026')), findsOneWidget);
+    // Named as what it is: a yearly rate, this month against the same one a year before.
+    expect(find.text(en.inflationAnnualRateVs('Sep 2026', 'Sep 2025')), findsOneWidget);
     // Sep 2026 ended on 1 Oct 2026: two months or so before this test's clock.
     expect(find.byKey(const ValueKey('inflationAge')), findsOneWidget);
     expect(repository.calls, [('EGY', false)]);
@@ -306,6 +308,79 @@ void main() {
     expect(inflationAgeInMonths(september, DateTime(2027, 1, 1)), 3);
     expect(inflationAgeInMonths(september, DateTime(2026, 9, 30)), 0, reason: 'a period still under way is not old');
     expect(inflationAgeInMonths(const InflationPeriod.year(2025), DateTime(2026, 11, 29)), 11);
+  });
+
+  group('the year under way and the bars', () {
+    // Months through Sep 2026 at 2% a month, and yearly rates up to 2025.
+    InflationSeries both() => monthlySeries(annualRates: const {2023: 0.2, 2024: 0.3, 2025: 0.1});
+
+    testWidgets('the big rate says how far this year has come, on every tab', (tester) async {
+      size(tester);
+      final blocs = await blocsWith(FakeInflationRepository({'EGY': both()}));
+      await tester.pumpWidget(harness(blocs));
+      await tester.pumpAndSettle();
+
+      // Nine months at 2%: 1.02 ^ 9 - 1 = 19.5%.
+      final line = en.inflationYtdLine('2026', 'Jan 2026', 'Sep 2026', '+${pct('19.5')}');
+      expect(tester.widget<Text>(find.byKey(const ValueKey('inflationYtd'))).data, line);
+      // Months are a line; nothing is drawn as bars.
+      expect(find.byType(PeriodBars), findsNothing);
+      expect(find.byType(PriceChartView), findsOneWidget);
+    });
+
+    testWidgets('years are bars, with this year so far as a lighter last bar and the first row', (tester) async {
+      size(tester);
+      final blocs = await blocsWith(FakeInflationRepository({'EGY': both()}));
+      await tester.pumpWidget(harness(blocs));
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(of: find.byKey(const ValueKey('inflationFrequency')), matching: find.text(en.inflationYearly)));
+      await tester.pumpAndSettle();
+
+      expect(find.text(en.inflationRateYear('2025')), findsOneWidget);
+      // A year's figure is not "11 months old": it is the last full year.
+      expect(tester.widget<Text>(find.byKey(const ValueKey('inflationAge'))).data, en.inflationLatestFullYear);
+      expect(tester.widget<Text>(find.byKey(const ValueKey('inflationYtd'))).data, isNotNull);
+
+      final bars = tester.widget<PeriodBars>(find.byType(PeriodBars)).bars;
+      expect([for (final b in bars) b.label], ['2023', '2024', '2025', en.inflationYtdRow('2026')]);
+      expect([for (final b in bars) b.partial], [false, false, false, true]);
+      expect(bars.last.value, closeTo(19.5, 0.05));
+      expect(find.byType(PriceChartView), findsNothing);
+      expect(tester.widget<Text>(find.byKey(const ValueKey('inflationYtdLegend'))).data, en.inflationYtdLegend('2026', 'Jan 2026', 'Sep 2026'));
+
+      // A tap names the bar under it: the second of four is 2024.
+      final box = tester.getRect(find.byKey(const ValueKey('inflationBars')));
+      await tester.tapAt(Offset(box.left + box.width * 0.375, box.center.dy));
+      await tester.pump();
+      expect(tester.widget<Text>(find.byKey(const ValueKey('periodBarsPicked'))).data, '2024  ${pct('30')}');
+
+      final row = find.byKey(const ValueKey('inflationYtdRow'));
+      await tester.scrollUntilVisible(row, 300);
+      expect(find.descendant(of: row, matching: find.text(en.inflationYtdRow('2026'))), findsOneWidget);
+      expect(find.descendant(of: row, matching: find.text(en.inflationYtdSpan('Jan 2026', 'Sep 2026'))), findsOneWidget);
+      expect(tester.getTopLeft(row).dy, lessThan(tester.getTopLeft(find.byKey(const ValueKey('inflationRow.2025'))).dy));
+    });
+
+    testWidgets('a year that has its own figure has no "so far"', (tester) async {
+      size(tester);
+      final done = monthlySeries(annualRates: const {2024: 0.3, 2025: 0.1, 2026: 0.2});
+      final blocs = await blocsWith(FakeInflationRepository({'EGY': done}));
+      await tester.pumpWidget(harness(blocs));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('inflationYtd')), findsNothing);
+    });
+
+    testWidgets('the bars and the new lines fit in Arabic on a narrow phone', (tester) async {
+      size(tester, const Size(320, 1600));
+      final blocs = await blocsWith(FakeInflationRepository({'EGY': both()}));
+      await tester.pumpWidget(harness(blocs, locale: const Locale('ar')));
+      await tester.pumpAndSettle();
+      final ar = await AppLocalizations.delegate.load(const Locale('ar'));
+      await tester.tap(find.descendant(of: find.byKey(const ValueKey('inflationFrequency')), matching: find.text(ar.inflationYearly)));
+      await tester.pumpAndSettle();
+      expect(find.byType(PeriodBars), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }
 

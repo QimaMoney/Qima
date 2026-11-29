@@ -31,14 +31,33 @@ String inflationSignedLabel(BuildContext context, double fraction) {
 // Adding zero turns a rounded -0.0 into 0.0, so nothing reads "-0%".
 double _tenths(double fraction) => double.parse((fraction * 100).toStringAsFixed(1)) + 0.0;
 
-/// "Monthly", "Quarterly" or "Yearly".
+/// "By month", "By quarter" or "By year": how often a figure comes, since
+/// every rate shown is a yearly one.
 String inflationFrequencyLabel(AppLocalizations l10n, InflationFrequency frequency) => switch (frequency) {
       InflationFrequency.monthly => l10n.inflationMonthly,
       InflationFrequency.quarterly => l10n.inflationQuarterly,
       InflationFrequency.annual => l10n.inflationYearly,
     };
 
-/// The label under the big rate: what the rate covers.
+/// What the big rate is, in full: "Annual rate · Sep 2026 against Sep 2025"
+/// or "Full year 2025".
+String inflationRateInFull(BuildContext context, InflationPeriod period) {
+  final l10n = AppLocalizations.of(context)!;
+  final label = inflationPeriodLabel(context, period);
+  return period.frequency == InflationFrequency.annual
+      ? l10n.inflationRateYear(label)
+      : l10n.inflationAnnualRateVs(label, inflationPeriodLabel(context, period.yearBefore));
+}
+
+/// "2026 so far (Jan 2026 to Sep 2026): +1.4%".
+String inflationYearToDateLine(BuildContext context, InflationYearToDate ytd) => AppLocalizations.of(context)!.inflationYtdLine(
+      '${ytd.year}',
+      inflationPeriodLabel(context, ytd.from),
+      inflationPeriodLabel(context, ytd.through),
+      inflationSignedLabel(context, ytd.change),
+    );
+
+/// The short form for a row: what the rate covers.
 String inflationRateCovers(BuildContext context, InflationPeriod period) {
   final l10n = AppLocalizations.of(context)!;
   final label = inflationPeriodLabel(context, period);
