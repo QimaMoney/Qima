@@ -1,9 +1,11 @@
-Qima 5.1: más sobre cada precio
-• Historial de precios por día, mes y año: apertura, cierre, máximo, mínimo, media y mediana
-• Gráficos de velas, además de la línea
-• Tus compras y ventas marcadas en el gráfico de precios, con zoom, medición y comparación
-• Las acciones muestran cierre anterior, rentabilidad por dividendo, rango de 52 semanas, valoración, datos financieros y la próxima fecha de resultados
-• Tus inversiones muestran la rentabilidad total con dividendos y comisiones
-• Acciones saudíes, egipcias y más del Nasdaq ya incluidas, con TASI, EGX y Nasdaq-100
-• Comparte en X
-• Corregido: el historial del oro, la plata y las criptomonedas coincide con el precio actual
+Qima 5.2: cifras en las que confiar
+• Comprueba cualquier cuenta con el saldo que muestra tu banco y ve qué falta
+• Enseña a Qima tus comercios: nombres, categorías y gastos de negocio, como reglas
+• Tras importar, Qima pregunta solo por lo que no tenía claro, una pregunta por elemento
+• Alertas de presupuesto al 80% y al 100%, con un resumen diario opcional
+• Comprueba un préstamo con el importe que financió
+• Inflación por país, y tu patrimonio neto en términos reales
+• Dividendos en acciones, e historial de precios exportado a CSV
+• Festivos saudíes y egipcios en el horario de mercado
+• Los cargos en otra moneda conservan lo que pagaste y el tipo de cambio
+• Mejor lectura de extractos de tarjeta y capturas de pantalla

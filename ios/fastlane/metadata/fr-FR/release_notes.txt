@@ -1,9 +1,11 @@
-Qima 5.1 : plus de détails sur chaque cours
-• Historique des cours par jour, mois et année : ouverture, clôture, plus haut, plus bas, moyenne et médiane
-• Graphiques en chandeliers, en plus de la courbe
-• Vos achats et ventes marqués sur le graphique des cours, avec zoom, mesure et comparaison
-• Les actions affichent clôture précédente, rendement du dividende, fourchette sur 52 semaines, valorisation, données financières et prochaine date de résultats
-• Vos placements affichent le rendement total, dividendes et frais compris
-• Actions saoudiennes, égyptiennes et davantage de titres du Nasdaq intégrés, avec TASI, EGX et Nasdaq-100
-• Partage sur X
-• Corrigé : l'historique de l'or, de l'argent et des cryptos suit le cours actuel
+Qima 5.2 : des chiffres fiables
+• Vérifiez un compte avec le solde affiché par votre banque et voyez ce qui manque
+• Apprenez vos commerçants à Qima : noms, catégories et dépenses professionnelles, sous forme de règles
+• Après un import, Qima ne demande que ce dont il n'était pas sûr, une question par élément
+• Alertes de budget à 80 % et 100 %, avec un résumé quotidien facultatif
+• Vérifiez un prêt avec le montant qu'il a financé
+• Inflation par pays, et votre patrimoine net en termes réels
+• Dividendes des actions, et historique des prix exporté en CSV
+• Jours fériés saoudiens et égyptiens dans les horaires de marché
+• Les achats en devise gardent le montant payé et le taux
+• Meilleure lecture des relevés de carte et des captures d'écran

@@ -1,7 +1,7 @@
-Qima 5.1.0
-• Price history by day, month and year, with open, close, high and low
-• Candle charts
-• Your buys and sells marked on the price chart, with zoom and compare
-• Stocks show dividends, 52-week range, valuation and financials
-• Saudi, Egyptian and more Nasdaq shares built in
-• Share to X
+Qima 5.2.0
+• Share statements, screenshots and bank messages to Qima from any app
+• Check an account against the balance your bank shows
+• Teach Qima your merchants and categories as rules
+• Budget alerts at 80% and 100%
+• Inflation by country, and net worth in real terms
+• Dividends, CSV price history, and Saudi and Egyptian market holidays

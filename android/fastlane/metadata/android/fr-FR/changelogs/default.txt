@@ -1,7 +1,7 @@
-Qima 5.1.0
-• Historique des cours par jour, mois et année, avec ouverture, clôture, plus haut et plus bas
-• Graphiques en chandeliers
-• Vos achats et ventes marqués sur le graphique, avec zoom et comparaison
-• Les actions affichent dividendes, fourchette sur 52 semaines, valorisation et données financières
-• Actions saoudiennes, égyptiennes et davantage de titres du Nasdaq intégrés
-• Partage sur X
+Qima 5.2.0
+• Partagez relevés, captures et messages bancaires vers Qima depuis n'importe quelle app
+• Vérifiez un compte avec le solde affiché par votre banque
+• Apprenez vos commerçants et catégories à Qima sous forme de règles
+• Alertes de budget à 80 % et 100 %
+• Inflation par pays, et patrimoine net en termes réels
+• Dividendes, historique des prix en CSV, jours fériés saoudiens et égyptiens
