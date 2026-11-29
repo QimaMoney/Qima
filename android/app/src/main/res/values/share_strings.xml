@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown when Share › Qima cannot keep what was shared (ShareIntake.kt). -->
+<resources>
+    <string name="share_unsupported">Qima can’t read this. Share a PDF, a spreadsheet, a picture or text.</string>
+    <string name="share_unreadable">Qima couldn’t open what was shared. Try sharing it again, or add it from Files.</string>
+    <string name="share_some_unreadable">Qima couldn’t open some of what was shared. The rest is ready to check.</string>
+    <string name="share_some_unsupported">Qima can’t read some of what was shared. The rest is ready to check.</string>
+    <string name="share_too_large">That file is too large for Qima (50 MB at most).</string>
+</resources>

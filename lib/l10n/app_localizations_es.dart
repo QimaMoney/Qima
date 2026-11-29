@@ -1436,7 +1436,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get helpImportStatementStep1Body =>
-      'Desde Archivos, Fotos, el portapapeles o Compartir › Qima desde cualquier app. Se leen en este dispositivo.';
+      'Desde Archivos, Fotos, el portapapeles o Compartir › Qima desde cualquier app, en iPhone y en Android. También sirve un mensaje del banco compartido como texto. Se leen en este dispositivo.';
 
   @override
   String get helpImportStatementStep2Title => 'Revisa cada fila';

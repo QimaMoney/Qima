@@ -1433,7 +1433,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get helpImportStatementStep1Body =>
-      'Depuis Fichiers, Photos, le presse-papiers, ou Partager › Qima depuis n’importe quelle app. Ils sont lus sur cet appareil.';
+      'Depuis Fichiers, Photos, le presse-papiers, ou Partager › Qima depuis n’importe quelle app, sur iPhone comme sur Android. Un message de la banque partagé en texte fonctionne aussi. Ils sont lus sur cet appareil.';
 
   @override
   String get helpImportStatementStep2Title => 'Vérifier chaque ligne';
