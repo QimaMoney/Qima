@@ -543,8 +543,12 @@ class EntrySummary {
       for (final l in e.lines)
         if ({AccountSide.spending, AccountSide.income}.contains(book.accounts[l.accountId]?.side)) l,
     ];
+    // A merchant shown under another name keeps the bank's name in sight.
+    final raw = e.rawMerchant.split(' · ').first.trim();
     final subtitle = [
+      if (e.merchant.isNotEmpty && raw.isNotEmpty && raw != e.merchant.trim()) raw,
       if (e.merchant.isNotEmpty) l10n.template(e.template),
+      if (e.business) l10n.entryBusiness,
       for (final l in flows) name(l.accountId),
       for (final l in own) name(l.accountId),
     ];

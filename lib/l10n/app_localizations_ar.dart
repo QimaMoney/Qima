@@ -5838,4 +5838,208 @@ class AppLocalizationsAr extends AppLocalizations {
   String chartCandleFigures(String open, String high, String low) {
     return 'الافتتاح $open · الأعلى $high · الأدنى $low';
   }
+
+  @override
+  String get rulesTitle => 'القواعد';
+
+  @override
+  String rulesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قاعدة',
+      few: '$count قواعد',
+      two: 'قاعدتان',
+      one: 'قاعدة واحدة',
+      zero: 'الأسماء والفئات والعمل، حسب التاجر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rulesEmpty => 'لا قواعد بعد';
+
+  @override
+  String get rulesEmptyBody =>
+      'أعد تسمية عملية أو غيّر فئتها واختر «افعل هذا دائمًا». تحفظ قيمة القاعدة هنا وتطبّقها على كل استيراد.';
+
+  @override
+  String get ruleNew => 'قاعدة جديدة';
+
+  @override
+  String get ruleEditTitle => 'القاعدة';
+
+  @override
+  String get ruleWhen => 'عندما';
+
+  @override
+  String get ruleThen => 'فإن';
+
+  @override
+  String get ruleFieldMerchant => 'اسم التاجر فيه';
+
+  @override
+  String get ruleFieldDescriptor => 'نص البنك فيه';
+
+  @override
+  String get ruleFieldBeneficiary => 'المستفيد من التحويل فيه';
+
+  @override
+  String get ruleFieldAccountSuffix => 'الحساب أو الآيبان أو البطاقة ينتهي بـ';
+
+  @override
+  String get ruleFieldNote => 'الملاحظة فيها';
+
+  @override
+  String get rulePattern => 'الكلمات المطلوبة (بالعربية أو الإنجليزية)';
+
+  @override
+  String get rulePatternDigits => 'آخر الأرقام';
+
+  @override
+  String get ruleEitherWay => 'داخل أو خارج';
+
+  @override
+  String get ruleShowAsLabel => 'اعرضه باسم';
+
+  @override
+  String get ruleShowAsHint => 'اتركه فارغًا لإبقاء اسم البنك';
+
+  @override
+  String ruleShownAs(String name) {
+    return 'يظهر باسم $name';
+  }
+
+  @override
+  String get ruleKeepCategory => 'أبقِ الفئة';
+
+  @override
+  String get ruleLeaveAsIs => 'كما هو';
+
+  @override
+  String get entryPersonal => 'شخصي';
+
+  @override
+  String get entryBusiness => 'عمل';
+
+  @override
+  String get entryBusinessHint => 'صُرف أو كُسب لعملك';
+
+  @override
+  String ruleMatchesExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عملية في دفترك تطابق',
+      few: '$count عمليات في دفترك تطابق',
+      two: 'عمليتان في دفترك تطابقان',
+      one: 'عملية واحدة في دفترك تطابق',
+      zero: 'لا شيء في دفترك يطابق بعد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ruleApplyExisting => 'غيّرها أيضًا (ستراجعها أولًا)';
+
+  @override
+  String get ruleDeleteTitle => 'حذف القاعدة';
+
+  @override
+  String get ruleDeleteMessage =>
+      'ستتوقف قيمة عن استخدام هذه القاعدة. العمليات التي غيّرتها تبقى كما هي.';
+
+  @override
+  String get ruleOffer => 'تم التغيير. هل تفعل المثل مع كل عملية مشابهة؟';
+
+  @override
+  String get ruleAlwaysDoThis => 'افعل هذا دائمًا';
+
+  @override
+  String get importAlwaysHint =>
+      'استخدم هذا الاسم وهذه الفئة لهذا التاجر من الآن';
+
+  @override
+  String get rulePreviewTitle => 'راجع التغييرات';
+
+  @override
+  String get rulePreviewEmpty => 'لا شيء لتغييره';
+
+  @override
+  String get rulePreviewEmptyBody =>
+      'كل العمليات المطابقة على هذا الشكل بالفعل.';
+
+  @override
+  String rulePreviewApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'غيّر $count عملية',
+      few: 'غيّر $count عمليات',
+      two: 'غيّر عمليتين',
+      one: 'غيّر عملية واحدة',
+      zero: 'لا تغيير',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rulePreviewDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تغيّرت $count عملية',
+      few: 'تغيّرت $count عمليات',
+      two: 'تغيّرت عمليتان',
+      one: 'تغيّرت عملية واحدة',
+      zero: 'لم يتغير شيء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String entryOriginal(String text) {
+    return 'نص البنك: $text';
+  }
+
+  @override
+  String get entryNameAndCategory => 'الاسم والفئة';
+
+  @override
+  String get entryRename => 'إعادة التسمية';
+
+  @override
+  String get entryChangeCategory => 'تغيير الفئة';
+
+  @override
+  String get helpRulesSummary =>
+      'علّم قيمة من هو التاجر: الاسم الذي يظهر، وفئته، وهل هو للعمل.';
+
+  @override
+  String get helpRulesStep1Title => 'غيّره مرة واحدة';
+
+  @override
+  String get helpRulesStep1Body =>
+      'أعد تسمية عملية أو غيّر فئتها، ثم اضغط «افعل هذا دائمًا».';
+
+  @override
+  String get helpRulesStep2Title => 'ما تطابقه';
+
+  @override
+  String get helpRulesStep2Body =>
+      'اسم التاجر، أو نص البنك، أو المستفيد من التحويل، أو آخر أرقام الآيبان أو الحساب، أو الملاحظة. تعمل بالعربية والإنجليزية.';
+
+  @override
+  String get helpRulesStep3Title => 'العمليات القديمة أيضًا';
+
+  @override
+  String get helpRulesStep3Body =>
+      'تعرض قيمة ما ستغيّره القاعدة في دفترك، ولا تغيّر إلا ما تتركه محددًا.';
+
+  @override
+  String get helpRulesStep4Title => 'يبقى اسم البنك';
+
+  @override
+  String get helpRulesStep4Body =>
+      'التاجر الذي يظهر بالاسم الذي اخترته يبقى نص البنك بجانبه، لتتذكر الربط.';
 }

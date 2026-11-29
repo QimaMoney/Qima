@@ -116,6 +116,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         builder: money.builder,
         senders: settings.messageSenders,
         rules: settings.categoryRules,
+        learned: settings.merchantRules,
       );
       if (sure.isEmpty) return;
       final ids = {for (final s in sure) s.fileId};

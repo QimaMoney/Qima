@@ -5815,4 +5815,200 @@ class AppLocalizationsEn extends AppLocalizations {
   String chartCandleFigures(String open, String high, String low) {
     return 'Open $open · High $high · Low $low';
   }
+
+  @override
+  String get rulesTitle => 'Rules';
+
+  @override
+  String rulesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rules',
+      one: '1 rule',
+      zero: 'Names, categories and business, by merchant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rulesEmpty => 'No rules yet';
+
+  @override
+  String get rulesEmptyBody =>
+      'Rename or recategorize a transaction and choose Always do this. Qima keeps the rule here and uses it on every import.';
+
+  @override
+  String get ruleNew => 'New rule';
+
+  @override
+  String get ruleEditTitle => 'Rule';
+
+  @override
+  String get ruleWhen => 'When';
+
+  @override
+  String get ruleThen => 'Then';
+
+  @override
+  String get ruleFieldMerchant => 'Merchant name has';
+
+  @override
+  String get ruleFieldDescriptor => 'Bank’s text has';
+
+  @override
+  String get ruleFieldBeneficiary => 'Transfer beneficiary has';
+
+  @override
+  String get ruleFieldAccountSuffix => 'Account, IBAN or card ends in';
+
+  @override
+  String get ruleFieldNote => 'Note has';
+
+  @override
+  String get rulePattern => 'Words to look for (Arabic or English)';
+
+  @override
+  String get rulePatternDigits => 'Last digits';
+
+  @override
+  String get ruleEitherWay => 'In or out';
+
+  @override
+  String get ruleShowAsLabel => 'Show as';
+
+  @override
+  String get ruleShowAsHint => 'Leave empty to keep the bank’s name';
+
+  @override
+  String ruleShownAs(String name) {
+    return 'Shown as $name';
+  }
+
+  @override
+  String get ruleKeepCategory => 'Keep the category';
+
+  @override
+  String get ruleLeaveAsIs => 'Leave';
+
+  @override
+  String get entryPersonal => 'Personal';
+
+  @override
+  String get entryBusiness => 'Business';
+
+  @override
+  String get entryBusinessHint => 'Spent or earned for your business';
+
+  @override
+  String ruleMatchesExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions in your book match',
+      one: '1 transaction in your book matches',
+      zero: 'Nothing in your book matches yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ruleApplyExisting => 'Change them too (you’ll check them first)';
+
+  @override
+  String get ruleDeleteTitle => 'Delete rule';
+
+  @override
+  String get ruleDeleteMessage =>
+      'Qima stops using this rule. Transactions it already changed stay as they are.';
+
+  @override
+  String get ruleOffer => 'Changed. Do the same for every transaction like it?';
+
+  @override
+  String get ruleAlwaysDoThis => 'Always do this';
+
+  @override
+  String get importAlwaysHint =>
+      'Use this name and category for this merchant from now on';
+
+  @override
+  String get rulePreviewTitle => 'Check the changes';
+
+  @override
+  String get rulePreviewEmpty => 'Nothing to change';
+
+  @override
+  String get rulePreviewEmptyBody =>
+      'Every matching transaction already looks like this.';
+
+  @override
+  String rulePreviewApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Change $count transactions',
+      one: 'Change 1 transaction',
+      zero: 'Change nothing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rulePreviewDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions changed',
+      one: '1 transaction changed',
+      zero: 'Nothing changed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String entryOriginal(String text) {
+    return 'Bank’s text: $text';
+  }
+
+  @override
+  String get entryNameAndCategory => 'Name and category';
+
+  @override
+  String get entryRename => 'Rename';
+
+  @override
+  String get entryChangeCategory => 'Change category';
+
+  @override
+  String get helpRulesSummary =>
+      'Teach Qima what a merchant is: the name to show, its category, and whether it is business.';
+
+  @override
+  String get helpRulesStep1Title => 'Change it once';
+
+  @override
+  String get helpRulesStep1Body =>
+      'Rename a transaction or change its category, then tap Always do this.';
+
+  @override
+  String get helpRulesStep2Title => 'What it matches';
+
+  @override
+  String get helpRulesStep2Body =>
+      'The merchant, the bank’s text, a transfer’s beneficiary, the last digits of an IBAN or account, or the note. Arabic and English both work.';
+
+  @override
+  String get helpRulesStep3Title => 'Old transactions too';
+
+  @override
+  String get helpRulesStep3Body =>
+      'Qima shows what a rule would change in your book, and changes only what you leave ticked.';
+
+  @override
+  String get helpRulesStep4Title => 'The bank’s name stays';
+
+  @override
+  String get helpRulesStep4Body =>
+      'A merchant shown under your name keeps the bank’s text next to it, so you remember the mapping.';
 }

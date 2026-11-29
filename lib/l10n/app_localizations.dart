@@ -9874,6 +9874,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open {open} · High {high} · Low {low}'**
   String chartCandleFigures(String open, String high, String low);
+
+  /// No description provided for @rulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get rulesTitle;
+
+  /// No description provided for @rulesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Names, categories and business, by merchant} =1{1 rule} other{{count} rules}}'**
+  String rulesCount(int count);
+
+  /// No description provided for @rulesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No rules yet'**
+  String get rulesEmpty;
+
+  /// No description provided for @rulesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename or recategorize a transaction and choose Always do this. Qima keeps the rule here and uses it on every import.'**
+  String get rulesEmptyBody;
+
+  /// No description provided for @ruleNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule'**
+  String get ruleNew;
+
+  /// No description provided for @ruleEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule'**
+  String get ruleEditTitle;
+
+  /// No description provided for @ruleWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get ruleWhen;
+
+  /// No description provided for @ruleThen.
+  ///
+  /// In en, this message translates to:
+  /// **'Then'**
+  String get ruleThen;
+
+  /// No description provided for @ruleFieldMerchant.
+  ///
+  /// In en, this message translates to:
+  /// **'Merchant name has'**
+  String get ruleFieldMerchant;
+
+  /// No description provided for @ruleFieldDescriptor.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank’s text has'**
+  String get ruleFieldDescriptor;
+
+  /// No description provided for @ruleFieldBeneficiary.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer beneficiary has'**
+  String get ruleFieldBeneficiary;
+
+  /// No description provided for @ruleFieldAccountSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'Account, IBAN or card ends in'**
+  String get ruleFieldAccountSuffix;
+
+  /// No description provided for @ruleFieldNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note has'**
+  String get ruleFieldNote;
+
+  /// No description provided for @rulePattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Words to look for (Arabic or English)'**
+  String get rulePattern;
+
+  /// No description provided for @rulePatternDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Last digits'**
+  String get rulePatternDigits;
+
+  /// No description provided for @ruleEitherWay.
+  ///
+  /// In en, this message translates to:
+  /// **'In or out'**
+  String get ruleEitherWay;
+
+  /// No description provided for @ruleShowAsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as'**
+  String get ruleShowAsLabel;
+
+  /// No description provided for @ruleShowAsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to keep the bank’s name'**
+  String get ruleShowAsHint;
+
+  /// No description provided for @ruleShownAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown as {name}'**
+  String ruleShownAs(String name);
+
+  /// No description provided for @ruleKeepCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the category'**
+  String get ruleKeepCategory;
+
+  /// No description provided for @ruleLeaveAsIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get ruleLeaveAsIs;
+
+  /// No description provided for @entryPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal'**
+  String get entryPersonal;
+
+  /// No description provided for @entryBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get entryBusiness;
+
+  /// No description provided for @entryBusinessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent or earned for your business'**
+  String get entryBusinessHint;
+
+  /// No description provided for @ruleMatchesExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing in your book matches yet} =1{1 transaction in your book matches} other{{count} transactions in your book match}}'**
+  String ruleMatchesExisting(int count);
+
+  /// No description provided for @ruleApplyExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Change them too (you’ll check them first)'**
+  String get ruleApplyExisting;
+
+  /// No description provided for @ruleDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete rule'**
+  String get ruleDeleteTitle;
+
+  /// No description provided for @ruleDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Qima stops using this rule. Transactions it already changed stay as they are.'**
+  String get ruleDeleteMessage;
+
+  /// No description provided for @ruleOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed. Do the same for every transaction like it?'**
+  String get ruleOffer;
+
+  /// No description provided for @ruleAlwaysDoThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Always do this'**
+  String get ruleAlwaysDoThis;
+
+  /// No description provided for @importAlwaysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this name and category for this merchant from now on'**
+  String get importAlwaysHint;
+
+  /// No description provided for @rulePreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the changes'**
+  String get rulePreviewTitle;
+
+  /// No description provided for @rulePreviewEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to change'**
+  String get rulePreviewEmpty;
+
+  /// No description provided for @rulePreviewEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every matching transaction already looks like this.'**
+  String get rulePreviewEmptyBody;
+
+  /// No description provided for @rulePreviewApply.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Change nothing} =1{Change 1 transaction} other{Change {count} transactions}}'**
+  String rulePreviewApply(int count);
+
+  /// No description provided for @rulePreviewDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing changed} =1{1 transaction changed} other{{count} transactions changed}}'**
+  String rulePreviewDone(int count);
+
+  /// No description provided for @entryOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank’s text: {text}'**
+  String entryOriginal(String text);
+
+  /// No description provided for @entryNameAndCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Name and category'**
+  String get entryNameAndCategory;
+
+  /// No description provided for @entryRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get entryRename;
+
+  /// No description provided for @entryChangeCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Change category'**
+  String get entryChangeCategory;
+
+  /// No description provided for @helpRulesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Teach Qima what a merchant is: the name to show, its category, and whether it is business.'**
+  String get helpRulesSummary;
+
+  /// No description provided for @helpRulesStep1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Change it once'**
+  String get helpRulesStep1Title;
+
+  /// No description provided for @helpRulesStep1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename a transaction or change its category, then tap Always do this.'**
+  String get helpRulesStep1Body;
+
+  /// No description provided for @helpRulesStep2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'What it matches'**
+  String get helpRulesStep2Title;
+
+  /// No description provided for @helpRulesStep2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'The merchant, the bank’s text, a transfer’s beneficiary, the last digits of an IBAN or account, or the note. Arabic and English both work.'**
+  String get helpRulesStep2Body;
+
+  /// No description provided for @helpRulesStep3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Old transactions too'**
+  String get helpRulesStep3Title;
+
+  /// No description provided for @helpRulesStep3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Qima shows what a rule would change in your book, and changes only what you leave ticked.'**
+  String get helpRulesStep3Body;
+
+  /// No description provided for @helpRulesStep4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'The bank’s name stays'**
+  String get helpRulesStep4Title;
+
+  /// No description provided for @helpRulesStep4Body.
+  ///
+  /// In en, this message translates to:
+  /// **'A merchant shown under your name keeps the bank’s text next to it, so you remember the mapping.'**
+  String get helpRulesStep4Body;
 }
 
 class _AppLocalizationsDelegate

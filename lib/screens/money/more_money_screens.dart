@@ -21,6 +21,7 @@ import '../../theme/help_topics.dart';
 import '../../widgets/help_button.dart';
 import 'accounts_screens.dart';
 import 'entry_editor_screen.dart';
+import 'rules_screens.dart';
 
 /// Budget: a monthly amount per spending category, in the base currency.
 class BudgetScreen extends StatelessWidget {
@@ -796,6 +797,15 @@ class CategoriesScreen extends StatelessWidget {
         body: ListView(
           padding: const EdgeInsets.all(DS.spaceMD),
           children: [
+            MoneySection(children: [
+              MoneyRow(
+                key: const ValueKey('openRules'),
+                icon: Icons.rule_outlined,
+                title: l10n.rulesTitle,
+                subtitle: l10n.rulesCount(state.settings.merchantRules.length),
+                onTap: () => RulesScreen.open(context),
+              ),
+            ]),
             list(l10n.categoriesSpending, AccountSide.spending),
             list(l10n.categoriesIncome, AccountSide.income),
             if (learned.isNotEmpty)

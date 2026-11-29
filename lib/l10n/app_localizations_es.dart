@@ -5861,4 +5861,203 @@ class AppLocalizationsEs extends AppLocalizations {
   String chartCandleFigures(String open, String high, String low) {
     return 'Apertura $open · Máximo $high · Mínimo $low';
   }
+
+  @override
+  String get rulesTitle => 'Reglas';
+
+  @override
+  String rulesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reglas',
+      one: '1 regla',
+      zero: 'Nombres, categorías y negocio, por comercio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rulesEmpty => 'Aún no hay reglas';
+
+  @override
+  String get rulesEmptyBody =>
+      'Cambia el nombre o la categoría de un movimiento y elige Hacerlo siempre. Qima guarda la regla aquí y la usa en cada importación.';
+
+  @override
+  String get ruleNew => 'Nueva regla';
+
+  @override
+  String get ruleEditTitle => 'Regla';
+
+  @override
+  String get ruleWhen => 'Cuando';
+
+  @override
+  String get ruleThen => 'Entonces';
+
+  @override
+  String get ruleFieldMerchant => 'El nombre del comercio contiene';
+
+  @override
+  String get ruleFieldDescriptor => 'El texto del banco contiene';
+
+  @override
+  String get ruleFieldBeneficiary =>
+      'El beneficiario de la transferencia contiene';
+
+  @override
+  String get ruleFieldAccountSuffix =>
+      'La cuenta, el IBAN o la tarjeta termina en';
+
+  @override
+  String get ruleFieldNote => 'La nota contiene';
+
+  @override
+  String get rulePattern => 'Palabras a buscar (árabe o inglés)';
+
+  @override
+  String get rulePatternDigits => 'Últimos dígitos';
+
+  @override
+  String get ruleEitherWay => 'Entrada o salida';
+
+  @override
+  String get ruleShowAsLabel => 'Mostrar como';
+
+  @override
+  String get ruleShowAsHint => 'Déjalo vacío para mantener el nombre del banco';
+
+  @override
+  String ruleShownAs(String name) {
+    return 'Se muestra como $name';
+  }
+
+  @override
+  String get ruleKeepCategory => 'Mantener la categoría';
+
+  @override
+  String get ruleLeaveAsIs => 'Dejar';
+
+  @override
+  String get entryPersonal => 'Personal';
+
+  @override
+  String get entryBusiness => 'Negocio';
+
+  @override
+  String get entryBusinessHint => 'Gastado o ganado para tu negocio';
+
+  @override
+  String ruleMatchesExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count movimientos de tus cuentas coinciden',
+      one: '1 movimiento de tus cuentas coincide',
+      zero: 'Nada en tus cuentas coincide todavía',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ruleApplyExisting => 'Cambiarlos también (los revisarás antes)';
+
+  @override
+  String get ruleDeleteTitle => 'Eliminar la regla';
+
+  @override
+  String get ruleDeleteMessage =>
+      'Qima deja de usar esta regla. Los movimientos que ya cambió se quedan como están.';
+
+  @override
+  String get ruleOffer =>
+      'Cambiado. ¿Hacer lo mismo con todos los movimientos parecidos?';
+
+  @override
+  String get ruleAlwaysDoThis => 'Hacerlo siempre';
+
+  @override
+  String get importAlwaysHint =>
+      'Usar este nombre y esta categoría para este comercio a partir de ahora';
+
+  @override
+  String get rulePreviewTitle => 'Revisa los cambios';
+
+  @override
+  String get rulePreviewEmpty => 'Nada que cambiar';
+
+  @override
+  String get rulePreviewEmptyBody =>
+      'Todos los movimientos que coinciden ya están así.';
+
+  @override
+  String rulePreviewApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cambiar $count movimientos',
+      one: 'Cambiar 1 movimiento',
+      zero: 'No cambiar nada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rulePreviewDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count movimientos cambiados',
+      one: '1 movimiento cambiado',
+      zero: 'No cambió nada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String entryOriginal(String text) {
+    return 'Texto del banco: $text';
+  }
+
+  @override
+  String get entryNameAndCategory => 'Nombre y categoría';
+
+  @override
+  String get entryRename => 'Cambiar el nombre';
+
+  @override
+  String get entryChangeCategory => 'Cambiar la categoría';
+
+  @override
+  String get helpRulesSummary =>
+      'Enseña a Qima qué es un comercio: el nombre que se muestra, su categoría y si es de negocio.';
+
+  @override
+  String get helpRulesStep1Title => 'Cámbialo una vez';
+
+  @override
+  String get helpRulesStep1Body =>
+      'Cambia el nombre o la categoría de un movimiento y toca Hacerlo siempre.';
+
+  @override
+  String get helpRulesStep2Title => 'Qué reconoce';
+
+  @override
+  String get helpRulesStep2Body =>
+      'El comercio, el texto del banco, el beneficiario de una transferencia, los últimos dígitos de un IBAN o cuenta, o la nota. En árabe o en inglés.';
+
+  @override
+  String get helpRulesStep3Title => 'También los anteriores';
+
+  @override
+  String get helpRulesStep3Body =>
+      'Qima muestra lo que cambiaría una regla y solo cambia lo que dejas marcado.';
+
+  @override
+  String get helpRulesStep4Title => 'El nombre del banco se queda';
+
+  @override
+  String get helpRulesStep4Body =>
+      'Un comercio con tu nombre conserva al lado el texto del banco, para que recuerdes la relación.';
 }

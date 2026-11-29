@@ -15,6 +15,7 @@ import '../../models/book_entry.dart';
 import '../../models/categorizer.dart';
 import '../../models/entry_builder.dart';
 import '../../models/import_plan.dart';
+import '../../models/merchant_rule.dart';
 import '../../models/message_shape.dart';
 import '../../models/minor_units.dart';
 import '../../models/money_settings.dart';
@@ -222,6 +223,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   /// Rows the person corrected (name, amount, date), by candidate key.
   final Map<String, StatementRow> _edited = {};
 
+  /// Rows whose correction the person wants kept as a rule.
+  final Map<String, bool> _always = {};
+
   /// Per account id: whether to bring it to the balance read, and how.
   final Map<String, bool> _fixBalance = {};
   final Map<String, BalanceWay> _balanceWay = {};
@@ -277,7 +281,12 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       for (final MapEntry(key: id, value: items) in byAccount.entries)
         _Group(account[id]!, items, [
           for (final c in ImportPlanner.plan(
-              files: [for (final i in items) (i.id, _rowsOf(i))], account: account[id]!, book: money.book, rules: money.settings.categoryRules, added: added))
+              files: [for (final i in items) (i.id, _rowsOf(i))],
+              account: account[id]!,
+              book: money.book,
+              rules: money.settings.categoryRules,
+              added: added,
+              learned: money.settings.merchantRules))
             if (!settled.contains(c.key)) c,
         ]),
     ];
@@ -433,6 +442,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
             for (final c in rows)
               _CandidateRow(
                 candidate: c,
+                alias: _edited.containsKey(c.key) ? null : c.alias,
                 currency: c.row.currency ?? account.currency ?? '',
                 ticked: _tickedOf(c),
                 isIn: _isIn[c.key] ?? c.row.isIn,
@@ -588,13 +598,14 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     var isIn = _isIn[c.key] ?? c.row.isIn;
     var category = _category[c.key] ?? c.categoryId;
     var date = c.row.date;
+    var always = _always[c.key] ?? false;
     final nameText = c.row.description.isEmpty ? c.row.detail : c.row.description;
     final amountText = minorFieldText(MinorUnits.fromMajor(c.row.amount.abs(), currency), currency);
     var paidWith = account;
     String guessed() => ImportPlanner.guessCategory(c.row.description,
-            detail: c.row.detail, isIn: isIn, categorizer: Categorizer(money.book, rules: money.settings.categoryRules))
+            detail: c.row.detail, isIn: isIn, categorizer: Categorizer(money.book, rules: money.settings.categoryRules, learned: money.settings.merchantRules))
         .categoryId;
-    final result = await showModalBottomSheet<(bool, String, StatementRow, String)>(
+    final result = await showModalBottomSheet<(bool, String, StatementRow, String, bool)>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
@@ -636,7 +647,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         void done(String id) {
           final row = edited();
           if (row == null) return;
-          Navigator.of(sheet).pop((isIn, id, row, paidWith.id));
+          Navigator.of(sheet).pop((isIn, id, row, paidWith.id, always));
         }
 
         Widget tile(BookAccount a, {required String title}) => ListTile(
@@ -719,6 +730,13 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                 ),
                 const SizedBox(height: DS.spaceSM),
               ],
+              SwitchListTile(
+                key: const ValueKey('importAlways'),
+                value: always,
+                onChanged: (v) => setSheet(() => always = v),
+                title: Text(l10n.ruleAlwaysDoThis),
+                subtitle: Text(l10n.importAlwaysHint),
+              ),
               if (others.isNotEmpty) ...[
                 Padding(padding: const EdgeInsets.symmetric(horizontal: DS.spaceMD), child: Text(l10n.importBetweenAccounts, style: heading)),
                 for (final a in others) otherTile(a),
@@ -759,6 +777,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       _category[c.key] = result.$2;
       if (result.$4 != account.id) _accountOf[item.id] = result.$4;
       if (result.$3 != c.row) _edited[c.key] = result.$3;
+      _always[c.key] = result.$5;
       _ticked[c.key] = true;
     });
   }
@@ -779,7 +798,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       for (final g in groups) {
         final ticked = g.candidates.where(_tickedOf).toList();
         chosen.addAll(ticked);
-        final added = _entries(g.account, ticked, book, builder);
+        final added = _entries(g.account, ticked, book, builder, fromPicture: g.items.any((i) => _picture(i.file.name)));
         entries.addAll(added);
         final fix = _balance(g, book, builder, entries: added);
         if (fix != null && (_fixBalance[g.account.id] ?? fix.suggested)) fixes.add(fix.entry);
@@ -797,7 +816,10 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       for (final g in groups) {
         await _keepRefs(money, g);
       }
-      await money.learnCategories(_picked(chosen, book));
+      await money.learnCategories(_picked(chosen.where((c) => _always[c.key] != true).toList(), book));
+      for (final rule in _rules(chosen, groups, book, money)) {
+        await money.saveRule(rule);
+      }
       await money.learnMessages(senders: _senders(groups), shapes: shapes);
       await importer.remove(finished.map((i) => i.id));
       if (entries.isNotEmpty) messenger.showSnackBar(SnackBar(content: Text(l10n.importAdded(entries.length))));
@@ -930,16 +952,51 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     return out;
   }
 
-  List<BookEntry> _entries(BookAccount account, List<ImportCandidate> chosen, Book book, EntryBuilder builder) => [
+  /// The rules the person asked for with Always do this: the row's
+  /// merchant (or payee), the name they gave it and the category they
+  /// picked.
+  List<MerchantRule> _rules(List<ImportCandidate> chosen, List<_Group> groups, Book book, MoneyCubit money) {
+    final out = <MerchantRule>[];
+    for (final c in chosen) {
+      if (_always[c.key] != true) continue;
+      final item = [for (final g in groups) ...g.items].where((i) => i.id == c.fileId).firstOrNull;
+      final read = item == null ? c.row : item.rows[int.parse(c.key.substring(c.key.lastIndexOf(':') + 1))];
+      final isIn = _isIn[c.key] ?? c.row.isIn;
+      final category = book.accounts[_category[c.key] ?? c.categoryId];
+      final renamed = c.row.description != read.description ? c.row.description.trim() : null;
+      final suggested = RuleEngine.suggestFor(RuleSubject.ofRow(read, isIn: isIn), id: money.newId());
+      final rule = MerchantRule(
+        id: suggested.id,
+        field: suggested.field,
+        pattern: suggested.pattern,
+        isIn: isIn,
+        displayName: renamed == null || renamed.isEmpty ? c.alias : renamed,
+        categoryId: category == null || category.side.onBalanceSheet || Categorizer.isUncategorized(category.id) ? null : category.id,
+        business: c.business,
+      );
+      if (!rule.isEmpty && rule.isValid) out.add(rule);
+    }
+    return out;
+  }
+
+  List<BookEntry> _entries(BookAccount account, List<ImportCandidate> chosen, Book book, EntryBuilder builder, {bool fromPicture = false}) => [
         for (final c in chosen)
-          ImportPlanner.entryFor(
-            builder: builder,
-            account: account,
-            category: book.accounts[_category[c.key] ?? c.categoryId]!,
-            row: c.row,
-            isIn: _isIn[c.key] ?? c.row.isIn,
-          ),
+          if (book.accounts[_category[c.key] ?? c.categoryId]! case final category)
+            ImportPlanner.entryFor(
+              builder: builder,
+              account: account,
+              category: category,
+              row: c.row,
+              isIn: _isIn[c.key] ?? c.row.isIn,
+              // A name the person typed wins over the rule's.
+              alias: _edited.containsKey(c.key) ? null : c.alias,
+              business: c.business,
+              // A row the person looked at and set needs no question later.
+              doubts: _touched(c.key) ? const {} : ImportPlanner.doubtsOf(c.row, transfer: category.side.onBalanceSheet, fromPicture: fromPicture),
+            ),
       ];
+
+  bool _touched(String key) => _edited.containsKey(key) || _isIn.containsKey(key) || _category.containsKey(key);
 
   /// The entry that brings [g]'s account to the closing balance its files
   /// give, with the ticked rows in, and the figures to explain it. Null
@@ -1103,6 +1160,9 @@ String _matchName(AppLocalizations l10n, BookEntry? e) {
 
 class _CandidateRow extends StatelessWidget {
   final ImportCandidate candidate;
+
+  /// The rule's name for the row, unless the person renamed it.
+  final String? alias;
   final String currency;
   final bool ticked;
   final bool isIn;
@@ -1116,6 +1176,7 @@ class _CandidateRow extends StatelessWidget {
 
   const _CandidateRow({
     required this.candidate,
+    this.alias,
     required this.currency,
     required this.ticked,
     required this.isIn,
@@ -1151,8 +1212,11 @@ class _CandidateRow extends StatelessWidget {
           Checkbox(value: ticked, onChanged: (v) => onTicked(v ?? false)),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(row.description.isEmpty ? row.detail : row.description,
+              Text(alias ?? (row.description.isEmpty ? row.detail : row.description),
                   maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: colors.textPrimary, fontSize: 15, fontWeight: FontWeight.w500)),
+              if (alias != null)
+                Text(row.description.isEmpty ? row.detail : row.description,
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: colors.textTertiary, fontSize: 12)),
               Text('${DateFormat.yMMMd(locale).format(row.date)} · $categoryName',
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: colors.textTertiary, fontSize: 12)),
               for (final (text, warn) in notes)
@@ -1190,6 +1254,14 @@ class _CandidateRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A screenshot, photo or PDF: read from a picture or a page, where a
+/// row read with doubt waits in Ask me.
+bool _picture(String name) {
+  final dot = name.lastIndexOf('.');
+  final ext = dot < 0 ? '' : name.substring(dot + 1).toLowerCase();
+  return ext == 'pdf' || StatementFiles.images.contains(ext);
 }
 
 /// A bank message by who sent it; a file by its name.

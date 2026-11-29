@@ -10,6 +10,7 @@ import '../models/default_categories.dart';
 import '../models/entry_builder.dart';
 import '../models/holding_entry_codec.dart';
 import '../models/holding_transaction.dart';
+import '../models/merchant_rule.dart';
 import '../models/money.dart';
 import '../models/money_analysis.dart';
 import '../models/message_shape.dart';
@@ -654,20 +655,80 @@ class MoneyCubit extends Cubit<MoneyState> {
   Future<void> categorize(Iterable<String> entryIds, String categoryId, {String? ruleKey}) async {
     final ids = entryIds.toSet();
     final book = state.book;
-    final changed = [
+    await _saveAll([
       for (final e in state.entries)
         if (ids.contains(e.id)) Categorizer.recategorized(e, book, categoryId),
-    ];
+    ]);
+    if (isClosed) return;
+    if (ruleKey != null) await learnCategories({ruleKey: categoryId});
+  }
+
+  /// Saves the edited entries in one write after checking each against the
+  /// book with the others in it. All or nothing.
+  Future<void> _saveAll(List<BookEntry> changed) async {
+    if (changed.isEmpty) return;
+    final ids = {for (final e in changed) e.id};
     final all = Book(state.accounts, [for (final e in state.entries) if (!ids.contains(e.id)) e, ...changed]);
     for (final e in changed) {
       _check(all, e);
     }
-    if (changed.isNotEmpty) {
-      final saved = await store.entries.upsertAll(changed);
-      if (isClosed) return;
-      emit(state.copyWith(entries: saved));
-    }
-    if (ruleKey != null) await learnCategories({ruleKey: categoryId});
+    final saved = await store.entries.upsertAll(changed);
+    if (!isClosed) emit(state.copyWith(entries: saved));
+  }
+
+  /// Gives [entryId] the name [name]; the text it arrived as is kept, so
+  /// the original stays next to the new name.
+  Future<void> renameEntry(String entryId, String name) async {
+    final e = state.entries.where((x) => x.id == entryId).firstOrNull;
+    final n = name.trim();
+    if (e == null || n.isEmpty || n == e.merchant) return;
+    await _saveAll([e.copyWith(merchant: n, rawMerchant: e.rawMerchant.isEmpty ? e.merchant : e.rawMerchant)]);
+  }
+
+  /// Marks entries as for the person's business, or personal.
+  Future<void> setBusiness(Iterable<String> entryIds, bool business) async {
+    final ids = entryIds.toSet();
+    await _saveAll([for (final e in state.entries) if (ids.contains(e.id) && e.business != business) e.copyWith(business: business)]);
+  }
+
+  /// Saves [rule] (replacing one with its id), newest first so it wins
+  /// over older rules. An empty or unusable rule is not kept.
+  Future<void> saveRule(MerchantRule rule) async {
+    if (rule.isEmpty || !rule.isValid) return;
+    final others = [for (final r in state.settings.merchantRules) if (r.id != rule.id) r];
+    await _saveSettings(state.settings.copyWith(merchantRules: [rule, ...others]));
+  }
+
+  Future<void> deleteRule(String id) =>
+      _saveSettings(state.settings.copyWith(merchantRules: [for (final r in state.settings.merchantRules) if (r.id != id) r]));
+
+  /// What [rules] would change in the book, newest first (the preview).
+  List<RuleChange> previewRules(List<MerchantRule> rules) => RuleEngine.preview(state.book, rules);
+
+  /// Applies [rules] to the entries already in the book ([only] narrows it
+  /// to the ones the person left ticked in the preview). Returns how many
+  /// changed.
+  Future<int> applyRules(List<MerchantRule> rules, {Set<String>? only}) async {
+    final changes = [
+      for (final c in previewRules(rules))
+        if (only == null || only.contains(c.before.id)) c.after,
+    ];
+    await _saveAll(changes);
+    return changes.length;
+  }
+
+  /// The person answered Ask me about [entryIds]: what they are (a
+  /// category), their doubts are cleared, and with [rule] the answer is
+  /// remembered and used on the next import.
+  Future<void> answer(Iterable<String> entryIds, {String? categoryId, MerchantRule? rule}) async {
+    final ids = entryIds.toSet();
+    final book = state.book;
+    await _saveAll([
+      for (final e in state.entries)
+        if (ids.contains(e.id))
+          (categoryId == null ? e : Categorizer.recategorized(e, book, categoryId)).copyWith(doubts: const {}),
+    ]);
+    if (rule != null) await saveRule(rule);
   }
 
   /// Remembers categories picked for merchants, by rule key.
