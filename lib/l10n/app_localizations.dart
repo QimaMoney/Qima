@@ -11380,6 +11380,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lighter bar: {year} so far, {from} to {to}'**
   String inflationYtdLegend(String year, String from, String to);
+
+  /// No description provided for @inflationEstimateLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{year}: about {rate}, worked out from {used} of 12 months'**
+  String inflationEstimateLine(String year, String rate, String used);
+
+  /// No description provided for @inflationEstimateRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked out from {used} of 12 months. Not published: {months}'**
+  String inflationEstimateRow(String used, String months);
+
+  /// No description provided for @inflationEstimateLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashed bar: {year} is worked out from {used} of 12 months. Not published: {months}'**
+  String inflationEstimateLegend(String year, String used, String months);
 }
 
 class _AppLocalizationsDelegate

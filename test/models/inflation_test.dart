@@ -183,4 +183,63 @@ void main() {
       expect(InflationSeries(country: 'EGY', annualRates: const {2025: 0.1}, fetchedAt: DateTime.utc(2026)).yearToDate, isNull);
     });
   });
+
+  group('a year with a month that was never published', () {
+    // 2024 whole, 2025 without October, each month 3% above the year before;
+    // yearly levels for 2023 and 2024 only, as a source that could not
+    // average 2025 gives them.
+    InflationSeries series({Set<int> without2025 = const {10}, int through2026 = 10, bool yearly2025 = false}) => InflationSeries(
+          country: 'USA',
+          index: {
+            const InflationPeriod.year(2023): 100,
+            const InflationPeriod.year(2024): 104,
+            for (var m = 1; m <= 12; m++) InflationPeriod.month(2024, m): 100.0 + m,
+            for (var m = 1; m <= 12; m++)
+              if (!without2025.contains(m)) InflationPeriod.month(2025, m): (100.0 + m) * 1.03,
+            for (var m = 1; m <= through2026; m++) InflationPeriod.month(2026, m): (100.0 + m) * 1.03 * 1.05,
+          },
+          annualRates: {if (yearly2025) 2025: 0.031},
+          fetchedAt: DateTime.utc(2026, 11, 1),
+        );
+
+    test('is worked out from the months it has, against the same months of the year before', () {
+      final point = series().estimate(2025)!;
+      expect(point.period, const InflationPeriod.year(2025));
+      expect(point.rate, closeTo(0.03, 1e-12));
+      expect(point.estimated, isTrue);
+      expect(point.missing, [const InflationPeriod.month(2025, 10)]);
+      expect(point.monthsUsed, 11);
+    });
+
+    test('is among the years only when asked for, and never the latest published', () {
+      final s = series();
+      expect([for (final p in s.history(InflationFrequency.annual)) p.period.year], [2024]);
+      final withEstimates = s.history(InflationFrequency.annual, estimates: true);
+      expect([for (final p in withEstimates) p.period.year], [2024, 2025]);
+      expect([for (final p in withEstimates) p.estimated], [false, true]);
+      expect(s.latest(InflationFrequency.annual)!.period.year, 2024);
+      // The year under way keeps its own "so far" figure.
+      expect(s.yearToDate!.year, 2026);
+    });
+
+    test('a year a source has a figure for is not worked out again', () {
+      expect(series(yearly2025: true).estimate(2025), isNull);
+      expect(series().estimate(2024), isNull);
+    });
+
+    test('the year under way is not estimated', () {
+      expect(series().estimate(2026), isNull);
+    });
+
+    test('too few months give no figure', () {
+      expect(series(without2025: {3, 5, 7, 10}).estimate(2025), isNull);
+      expect(series(without2025: {3, 5, 10}).estimate(2025)!.monthsUsed, 9);
+    });
+
+    test('the year after names the same month, the one its comparison lacks', () {
+      final point = series(through2026: 12).estimate(2026)!;
+      expect(point.missing, [const InflationPeriod.month(2025, 10)]);
+      expect(point.rate, closeTo(0.05, 1e-12));
+    });
+  });
 }

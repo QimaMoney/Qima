@@ -117,6 +117,50 @@ void main() {
     expect(find.byKey(const ValueKey('inflationRow.2026-M09')), findsNothing);
   });
 
+  group('a year no source has a figure for', () {
+    // Made-up levels: 2025 has no October, so no yearly level and no rate.
+    InflationSeries gapped() => InflationSeries(
+          country: 'EGY',
+          index: {
+            const InflationPeriod.year(2023): 100,
+            const InflationPeriod.year(2024): 104,
+            for (var m = 1; m <= 12; m++) InflationPeriod.month(2024, m): 100.0 + m,
+            for (var m = 1; m <= 12; m++)
+              if (m != 10) InflationPeriod.month(2025, m): (100.0 + m) * 1.03,
+            for (var m = 1; m <= 9; m++) InflationPeriod.month(2026, m): (100.0 + m) * 1.03 * 1.05,
+          },
+          fetchedAt: DateTime.now(),
+        );
+
+    for (final locale in const [Locale('en'), Locale('ar'), Locale('es'), Locale('fr')]) {
+      testWidgets('is shown worked out from its months, marked as such (${locale.languageCode})', (tester) async {
+        size(tester, const Size(360, 2400));
+        final l10n = await AppLocalizations.delegate.load(locale);
+        final blocs = await blocsWith(FakeInflationRepository({'EGY': gapped()}));
+        await tester.pumpWidget(harness(blocs, locale: locale));
+        await tester.pumpAndSettle();
+        await tester.tap(find.descendant(of: find.byKey(const ValueKey('inflationFrequency')), matching: find.text(l10n.inflationYearly)));
+        await tester.pumpAndSettle();
+
+        // The headline stays the newest published year, with the estimate under it.
+        expect(tester.widget<Text>(find.byKey(const ValueKey('inflationLatestRate'))).data, pct('4'));
+        expect(tester.widget<Text>(find.byKey(const ValueKey('inflationEstimateLine'))).data, contains('2025'));
+        final bars = tester.widget<PeriodBars>(find.byKey(const ValueKey('inflationBars'))).bars;
+        expect([for (final b in bars) b.estimated], [false, true, false]);
+        expect(bars[1].value, closeTo(3, 1e-9));
+        expect(bars[1].figure((v) => '$v%'), startsWith('≈'));
+        expect(bars[2].partial, isTrue);
+        final legend = tester.widget<Text>(find.byKey(const ValueKey('inflationEstimateLegend.2025'))).data!;
+        expect(legend, contains('11'));
+        expect(legend, contains('2025'));
+        final row = find.byKey(const ValueKey('inflationRow.2025'));
+        await tester.scrollUntilVisible(row, 300);
+        expect(find.descendant(of: row, matching: find.textContaining('≈')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
   testWidgets('a country with one frequency has no switch', (tester) async {
     size(tester);
     final yearly = InflationSeries(country: 'EGY', annualRates: const {2023: 0.2, 2024: 0.3, 2025: 0.1}, fetchedAt: DateTime.now());

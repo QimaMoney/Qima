@@ -1908,5 +1908,8 @@
   "inflationYtdLine": "{year} حتى الآن ({from} إلى {to}): {change}",
   "inflationYtdRow": "{year} حتى الآن",
   "inflationYtdSpan": "من {from} إلى {to}، ليست سنة كاملة",
-  "inflationYtdLegend": "العمود الأفتح: {year} حتى الآن، من {from} إلى {to}"
+  "inflationYtdLegend": "العمود الأفتح: {year} حتى الآن، من {from} إلى {to}",
+  "inflationEstimateLine": "{year}: حوالي {rate}، محسوبة من {used} من 12 شهرًا",
+  "inflationEstimateRow": "محسوبة من {used} من 12 شهرًا. غير منشور: {months}",
+  "inflationEstimateLegend": "العمود المتقطع: {year} محسوبة من {used} من 12 شهرًا. غير منشور: {months}"
 }

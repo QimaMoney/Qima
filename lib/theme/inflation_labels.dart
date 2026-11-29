@@ -18,6 +18,12 @@ String inflationPeriodLabel(BuildContext context, InflationPeriod period) {
   };
 }
 
+/// "Oct 2025" or "Oct 2025, Nov 2025": periods named one after another.
+String inflationPeriodsList(BuildContext context, List<InflationPeriod> periods) {
+  final comma = Localizations.localeOf(context).languageCode == 'ar' ? '، ' : ', ';
+  return [for (final p in periods) inflationPeriodLabel(context, p)].join(comma);
+}
+
 /// "13.9%" for a rate or change given as a fraction (0.139), to one decimal.
 String inflationRateLabel(BuildContext context, double fraction) => percentLabel(context, _tenths(fraction));
 

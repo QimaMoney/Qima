@@ -6817,4 +6817,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String inflationYtdLegend(String year, String from, String to) {
     return 'العمود الأفتح: $year حتى الآن، من $from إلى $to';
   }
+
+  @override
+  String inflationEstimateLine(String year, String rate, String used) {
+    return '$year: حوالي $rate، محسوبة من $used من 12 شهرًا';
+  }
+
+  @override
+  String inflationEstimateRow(String used, String months) {
+    return 'محسوبة من $used من 12 شهرًا. غير منشور: $months';
+  }
+
+  @override
+  String inflationEstimateLegend(String year, String used, String months) {
+    return 'العمود المتقطع: $year محسوبة من $used من 12 شهرًا. غير منشور: $months';
+  }
 }

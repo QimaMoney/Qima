@@ -103,10 +103,21 @@ class InflationPoint extends Equatable {
   /// A fraction: 0.14 is 14%.
   final double rate;
 
-  const InflationPoint({required this.period, required this.rate});
+  /// The months this rate had to do without, when it was worked out from
+  /// the rest of a year no source gives a figure for (see
+  /// [InflationSeries.estimate]). Empty for a published rate.
+  final List<InflationPeriod> missing;
+
+  const InflationPoint({required this.period, required this.rate, this.missing = const []});
+
+  /// Worked out here from part of a year, not a figure a source published.
+  bool get estimated => missing.isNotEmpty;
+
+  /// How many of the year's twelve months an estimate stands on.
+  int get monthsUsed => 12 - missing.length;
 
   @override
-  List<Object?> get props => [period, rate];
+  List<Object?> get props => [period, rate, missing];
 }
 
 /// How prices moved from the start of a year to [through], the newest period
@@ -177,8 +188,44 @@ class InflationSeries extends Equatable {
   /// The change from the period just before [period].
   double? changeFromPrevious(InflationPeriod period) => change(period.previous, period);
 
-  /// Every period of [frequency] that has a yearly rate, oldest first.
-  List<InflationPoint> history(InflationFrequency frequency) {
+  /// The fewest months of a year an [estimate] is made from.
+  static const int estimateFromAtLeast = 9;
+
+  /// The rate of a year that has ended and that neither source gives a
+  /// figure for, because a month of it was never published: the average
+  /// level of the months it does have, against the same months of the year
+  /// before. Like a full year's rate it compares averages, so it sits
+  /// beside one; unlike it, the months left out are named in
+  /// [InflationPoint.missing], and it is shown as worked out, not published.
+  ///
+  /// Null when the year has a rate, is still under way, or has fewer than
+  /// [estimateFromAtLeast] months to stand on.
+  InflationPoint? estimate(int year) {
+    final period = InflationPeriod.year(year);
+    if (rate(period) != null) return null;
+    final ended = index.containsKey(InflationPeriod.month(year, 12)) || index.keys.any((p) => p.year > year);
+    if (!ended) return null;
+    var now = 0.0, before = 0.0;
+    final missing = <InflationPeriod>[];
+    for (var month = 1; month <= 12; month++) {
+      final thisYear = InflationPeriod.month(year, month), lastYear = thisYear.yearBefore;
+      final a = index[thisYear], b = index[lastYear];
+      if (a == null || b == null || b <= 0) {
+        // The month that is not there, in whichever year it is.
+        missing.add(a == null ? thisYear : lastYear);
+      } else {
+        now += a;
+        before += b;
+      }
+    }
+    if (12 - missing.length < estimateFromAtLeast || before <= 0) return null;
+    return InflationPoint(period: period, rate: now / before - 1, missing: missing);
+  }
+
+  /// Every period of [frequency] that has a yearly rate, oldest first. With
+  /// [estimates], a year without one that [estimate] can work out is among
+  /// the years, marked as such.
+  List<InflationPoint> history(InflationFrequency frequency, {bool estimates = false}) {
     final periods = <InflationPeriod>{
       for (final period in index.keys)
         if (period.frequency == frequency) period,
@@ -190,6 +237,16 @@ class InflationSeries extends Equatable {
     for (final period in periods) {
       final value = rate(period);
       if (value != null) points.add(InflationPoint(period: period, rate: value));
+    }
+    if (estimates && frequency == InflationFrequency.annual) {
+      final years = {for (final p in index.keys) if (p.frequency == InflationFrequency.monthly) p.year};
+      final has = {for (final p in points) p.period.year};
+      for (final year in years) {
+        if (has.contains(year)) continue;
+        final worked = estimate(year);
+        if (worked != null) points.add(worked);
+      }
+      points.sort((a, b) => a.period.compareTo(b.period));
     }
     return points;
   }

@@ -15,7 +15,14 @@ class PeriodBar {
   /// A period still under way: drawn lighter, so it is not read as a whole one.
   final bool partial;
 
-  const PeriodBar({required this.label, required this.axis, required this.value, this.partial = false});
+  /// A figure worked out from part of the period, not a published one:
+  /// drawn lighter with a dashed edge, its figure led by "≈".
+  final bool estimated;
+
+  const PeriodBar({required this.label, required this.axis, required this.value, this.partial = false, this.estimated = false});
+
+  /// The figure as it is written on and above the bar.
+  String figure(String Function(double value) format) => estimated ? '≈ ${format(value)}' : format(value);
 }
 
 /// Periods side by side as bars from a zero line, so one quarter or year can
@@ -71,7 +78,7 @@ class _PeriodBarsState extends State<PeriodBars> {
                 : Directionality(
                     textDirection: TextDirection.ltr,
                     child: Text(
-                      '${picked.label}  ${widget.formatValue(picked.value)}',
+                      '${picked.label}  ${picked.figure(widget.formatValue)}',
                       key: const ValueKey('periodBarsPicked'),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: colors.textPrimary, fontSize: 13, fontWeight: FontWeight.w700),
@@ -125,6 +132,15 @@ class _BarsPainter extends CustomPainter {
         textAlign: TextAlign.center,
       )..layout();
 
+  /// [path] as short strokes with gaps between.
+  static void _dashed(Canvas canvas, Path path, Paint paint, {double dash = 4, double gap = 3}) {
+    for (final metric in path.computeMetrics()) {
+      for (var at = 0.0; at < metric.length; at += dash + gap) {
+        canvas.drawPath(metric.extractPath(at, (at + dash).clamp(0.0, metric.length)), paint);
+      }
+    }
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     if (bars.isEmpty) return;
@@ -159,7 +175,7 @@ class _BarsPainter extends CustomPainter {
       final edge = y(b.value);
       final rect = Rect.fromLTRB(centre - barWidth / 2, edge < zero ? edge : zero, centre + barWidth / 2, edge < zero ? zero : edge);
       final dimmed = picked != null && picked != i;
-      final alpha = (b.partial ? 0.45 : 1.0) * (dimmed ? 0.45 : 1.0);
+      final alpha = (b.partial || b.estimated ? 0.45 : 1.0) * (dimmed ? 0.45 : 1.0);
       final paint = Paint()..color = color.withValues(alpha: alpha);
       // A flat figure still gets a sliver, so the period is seen to exist.
       final drawn = rect.height < 1.5 ? Rect.fromLTWH(rect.left, zero - 1.5, rect.width, 1.5) : rect;
@@ -178,8 +194,18 @@ class _BarsPainter extends CustomPainter {
             ..color = color.withValues(alpha: dimmed ? 0.5 : 1),
         );
       }
+      if (b.estimated) {
+        _dashed(
+          canvas,
+          Path()..addRRect(RRect.fromRectAndRadius(drawn.deflate(0.5), radius)),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.2
+            ..color = color.withValues(alpha: dimmed ? 0.5 : 1),
+        );
+      }
       if (labelled) {
-        final value = _text(formatValue(b.value), picked == i ? strong : text, weight: FontWeight.w700);
+        final value = _text(b.figure(formatValue), picked == i ? strong : text, weight: FontWeight.w700);
         value.paint(canvas, Offset(centre - value.width / 2, b.value >= 0 ? drawn.top - value.height - 1 : drawn.bottom + 1));
       }
     }

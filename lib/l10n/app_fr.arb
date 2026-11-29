@@ -1908,5 +1908,8 @@
   "inflationYtdLine": "{year} à ce jour ({from} à {to}) : {change}",
   "inflationYtdRow": "{year} à ce jour",
   "inflationYtdSpan": "De {from} à {to}, année incomplète",
-  "inflationYtdLegend": "Barre plus claire : {year} à ce jour, de {from} à {to}"
+  "inflationYtdLegend": "Barre plus claire : {year} à ce jour, de {from} à {to}",
+  "inflationEstimateLine": "{year} : environ {rate}, calculé à partir de {used} mois sur 12",
+  "inflationEstimateRow": "Calculé à partir de {used} mois sur 12. Non publié : {months}",
+  "inflationEstimateLegend": "Barre en pointillés : {year} est calculé à partir de {used} mois sur 12. Non publié : {months}"
 }

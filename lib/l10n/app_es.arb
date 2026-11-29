@@ -1908,5 +1908,8 @@
   "inflationYtdLine": "{year} hasta ahora ({from} a {to}): {change}",
   "inflationYtdRow": "{year} hasta ahora",
   "inflationYtdSpan": "De {from} a {to}, no es un año completo",
-  "inflationYtdLegend": "Barra más clara: {year} hasta ahora, de {from} a {to}"
+  "inflationYtdLegend": "Barra más clara: {year} hasta ahora, de {from} a {to}",
+  "inflationEstimateLine": "{year}: alrededor de {rate}, calculado con {used} de 12 meses",
+  "inflationEstimateRow": "Calculado con {used} de 12 meses. No publicado: {months}",
+  "inflationEstimateLegend": "Barra discontinua: {year} se calcula con {used} de 12 meses. No publicado: {months}"
 }

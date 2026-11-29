@@ -3930,5 +3930,11 @@
   "inflationYtdSpan": "{from} to {to}, not a full year",
   "@inflationYtdSpan": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
   "inflationYtdLegend": "Lighter bar: {year} so far, {from} to {to}",
-  "@inflationYtdLegend": {"placeholders": {"year": {"type": "String"}, "from": {"type": "String"}, "to": {"type": "String"}}}
+  "@inflationYtdLegend": {"placeholders": {"year": {"type": "String"}, "from": {"type": "String"}, "to": {"type": "String"}}},
+  "inflationEstimateLine": "{year}: about {rate}, worked out from {used} of 12 months",
+  "@inflationEstimateLine": {"placeholders": {"year": {"type": "String"}, "rate": {"type": "String"}, "used": {"type": "String"}}},
+  "inflationEstimateRow": "Worked out from {used} of 12 months. Not published: {months}",
+  "@inflationEstimateRow": {"placeholders": {"used": {"type": "String"}, "months": {"type": "String"}}},
+  "inflationEstimateLegend": "Dashed bar: {year} is worked out from {used} of 12 months. Not published: {months}",
+  "@inflationEstimateLegend": {"placeholders": {"year": {"type": "String"}, "used": {"type": "String"}, "months": {"type": "String"}}}
 }

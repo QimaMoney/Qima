@@ -6830,4 +6830,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String inflationYtdLegend(String year, String from, String to) {
     return 'Barra más clara: $year hasta ahora, de $from a $to';
   }
+
+  @override
+  String inflationEstimateLine(String year, String rate, String used) {
+    return '$year: alrededor de $rate, calculado con $used de 12 meses';
+  }
+
+  @override
+  String inflationEstimateRow(String used, String months) {
+    return 'Calculado con $used de 12 meses. No publicado: $months';
+  }
+
+  @override
+  String inflationEstimateLegend(String year, String used, String months) {
+    return 'Barra discontinua: $year se calcula con $used de 12 meses. No publicado: $months';
+  }
 }
