@@ -5860,4 +5860,71 @@ class AppLocalizationsFr extends AppLocalizations {
   String chartCandleFigures(String open, String high, String low) {
     return 'Ouverture $open · Haut $high · Bas $low';
   }
+
+  @override
+  String get inflationCountryTitle => 'Pays de l’inflation';
+
+  @override
+  String get inflationCountryFooter =>
+      'Les prix de quel pays Qima suit dans l’écran Inflation et en valeur réelle. Tant que vous ne choisissez pas, c’est le pays de votre devise de base.';
+
+  @override
+  String get inflationCountryFollowBase => 'Comme la devise de base';
+
+  @override
+  String inflationCountryFollowBaseDetail(String country) {
+    return 'Suit votre devise de base · $country';
+  }
+
+  @override
+  String get inflationCountryNoneForBase =>
+      'Votre devise de base n’a pas de pays unique. Choisissez-en un.';
+
+  @override
+  String get inflationCountryNotChosen => 'Choisir un pays';
+
+  @override
+  String get inflationCountrySearchHint => 'Rechercher un pays';
+
+  @override
+  String get helpInflationTitle => 'Inflation';
+
+  @override
+  String get helpInflationSummary =>
+      'L’inflation est la vitesse à laquelle les prix montent. Qima l’affiche pour un pays à la fois, d’après le FMI et la Banque mondiale, et peut montrer votre patrimoine en pouvoir d’achat.';
+
+  @override
+  String get helpInflationStep1Title => 'Choisissez le pays';
+
+  @override
+  String get helpInflationStep1Body =>
+      'Réglages › Pays de l’inflation. C’est d’abord le pays de votre devise de base. L’euro suit la zone euro, qui n’a que des chiffres annuels.';
+
+  @override
+  String get helpInflationStep2Title => 'Le taux';
+
+  @override
+  String get helpInflationStep2Body =>
+      'Le taux est la hausse des prix sur les 12 mois jusqu’à un mois, un trimestre ou une année. Passez de l’un à l’autre là où le pays les publie, et comparez deux périodes.';
+
+  @override
+  String get helpInflationStep3Title => 'Valeur réelle';
+
+  @override
+  String get helpInflationStep3Body =>
+      'Sur l’accueil, « Valeur réelle » montre votre patrimoine au pouvoir d’achat d’aujourd’hui. Elle utilise l’inflation du pays choisi, même si votre devise de base est celle d’un autre pays.';
+
+  @override
+  String get helpInflationStep4Title => 'En retard, jamais devinée';
+
+  @override
+  String get helpInflationStep4Body =>
+      'Les chiffres arrivent des semaines ou des mois après la période. Qima ne comble jamais l’écart par une estimation : après le dernier chiffre les prix restent constants, et le graphique indique la date où s’arrêtent les données.';
+
+  @override
+  String get helpInflationStep5Title => 'Sources';
+
+  @override
+  String get helpInflationStep5Body =>
+      'Les prix viennent du FMI et de la Banque mondiale. Touchez Source sur l’écran pour lire les mentions.';
 }

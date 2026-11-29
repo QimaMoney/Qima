@@ -5838,4 +5838,71 @@ class AppLocalizationsAr extends AppLocalizations {
   String chartCandleFigures(String open, String high, String low) {
     return 'الافتتاح $open · الأعلى $high · الأدنى $low';
   }
+
+  @override
+  String get inflationCountryTitle => 'دولة التضخم';
+
+  @override
+  String get inflationCountryFooter =>
+      'الدولة التي تتابع قيمة أسعارها في شاشة التضخم وفي «القيمة الحقيقية». قبل أن تختار، تكون دولة عملتك الأساسية.';
+
+  @override
+  String get inflationCountryFollowBase => 'مثل العملة الأساسية';
+
+  @override
+  String inflationCountryFollowBaseDetail(String country) {
+    return 'يتبع عملتك الأساسية · $country';
+  }
+
+  @override
+  String get inflationCountryNoneForBase =>
+      'ليست لعملتك الأساسية دولة واحدة. اختر دولة.';
+
+  @override
+  String get inflationCountryNotChosen => 'اختر دولة';
+
+  @override
+  String get inflationCountrySearchHint => 'ابحث عن دولة';
+
+  @override
+  String get helpInflationTitle => 'التضخم';
+
+  @override
+  String get helpInflationSummary =>
+      'التضخم هو سرعة ارتفاع الأسعار. تعرضه قيمة لدولة واحدة في كل مرة، من صندوق النقد الدولي والبنك الدولي، ويمكنها أن تعرض ثروتك بما تشتريه فعلاً.';
+
+  @override
+  String get helpInflationStep1Title => 'اختر الدولة';
+
+  @override
+  String get helpInflationStep1Body =>
+      'الإعدادات › دولة التضخم. تبدأ بدولة عملتك الأساسية. اليورو يتبع منطقة اليورو، وليس لها إلا أرقام سنوية.';
+
+  @override
+  String get helpInflationStep2Title => 'المعدل';
+
+  @override
+  String get helpInflationStep2Body =>
+      'المعدل هو مقدار ارتفاع الأسعار خلال الاثني عشر شهراً حتى شهر أو ربع أو سنة. بدّل بينها حيث تنشرها الدولة، وقارن بين أي فترتين.';
+
+  @override
+  String get helpInflationStep3Title => 'القيمة الحقيقية';
+
+  @override
+  String get helpInflationStep3Body =>
+      'في الرئيسية تعرض «القيمة الحقيقية» ثروتك بقوتها الشرائية اليوم. تعتمد على تضخم الدولة المختارة، حتى لو كانت عملتك الأساسية لدولة أخرى.';
+
+  @override
+  String get helpInflationStep4Title => 'متأخرة، وغير مُخمَّنة';
+
+  @override
+  String get helpInflationStep4Body =>
+      'تصل الأرقام بعد أسابيع أو أشهر من الفترة. لا تملأ قيمة الفراغ بتخمين: بعد آخر رقم تُثبَّت الأسعار، ويذكر الرسم تاريخ آخر بيانات.';
+
+  @override
+  String get helpInflationStep5Title => 'المصادر';
+
+  @override
+  String get helpInflationStep5Body =>
+      'الأسعار من صندوق النقد الدولي والبنك الدولي. اضغط «المصدر» في الشاشة لقراءة الإسنادات.';
 }

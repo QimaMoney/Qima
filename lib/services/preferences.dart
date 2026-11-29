@@ -137,6 +137,7 @@ enum Appearance {
 /// local cache. Mirrors `Preferences.swift` (spec §2.14).
 class Preferences {
   static const String _baseCurrencyKey = 'baseCurrency';
+  static const String _inflationCountryKey = 'inflationCountry';
   static const String _widgetRefreshIntervalKey = 'widgetRefreshInterval';
   static const String _appLanguageKey = 'appLanguage';
   static const String _appearanceKey = 'appearance';
@@ -185,6 +186,28 @@ class Preferences {
   Future<void> setBaseCurrency(String value) async {
     await local.setString(_baseCurrencyKey, value);
     await cloud.setString(_baseCurrencyKey, value);
+    await cloud.synchronize();
+  }
+
+  /// v5.2: the country whose inflation the person follows, as an ISO 3166-1
+  /// alpha-3 code ("EGY"). Null while they follow their base currency's
+  /// country, which is the default. Synced like the base currency, so a
+  /// second device shows the same figures.
+  Future<String?> get inflationCountry async {
+    final cloudValue = await cloud.getString(_inflationCountryKey);
+    if (cloudValue != null) {
+      await local.setString(_inflationCountryKey, cloudValue);
+      return cloudValue.isEmpty ? null : cloudValue;
+    }
+    final localValue = local.getString(_inflationCountryKey);
+    return localValue == null || localValue.isEmpty ? null : localValue;
+  }
+
+  /// [code] null goes back to following the base currency. Stored as an
+  /// empty string, because the cloud store can set a key but not remove it.
+  Future<void> setInflationCountry(String? code) async {
+    await local.setString(_inflationCountryKey, code ?? '');
+    await cloud.setString(_inflationCountryKey, code ?? '');
     await cloud.synchronize();
   }
 

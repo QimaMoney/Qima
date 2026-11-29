@@ -9874,6 +9874,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open {open} · High {high} · Low {low}'**
   String chartCandleFigures(String open, String high, String low);
+
+  /// Settings: title of the row and screen that pick whose inflation Qima follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Inflation country'**
+  String get inflationCountryTitle;
+
+  /// Settings: footer under the inflation country row.
+  ///
+  /// In en, this message translates to:
+  /// **'Whose prices Qima follows on the Inflation screen and in Real terms. Until you choose, it is the country of your base currency.'**
+  String get inflationCountryFooter;
+
+  /// Inflation country picker: the first row, which follows the base currency.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as base currency'**
+  String get inflationCountryFollowBase;
+
+  /// Inflation country picker: detail of the first row, naming the country the base currency gives.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows your base currency · {country}'**
+  String inflationCountryFollowBaseDetail(String country);
+
+  /// Inflation country picker: detail of the first row when the base currency maps to no country.
+  ///
+  /// In en, this message translates to:
+  /// **'Your base currency has no single country. Choose one.'**
+  String get inflationCountryNoneForBase;
+
+  /// Settings: value of the inflation country row when there is none.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a country'**
+  String get inflationCountryNotChosen;
+
+  /// Inflation country picker: search field hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search countries'**
+  String get inflationCountrySearchHint;
+
+  /// Help topic title for the Inflation screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Inflation'**
+  String get helpInflationTitle;
+
+  /// Help topic summary for the Inflation screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Inflation is how fast prices rise. Qima shows it for one country at a time, from the IMF and the World Bank, and can show your net worth in what it could buy.'**
+  String get helpInflationSummary;
+
+  /// Inflation help step 1 title.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the country'**
+  String get helpInflationStep1Title;
+
+  /// Inflation help step 1 body.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings › Inflation country. It starts as the country of your base currency. The euro follows the euro area, which has yearly figures only.'**
+  String get helpInflationStep1Body;
+
+  /// Inflation help step 2 title.
+  ///
+  /// In en, this message translates to:
+  /// **'The rate'**
+  String get helpInflationStep2Title;
+
+  /// Inflation help step 2 body.
+  ///
+  /// In en, this message translates to:
+  /// **'The rate is how much prices rose over the 12 months to a month, quarter or year. Switch between those where the country publishes them, and compare any two periods.'**
+  String get helpInflationStep2Body;
+
+  /// Inflation help step 3 title.
+  ///
+  /// In en, this message translates to:
+  /// **'Real terms'**
+  String get helpInflationStep3Title;
+
+  /// Inflation help step 3 body.
+  ///
+  /// In en, this message translates to:
+  /// **'On Home, Real terms shows your net worth in today’s purchasing power. It uses the chosen country’s inflation, even when your base currency is another country’s money.'**
+  String get helpInflationStep3Body;
+
+  /// Inflation help step 4 title.
+  ///
+  /// In en, this message translates to:
+  /// **'Late, never guessed'**
+  String get helpInflationStep4Title;
+
+  /// Inflation help step 4 body.
+  ///
+  /// In en, this message translates to:
+  /// **'Figures arrive weeks or months after the period. Qima never fills the gap with a guess: after the latest figure prices are held flat, and the chart says the date the data runs to.'**
+  String get helpInflationStep4Body;
+
+  /// Inflation help step 5 title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources'**
+  String get helpInflationStep5Title;
+
+  /// Inflation help step 5 body.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices come from the IMF and the World Bank. Tap Source on the screen to read the credits.'**
+  String get helpInflationStep5Body;
 }
 
 class _AppLocalizationsDelegate

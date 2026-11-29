@@ -146,6 +146,11 @@ class BackupSettings extends Equatable {
   /// settings untouched.
   final Map<String, dynamic>? zakat;
 
+  /// The inflation country (v5.2), an ISO 3166-1 alpha-3 code, or an empty
+  /// string for "follow the base currency". Null in backups written before
+  /// it existed: restoring one of those leaves the current choice alone.
+  final String? inflationCountry;
+
   const BackupSettings({
     required this.baseCurrency,
     required this.appLanguage,
@@ -153,6 +158,7 @@ class BackupSettings extends Equatable {
     required this.preferredChartRange,
     required this.widgetRefreshInterval,
     this.zakat,
+    this.inflationCountry,
   });
 
   Map<String, dynamic> toJson() => {
@@ -162,6 +168,7 @@ class BackupSettings extends Equatable {
         'preferredChartRange': preferredChartRange,
         'widgetRefreshInterval': widgetRefreshInterval,
         if (zakat != null) 'zakat': zakat,
+        if (inflationCountry != null) 'inflationCountry': inflationCountry,
       };
 
   factory BackupSettings.fromJson(Map<String, dynamic> json) {
@@ -171,6 +178,7 @@ class BackupSettings extends Equatable {
     final preferredChartRange = json['preferredChartRange'];
     final widgetRefreshInterval = json['widgetRefreshInterval'];
     final zakat = json['zakat'];
+    final inflationCountry = json['inflationCountry'];
     if (baseCurrency is! String ||
         appLanguage is! String ||
         appearance is! String ||
@@ -185,11 +193,12 @@ class BackupSettings extends Equatable {
       preferredChartRange: preferredChartRange,
       widgetRefreshInterval: widgetRefreshInterval,
       zakat: zakat is Map<String, dynamic> ? zakat : null,
+      inflationCountry: inflationCountry is String ? inflationCountry : null,
     );
   }
 
   @override
-  List<Object?> get props => [baseCurrency, appLanguage, appearance, preferredChartRange, widgetRefreshInterval, zakat];
+  List<Object?> get props => [baseCurrency, appLanguage, appearance, preferredChartRange, widgetRefreshInterval, zakat, inflationCountry];
 }
 
 /// The plain (unencrypted) payload contents — raw `SyncedStore` records for

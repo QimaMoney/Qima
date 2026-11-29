@@ -5861,4 +5861,71 @@ class AppLocalizationsEs extends AppLocalizations {
   String chartCandleFigures(String open, String high, String low) {
     return 'Apertura $open · Máximo $high · Mínimo $low';
   }
+
+  @override
+  String get inflationCountryTitle => 'País de la inflación';
+
+  @override
+  String get inflationCountryFooter =>
+      'Los precios de qué país sigue Qima en la pantalla de inflación y en «Valor real». Hasta que elijas, es el país de tu moneda base.';
+
+  @override
+  String get inflationCountryFollowBase => 'Igual que la moneda base';
+
+  @override
+  String inflationCountryFollowBaseDetail(String country) {
+    return 'Sigue tu moneda base · $country';
+  }
+
+  @override
+  String get inflationCountryNoneForBase =>
+      'Tu moneda base no tiene un solo país. Elige uno.';
+
+  @override
+  String get inflationCountryNotChosen => 'Elige un país';
+
+  @override
+  String get inflationCountrySearchHint => 'Buscar países';
+
+  @override
+  String get helpInflationTitle => 'Inflación';
+
+  @override
+  String get helpInflationSummary =>
+      'La inflación es la rapidez con que suben los precios. Qima la muestra para un país a la vez, con datos del FMI y del Banco Mundial, y puede mostrar tu patrimonio en lo que podría comprar.';
+
+  @override
+  String get helpInflationStep1Title => 'Elige el país';
+
+  @override
+  String get helpInflationStep1Body =>
+      'Ajustes › País de la inflación. Empieza siendo el país de tu moneda base. El euro sigue la zona del euro, que solo tiene cifras anuales.';
+
+  @override
+  String get helpInflationStep2Title => 'La tasa';
+
+  @override
+  String get helpInflationStep2Body =>
+      'La tasa es cuánto subieron los precios en los 12 meses hasta un mes, trimestre o año. Cambia entre ellos donde el país los publique y compara dos periodos cualesquiera.';
+
+  @override
+  String get helpInflationStep3Title => 'Valor real';
+
+  @override
+  String get helpInflationStep3Body =>
+      'En Inicio, «Valor real» muestra tu patrimonio con el poder adquisitivo de hoy. Usa la inflación del país elegido, aunque tu moneda base sea la de otro país.';
+
+  @override
+  String get helpInflationStep4Title => 'Con retraso, nunca estimada';
+
+  @override
+  String get helpInflationStep4Body =>
+      'Las cifras llegan semanas o meses después del periodo. Qima nunca rellena el hueco con una estimación: tras la última cifra los precios se mantienen planos y el gráfico indica hasta qué fecha llegan los datos.';
+
+  @override
+  String get helpInflationStep5Title => 'Fuentes';
+
+  @override
+  String get helpInflationStep5Body =>
+      'Los precios vienen del FMI y del Banco Mundial. Toca Fuente en la pantalla para ver los créditos.';
 }

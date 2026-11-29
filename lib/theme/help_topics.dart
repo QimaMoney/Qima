@@ -38,6 +38,7 @@ enum HelpTopicId {
   priceAlerts,
   alertEditor,
   zakat,
+  inflation,
   settings,
   backup,
   importPreview,
@@ -357,6 +358,18 @@ HelpTopic helpTopicFor(BuildContext context, HelpTopicId id) {
           HelpStep(icon: Icons.checklist_outlined, title: l10n.helpZakatStep2Title, body: l10n.helpZakatStep2Body),
           HelpStep(icon: Icons.event_outlined, title: l10n.helpZakatStep3Title, body: l10n.helpZakatStep3Body),
           HelpStep(icon: Icons.balance_outlined, title: l10n.helpZakatStep4Title, body: l10n.helpZakatStep4Body),
+        ],
+      );
+    case HelpTopicId.inflation:
+      return HelpTopic(
+        title: l10n.helpInflationTitle,
+        summary: l10n.helpInflationSummary,
+        steps: [
+          HelpStep(icon: Icons.public, title: l10n.helpInflationStep1Title, body: l10n.helpInflationStep1Body),
+          HelpStep(icon: Icons.trending_up, title: l10n.helpInflationStep2Title, body: l10n.helpInflationStep2Body),
+          HelpStep(icon: Icons.shopping_basket_outlined, title: l10n.helpInflationStep3Title, body: l10n.helpInflationStep3Body),
+          HelpStep(icon: Icons.schedule, title: l10n.helpInflationStep4Title, body: l10n.helpInflationStep4Body),
+          HelpStep(icon: Icons.source_outlined, title: l10n.helpInflationStep5Title, body: l10n.helpInflationStep5Body),
         ],
       );
     case HelpTopicId.backup:

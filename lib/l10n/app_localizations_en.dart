@@ -5815,4 +5815,71 @@ class AppLocalizationsEn extends AppLocalizations {
   String chartCandleFigures(String open, String high, String low) {
     return 'Open $open · High $high · Low $low';
   }
+
+  @override
+  String get inflationCountryTitle => 'Inflation country';
+
+  @override
+  String get inflationCountryFooter =>
+      'Whose prices Qima follows on the Inflation screen and in Real terms. Until you choose, it is the country of your base currency.';
+
+  @override
+  String get inflationCountryFollowBase => 'Same as base currency';
+
+  @override
+  String inflationCountryFollowBaseDetail(String country) {
+    return 'Follows your base currency · $country';
+  }
+
+  @override
+  String get inflationCountryNoneForBase =>
+      'Your base currency has no single country. Choose one.';
+
+  @override
+  String get inflationCountryNotChosen => 'Choose a country';
+
+  @override
+  String get inflationCountrySearchHint => 'Search countries';
+
+  @override
+  String get helpInflationTitle => 'Inflation';
+
+  @override
+  String get helpInflationSummary =>
+      'Inflation is how fast prices rise. Qima shows it for one country at a time, from the IMF and the World Bank, and can show your net worth in what it could buy.';
+
+  @override
+  String get helpInflationStep1Title => 'Pick the country';
+
+  @override
+  String get helpInflationStep1Body =>
+      'Settings › Inflation country. It starts as the country of your base currency. The euro follows the euro area, which has yearly figures only.';
+
+  @override
+  String get helpInflationStep2Title => 'The rate';
+
+  @override
+  String get helpInflationStep2Body =>
+      'The rate is how much prices rose over the 12 months to a month, quarter or year. Switch between those where the country publishes them, and compare any two periods.';
+
+  @override
+  String get helpInflationStep3Title => 'Real terms';
+
+  @override
+  String get helpInflationStep3Body =>
+      'On Home, Real terms shows your net worth in today’s purchasing power. It uses the chosen country’s inflation, even when your base currency is another country’s money.';
+
+  @override
+  String get helpInflationStep4Title => 'Late, never guessed';
+
+  @override
+  String get helpInflationStep4Body =>
+      'Figures arrive weeks or months after the period. Qima never fills the gap with a guess: after the latest figure prices are held flat, and the chart says the date the data runs to.';
+
+  @override
+  String get helpInflationStep5Title => 'Sources';
+
+  @override
+  String get helpInflationStep5Body =>
+      'Prices come from the IMF and the World Bank. Tap Source on the screen to read the credits.';
 }

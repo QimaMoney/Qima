@@ -166,6 +166,7 @@ class BackupService {
       preferredChartRange: preferences.preferredChartRange.name,
       widgetRefreshInterval: (await preferences.widgetRefreshInterval).rawValue,
       zakat: (await preferences.zakatSettings).toJson(),
+      inflationCountry: await preferences.inflationCountry ?? '',
     );
 
     final book = bookStore;
@@ -572,6 +573,8 @@ class BackupService {
     await preferences.setWidgetRefreshInterval(interval);
     final zakat = settings.zakat;
     if (zakat != null) await preferences.setZakatSettings(ZakatSettings.fromJson(zakat));
+    final inflationCountry = settings.inflationCountry;
+    if (inflationCountry != null) await preferences.setInflationCountry(inflationCountry.isEmpty ? null : inflationCountry);
   }
 
   // -------------------------------------------------------------------
