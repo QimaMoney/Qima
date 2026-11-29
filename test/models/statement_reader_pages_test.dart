@@ -58,4 +58,46 @@ void main() {
       expect(Reconciliation.of(facts, kept)?.addsUp, isTrue);
     });
   });
+
+  test('a closing balance at the top of a page with no column names still ends the table above it', () {
+    final (rows, facts) = reader.read([
+      DocPage([
+        ...header(0.10),
+        ...line(0.13, [('Mar-26', 0.08, 0.06), ('OPENING BALANCE', 0.40, 0.2), ('500.00', 0.86, 0.08)]),
+        ...row(0.16, '03-03', '04-03', 'CORNER BOOKSHOP', '150.00'),
+        ...row(0.19, '09-03', '10-03', 'CITY PHARMACY', '100.00'),
+        ...row(0.22, '12-03', '13-03', 'GREEN GROCER', '40.00'),
+      ]),
+      DocPage([
+        ...line(0.03, [('Mar-26', 0.08, 0.06), ('CLOSING BALANCE', 0.40, 0.2), ('790.00', 0.86, 0.08)]),
+        ...footer(0.11, '2026-04-05', '39.50'),
+        ...line(0.20, [('For card terms and conditions please visit our web site', 0.08, 0.6)]),
+      ]),
+    ]);
+    final kept = rows.where((r) => !r.doubtful).toList();
+    expect(kept.map((r) => r.amount.abs()), [150, 100, 40]);
+    expect(rows.where((r) => r.doubtful).map((r) => r.amount.abs()), everyElement(39.5));
+    expect(Reconciliation.of(facts, kept)?.addsUp, isTrue);
+  });
+
+  test('a balance in the box above a page’s own column names does not end the table', () {
+    // The box at the top of the second page repeats the closing balance;
+    // the rows under that page's column names are still transactions.
+    final (rows, _) = reader.read([
+      DocPage([
+        ...header(0.10),
+        ...line(0.13, [('Mar-26', 0.08, 0.06), ('OPENING BALANCE', 0.40, 0.2), ('500.00', 0.86, 0.08)]),
+        ...row(0.16, '03-03', '04-03', 'CORNER BOOKSHOP', '150.00'),
+        ...row(0.19, '09-03', '10-03', 'CITY PHARMACY', '100.00'),
+      ]),
+      DocPage([
+        ...line(0.03, [('Closing balance', 0.08, 0.2), ('790.00', 0.40, 0.1)]),
+        ...header(0.10),
+        ...row(0.13, '12-03', '13-03', 'GREEN GROCER', '40.00'),
+        ...line(0.16, [('14-03', 0.08, 0.05), ('15-03', 0.24, 0.05), ('25.00', 0.87, 0.06)]),
+      ]),
+    ]);
+    expect(rows.where((r) => r.doubtful), isEmpty);
+    expect(rows.map((r) => r.amount.abs()), [150, 100, 40, 25]);
+  });
 }
