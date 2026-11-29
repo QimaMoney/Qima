@@ -5860,4 +5860,80 @@ class AppLocalizationsFr extends AppLocalizations {
   String chartCandleFigures(String open, String high, String low) {
     return 'Ouverture $open · Haut $high · Bas $low';
   }
+
+  @override
+  String get dividendsTitle => 'Dividendes';
+
+  @override
+  String get dividendsTrailing => '12 derniers mois';
+
+  @override
+  String get dividendsLastPayment => 'Dernier versement';
+
+  @override
+  String get dividendsExDate => 'Date ex-dividende';
+
+  @override
+  String get dividendsRecent => 'Versements récents, par action';
+
+  @override
+  String get dividendsNote =>
+      'Les dates sont celles de l\'ex-dividende. Le rendement compare les 12 derniers mois au cours du jour.';
+
+  @override
+  String get helpAssetDetailStep7Title =>
+      'Dividendes et fourchette 52 semaines';
+
+  @override
+  String get helpAssetDetailStep7Body =>
+      'Une action montre où se situe son cours entre son plus bas et son plus haut sur 52 semaines, et une carte Dividendes avec les 12 derniers mois, le rendement et les versements récents.';
+
+  @override
+  String updateAvailableTitle(String version) {
+    return 'Qima $version est sur l\'App Store';
+  }
+
+  @override
+  String get updateAvailableBody =>
+      'Mettez à jour pour avoir la dernière version de Qima.';
+
+  @override
+  String get updateAvailableOpen => 'Mettre à jour';
+
+  @override
+  String get updateAvailableLater => 'Plus tard';
+
+  @override
+  String get helpHomeStep6Title => 'Mises à jour';
+
+  @override
+  String get helpHomeStep6Body =>
+      'Sur iPhone, iPad et Mac, une carte signale qu\'une version plus récente est sur l\'App Store. Touchez Mettre à jour pour l\'ouvrir, ou Plus tard pour la masquer jusqu\'à la version suivante. Qima interroge l\'App Store au plus une fois par jour et n\'envoie rien sur vous.';
+
+  @override
+  String get historyExportCsv => 'Exporter en CSV';
+
+  @override
+  String get historyExportFailed =>
+      'Impossible d\'exporter l\'historique. Réessayez.';
+
+  @override
+  String get historyCsvCurrency => 'Devise';
+
+  @override
+  String get helpAssetDetailStep8Title => 'Exporter l\'historique';
+
+  @override
+  String get helpAssetDetailStep8Body =>
+      'Ouvrez Voir tout l’historique et touchez l\'icône de partage pour envoyer le tableau affiché, par jour, mois ou année, en fichier CSV.';
+
+  @override
+  String get marketMayBeClosed => 'Peut être fermé (jour férié)';
+
+  @override
+  String get helpAssetDetailStep9Title => 'Jours fériés des marchés';
+
+  @override
+  String get helpAssetDetailStep9Body =>
+      'Les jours fériés des bourses saoudienne et égyptienne suivent la lune et sont annoncés tard. Un jour qui pourrait en être un, Qima affiche « Peut être fermé (jour férié) » et passe à « ouvert » dès que le marché se met à échanger.';
 }

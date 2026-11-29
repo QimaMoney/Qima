@@ -241,6 +241,9 @@ sync on. Network traffic is limited to:
 
 - anonymous HTTPS price and FX requests to the endpoints listed above, with no
   user data attached;
+- on iOS and macOS, a lookup of Qima's own page on Apple's App Store
+  (`itunes.apple.com/lookup?bundleId=...`) at most once a day, to show an
+  "update available" card; it names the app only and nothing about the person;
 - on Windows and Linux, a one-time download of the model file when you turn
   the on-device model on (see below).
 

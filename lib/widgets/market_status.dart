@@ -17,22 +17,29 @@ class MarketStatusLine extends StatelessWidget {
   /// which knows its holidays; the built-in hours stand in without it.
   final (DateTime, DateTime)? session;
 
-  const MarketStatusLine({super.key, required this.instrument, required this.now, this.session});
+  /// When the exchange last traded the instrument. A day the calendar says
+  /// may be a holiday reads as open once it has traded since the session
+  /// began.
+  final DateTime? lastTraded;
+
+  const MarketStatusLine({super.key, required this.instrument, required this.now, this.session, this.lastTraded});
 
   @override
   Widget build(BuildContext context) {
-    final status = statusFor(instrument, now, session);
+    final status = statusFor(instrument, now, session, lastTraded: lastTraded);
     if (status == null || (status.open && status.next == null)) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
     final colors = context.colors;
     final next = status.next;
-    final text = next == null
+    final text = status.mayBeHoliday
+        ? l10n.marketMayBeClosed
+        : next == null
         ? l10n.marketClosedLong
         : status.open
             ? l10n.marketOpenCloses(_when(context, next.toLocal(), now))
             : l10n.marketClosedOpens(_when(context, next.toLocal(), now));
     return Row(
-      key: ValueKey('market:${status.open ? 'open' : 'closed'}'),
+      key: ValueKey('market:${status.open ? 'open' : status.mayBeHoliday ? 'maybe' : 'closed'}'),
       children: [
         Icon(status.open ? Icons.schedule : Icons.bedtime_outlined, size: 14, color: colors.textTertiary),
         const SizedBox(width: 4),
@@ -42,10 +49,13 @@ class MarketStatusLine extends StatelessWidget {
   }
 
   /// The market's status at [now]: from [session] while it is current
-  /// (before its end), otherwise from the built-in hours.
-  static MarketStatus? statusFor(Instrument instrument, DateTime now, (DateTime, DateTime)? session) {
-    final fallback = MarketHours.statusOf(instrument, now);
-    if (fallback == null || session == null) return fallback;
+  /// (before its end), otherwise from the built-in hours. A day the
+  /// calendar says may be a holiday stays "may be closed" whatever the
+  /// session says (a feed's schedule does not know the moon), unless
+  /// [lastTraded] shows the market trading.
+  static MarketStatus? statusFor(Instrument instrument, DateTime now, (DateTime, DateTime)? session, {DateTime? lastTraded}) {
+    final fallback = MarketHours.statusOf(instrument, now, lastTraded: lastTraded);
+    if (fallback == null || fallback.mayBeHoliday || session == null) return fallback;
     final (start, end) = session;
     if (!now.isBefore(end) || !start.isBefore(end)) return fallback;
     return now.isBefore(start) ? MarketStatus(open: false, next: start) : MarketStatus(open: true, next: end);
@@ -67,13 +77,22 @@ class MarketStatusLine extends StatelessWidget {
 class MarketClosedMark {
   const MarketClosedMark._();
 
-  static bool closed(Instrument instrument, DateTime now) => MarketHours.statusOf(instrument, now)?.open == false;
+  static bool closed(Instrument instrument, DateTime now, {DateTime? lastTraded}) {
+    final status = MarketHours.statusOf(instrument, now, lastTraded: lastTraded);
+    return status != null && !status.open && !status.mayBeHoliday;
+  }
+
+  /// A day the calendar says may be a holiday, which is not yet known to be.
+  static bool mayBeClosed(Instrument instrument, DateTime now, {DateTime? lastTraded}) =>
+      MarketHours.statusOf(instrument, now, lastTraded: lastTraded)?.mayBeHoliday == true;
 
   /// " · (moon) Closed". With [label] false, the moon alone, for a line
-  /// with no room for the word; screen readers still hear "Closed".
-  static List<InlineSpan> spans(BuildContext context, {bool label = true}) {
+  /// with no room for the word; screen readers still hear "Closed". With
+  /// [mayBe] the words are "May be closed (holiday)".
+  static List<InlineSpan> spans(BuildContext context, {bool label = true, bool mayBe = false}) {
     final colors = context.colors;
-    final closed = AppLocalizations.of(context)!.marketClosed;
+    final l10n = AppLocalizations.of(context)!;
+    final closed = mayBe ? l10n.marketMayBeClosed : l10n.marketClosed;
     return [
       const TextSpan(text: ' · '),
       WidgetSpan(

@@ -9874,6 +9874,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open {open} · High {high} · Low {low}'**
   String chartCandleFigures(String open, String high, String low);
+
+  /// Title of the card listing what a stock has paid its shareholders.
+  ///
+  /// In en, this message translates to:
+  /// **'Dividends'**
+  String get dividendsTitle;
+
+  /// Dividends paid per share over the past year.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 12 months'**
+  String get dividendsTrailing;
+
+  /// The amount per share of the latest dividend.
+  ///
+  /// In en, this message translates to:
+  /// **'Last payment'**
+  String get dividendsLastPayment;
+
+  /// The day a stock began trading without its latest dividend.
+  ///
+  /// In en, this message translates to:
+  /// **'Ex-dividend date'**
+  String get dividendsExDate;
+
+  /// Heading over the list of recent dividends.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent payments, per share'**
+  String get dividendsRecent;
+
+  /// Small print under the Dividends card.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates are ex-dividend dates. The yield is the last 12 months against today\'s price.'**
+  String get dividendsNote;
+
+  /// Help step on the asset page.
+  ///
+  /// In en, this message translates to:
+  /// **'Dividends and 52-week range'**
+  String get helpAssetDetailStep7Title;
+
+  /// Help step body on the asset page.
+  ///
+  /// In en, this message translates to:
+  /// **'A stock shows where its price sits between its 52-week low and high, and a Dividends card with the last 12 months, the yield and recent payments.'**
+  String get helpAssetDetailStep7Body;
+
+  /// Home card: a newer version of the app exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Qima {version} is on the App Store'**
+  String updateAvailableTitle(String version);
+
+  /// Home card body under the update title.
+  ///
+  /// In en, this message translates to:
+  /// **'Update to get the latest version of Qima.'**
+  String get updateAvailableBody;
+
+  /// Button that opens the app's App Store page.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateAvailableOpen;
+
+  /// Button that hides the update card for this version.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get updateAvailableLater;
+
+  /// Help step on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get helpHomeStep6Title;
+
+  /// Help step body on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'On iPhone, iPad and Mac, a card tells you when the App Store has a newer version. Tap Update to open it, or Not now to hide it until the next version. Qima asks the App Store at most once a day and sends nothing about you.'**
+  String get helpHomeStep6Body;
+
+  /// Tooltip of the button on the History screen that shares the table as a CSV file.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as CSV'**
+  String get historyExportCsv;
+
+  /// Shown when sharing the History CSV fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t export the history. Try again.'**
+  String get historyExportFailed;
+
+  /// CSV column header: the currency the History prices are in.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get historyCsvCurrency;
+
+  /// Help step on the asset page.
+  ///
+  /// In en, this message translates to:
+  /// **'Export the history'**
+  String get helpAssetDetailStep8Title;
+
+  /// Help step body on the asset page.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Show all history and tap the share icon to send the table you are looking at, by day, month or year, as a CSV file.'**
+  String get helpAssetDetailStep8Body;
+
+  /// Shown for a market on a day that may be a public holiday worked out from the calendar, which the exchange has not been seen to confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'May be closed (holiday)'**
+  String get marketMayBeClosed;
+
+  /// Help step on the asset page.
+  ///
+  /// In en, this message translates to:
+  /// **'Market holidays'**
+  String get helpAssetDetailStep9Title;
+
+  /// Help step body on the asset page.
+  ///
+  /// In en, this message translates to:
+  /// **'Saudi and Egyptian holidays follow the moon and are announced late. On a day that may be one, Qima says \"May be closed (holiday)\" and switches to \"open\" as soon as the market is seen trading.'**
+  String get helpAssetDetailStep9Body;
 }
 
 class _AppLocalizationsDelegate

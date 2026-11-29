@@ -5838,4 +5838,78 @@ class AppLocalizationsAr extends AppLocalizations {
   String chartCandleFigures(String open, String high, String low) {
     return 'الافتتاح $open · الأعلى $high · الأدنى $low';
   }
+
+  @override
+  String get dividendsTitle => 'التوزيعات';
+
+  @override
+  String get dividendsTrailing => 'آخر 12 شهرًا';
+
+  @override
+  String get dividendsLastPayment => 'آخر توزيع';
+
+  @override
+  String get dividendsExDate => 'تاريخ الاستحقاق';
+
+  @override
+  String get dividendsRecent => 'التوزيعات الأخيرة، للسهم';
+
+  @override
+  String get dividendsNote =>
+      'التواريخ هي تواريخ الاستحقاق. العائد هو توزيعات آخر 12 شهرًا مقابل سعر اليوم.';
+
+  @override
+  String get helpAssetDetailStep7Title => 'التوزيعات ونطاق 52 أسبوعًا';
+
+  @override
+  String get helpAssetDetailStep7Body =>
+      'يعرض السهم موضع سعره بين أدنى وأعلى سعر خلال 52 أسبوعًا، وبطاقة التوزيعات بما دُفع في آخر 12 شهرًا والعائد وآخر التوزيعات.';
+
+  @override
+  String updateAvailableTitle(String version) {
+    return 'إصدار Qima $version متاح في App Store';
+  }
+
+  @override
+  String get updateAvailableBody =>
+      'حدّث التطبيق للحصول على أحدث إصدار من Qima.';
+
+  @override
+  String get updateAvailableOpen => 'تحديث';
+
+  @override
+  String get updateAvailableLater => 'ليس الآن';
+
+  @override
+  String get helpHomeStep6Title => 'التحديثات';
+
+  @override
+  String get helpHomeStep6Body =>
+      'على آيفون وآيباد وماك تظهر بطاقة حين يتوفر إصدار أحدث في App Store. اضغط تحديث لفتحه، أو ليس الآن لإخفائها حتى الإصدار التالي. يسأل التطبيق App Store مرة واحدة في اليوم على الأكثر ولا يرسل أي شيء عنك.';
+
+  @override
+  String get historyExportCsv => 'تصدير بصيغة CSV';
+
+  @override
+  String get historyExportFailed => 'تعذّر تصدير السجل. حاول مجددًا.';
+
+  @override
+  String get historyCsvCurrency => 'العملة';
+
+  @override
+  String get helpAssetDetailStep8Title => 'تصدير السجل';
+
+  @override
+  String get helpAssetDetailStep8Body =>
+      'افتح عرض السجل كاملًا واضغط أيقونة المشاركة لإرسال الجدول الذي تراه، حسب اليوم أو الشهر أو السنة، كملف CSV.';
+
+  @override
+  String get marketMayBeClosed => 'قد يكون مغلقًا (إجازة)';
+
+  @override
+  String get helpAssetDetailStep9Title => 'إجازات الأسواق';
+
+  @override
+  String get helpAssetDetailStep9Body =>
+      'تتبع إجازات السوق السعودي والمصري الهلال وتُعلن متأخرة. في يوم قد يكون إجازة يعرض Qima «قد يكون مغلقًا (إجازة)» ويتحول إلى «مفتوح» بمجرد أن يظهر تداول السوق.';
 }

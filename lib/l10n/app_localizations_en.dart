@@ -5815,4 +5815,77 @@ class AppLocalizationsEn extends AppLocalizations {
   String chartCandleFigures(String open, String high, String low) {
     return 'Open $open · High $high · Low $low';
   }
+
+  @override
+  String get dividendsTitle => 'Dividends';
+
+  @override
+  String get dividendsTrailing => 'Last 12 months';
+
+  @override
+  String get dividendsLastPayment => 'Last payment';
+
+  @override
+  String get dividendsExDate => 'Ex-dividend date';
+
+  @override
+  String get dividendsRecent => 'Recent payments, per share';
+
+  @override
+  String get dividendsNote =>
+      'Dates are ex-dividend dates. The yield is the last 12 months against today\'s price.';
+
+  @override
+  String get helpAssetDetailStep7Title => 'Dividends and 52-week range';
+
+  @override
+  String get helpAssetDetailStep7Body =>
+      'A stock shows where its price sits between its 52-week low and high, and a Dividends card with the last 12 months, the yield and recent payments.';
+
+  @override
+  String updateAvailableTitle(String version) {
+    return 'Qima $version is on the App Store';
+  }
+
+  @override
+  String get updateAvailableBody => 'Update to get the latest version of Qima.';
+
+  @override
+  String get updateAvailableOpen => 'Update';
+
+  @override
+  String get updateAvailableLater => 'Not now';
+
+  @override
+  String get helpHomeStep6Title => 'Updates';
+
+  @override
+  String get helpHomeStep6Body =>
+      'On iPhone, iPad and Mac, a card tells you when the App Store has a newer version. Tap Update to open it, or Not now to hide it until the next version. Qima asks the App Store at most once a day and sends nothing about you.';
+
+  @override
+  String get historyExportCsv => 'Export as CSV';
+
+  @override
+  String get historyExportFailed => 'Couldn\'t export the history. Try again.';
+
+  @override
+  String get historyCsvCurrency => 'Currency';
+
+  @override
+  String get helpAssetDetailStep8Title => 'Export the history';
+
+  @override
+  String get helpAssetDetailStep8Body =>
+      'Open Show all history and tap the share icon to send the table you are looking at, by day, month or year, as a CSV file.';
+
+  @override
+  String get marketMayBeClosed => 'May be closed (holiday)';
+
+  @override
+  String get helpAssetDetailStep9Title => 'Market holidays';
+
+  @override
+  String get helpAssetDetailStep9Body =>
+      'Saudi and Egyptian holidays follow the moon and are announced late. On a day that may be one, Qima says \"May be closed (holiday)\" and switches to \"open\" as soon as the market is seen trading.';
 }

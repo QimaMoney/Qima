@@ -124,10 +124,15 @@ class InstrumentFacts extends Equatable {
   /// current.
   bool isStale(DateTime now) => lastTraded != null && now.difference(lastTraded!) > staleAfter;
 
+  /// The dividends whose ex-date has come by [now], newest first. One the
+  /// feed lists for a day still ahead has not been paid.
+  List<Dividend> paidDividends(DateTime now) =>
+      [for (final d in dividends) if (!d.date.isAfter(now)) d]..sort((a, b) => b.date.compareTo(a.date));
+
   /// Dividends per share over the year to [now].
   double trailingDividends(DateTime now) {
     final since = now.subtract(const Duration(days: 365));
-    return dividends.where((d) => d.date.isAfter(since)).fold(0.0, (sum, d) => sum + d.amount);
+    return paidDividends(now).where((d) => d.date.isAfter(since)).fold(0.0, (sum, d) => sum + d.amount);
   }
 
   /// Trailing dividends against [price]; null without both.

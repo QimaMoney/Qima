@@ -243,6 +243,18 @@ class BackupService {
     return completed;
   }
 
+  /// Shares or saves [bytes] as [filename] the way every export does: the
+  /// share sheet on mobile (anchored by [sharePositionOrigin] on iPad), a
+  /// save dialog on desktop, a download on the web. False when the person
+  /// cancelled. Never counts toward [lastBackupAt].
+  Future<bool> exportFile({
+    required Uint8List bytes,
+    required String filename,
+    required String mimeType,
+    Rect? sharePositionOrigin,
+  }) =>
+      _deliverFile(bytes: bytes, filename: filename, mimeType: mimeType, sharePositionOrigin: sharePositionOrigin);
+
   /// Exports the holdings CSV (spec Phase 6) — export-only, never counted
   /// toward [lastBackupAt] (only a full JSON backup counts as "backed up").
   Future<bool> exportHoldingsCsv({

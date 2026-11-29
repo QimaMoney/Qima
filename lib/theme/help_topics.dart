@@ -61,6 +61,7 @@ HelpTopic helpTopicFor(BuildContext context, HelpTopicId id) {
           HelpStep(icon: Icons.swap_vert, title: l10n.helpHomeStep3Title, body: l10n.helpHomeStep3Body),
           HelpStep(icon: Icons.visibility_off_outlined, title: l10n.helpHomeStep4Title, body: l10n.helpHomeStep4Body),
           HelpStep(icon: Icons.add_circle_outline, title: l10n.helpHomeStep5Title, body: l10n.helpHomeStep5Body),
+          HelpStep(icon: Icons.system_update_alt, title: l10n.helpHomeStep6Title, body: l10n.helpHomeStep6Body),
           if (assistantSupportedOnThisPlatform)
             HelpStep(icon: Icons.record_voice_over_outlined, title: l10n.helpPortfolioStep7Title, body: l10n.helpPortfolioStep7Body),
         ],
@@ -229,6 +230,9 @@ HelpTopic helpTopicFor(BuildContext context, HelpTopicId id) {
           HelpStep(icon: Icons.add_alert_outlined, title: l10n.helpAssetDetailStep4Title, body: l10n.helpAssetDetailStep4Body),
           HelpStep(icon: Icons.account_balance_wallet_outlined, title: l10n.helpAssetDetailStep5Title, body: l10n.helpAssetDetailStep5Body),
           HelpStep(icon: Icons.ios_share, title: l10n.helpAssetDetailStep6Title, body: l10n.helpAssetDetailStep6Body),
+          HelpStep(icon: Icons.payments_outlined, title: l10n.helpAssetDetailStep7Title, body: l10n.helpAssetDetailStep7Body),
+          HelpStep(icon: Icons.table_chart_outlined, title: l10n.helpAssetDetailStep8Title, body: l10n.helpAssetDetailStep8Body),
+          HelpStep(icon: Icons.event_busy_outlined, title: l10n.helpAssetDetailStep9Title, body: l10n.helpAssetDetailStep9Body),
         ],
       );
     case HelpTopicId.portfolio:

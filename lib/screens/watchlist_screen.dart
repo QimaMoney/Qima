@@ -409,7 +409,12 @@ class _WatchlistScreenState extends State<WatchlistScreen> with WidgetsBindingOb
               return Row(
                 key: ValueKey(card.id),
                 children: [
-                  Expanded(child: InstrumentRow(presentation: market.presentation(card))),
+                  Expanded(
+                    child: InstrumentRow(
+                      presentation: market.presentation(card),
+                      lastTraded: market.state.factsByID[card.instrumentID]?.lastTraded,
+                    ),
+                  ),
                   ReorderableDragStartListener(
                     index: index,
                     child: Semantics(
@@ -450,6 +455,7 @@ class _WatchlistScreenState extends State<WatchlistScreen> with WidgetsBindingOb
       ),
       child: InstrumentRow(
         presentation: presentation,
+        lastTraded: market.state.factsByID[presentation.instrument.id]?.lastTraded,
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => InstrumentDetailScreen(card: card)),
         ),
