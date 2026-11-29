@@ -100,4 +100,52 @@ void main() {
     expect(rows.where((r) => r.doubtful), isEmpty);
     expect(rows.map((r) => r.amount.abs()), [150, 100, 40, 25]);
   });
+
+  group('a screenshot of a thread of messages, cut off by the top of the screen', () {
+    test('the end of the cut-off bubble is not a row: its time is no amount', () {
+      // "at 16:40 15/11" with the colon read as a point, then what is left.
+      final (rows, _) = reader.read([
+        DocPage([
+          ...line(0.025, [('5:57', 0.14, 0.09), ('59', 0.84, 0.07)]),
+          ...line(0.075, [('<', 0.07, 0.03), ('16.40 15/11', 0.24, 0.19)]),
+          ...line(0.098, [('المتبقي 302.15', 0.18, 0.24)]),
+          ...line(0.13, [('Bank Name ›', 0.39, 0.23)]),
+          ...line(0.157, [('POS-شراء', 0.4, 0.16)]),
+          ...line(0.18, [('SAR 37.00-', 0.36, 0.2)]),
+          ...line(0.205, [('Lemon Mart من', 0.3, 0.27)]),
+          ...line(0.23, [('في 10:20 18/11/26', 0.25, 0.31)]),
+          ...line(0.255, [('9510.39', 0.07, 0.08), ('الصرف المتبقي', 0.34, 0.23)]),
+          ...line(0.32, [('Yesterday 8:40 PM', 0.38, 0.24)], h: 0.013),
+          ...line(0.36, [('POS-شراء', 0.4, 0.16)]),
+          ...line(0.385, [('SAR 24.75-', 0.36, 0.2)]),
+          ...line(0.41, [('Garden Cafe من', 0.3, 0.27)]),
+          ...line(0.435, [('في 20:39 20/11/26', 0.25, 0.31)]),
+        ]),
+      ]);
+      expect(rows.map((r) => r.amount), [-37, -24.75]);
+      expect(rows.any((r) => r.signGuessed || r.dateGuessed), isFalse);
+    });
+
+    test('the same when the cut-off bubble runs into the first whole one', () {
+      final (rows, _) = reader.read([
+        DocPage([
+          ...line(0.025, [('5:57', 0.14, 0.09), ('59', 0.84, 0.07)]),
+          ...line(0.075, [('<', 0.07, 0.03), ('16.40 15/11', 0.24, 0.19)]),
+          ...line(0.098, [('المتبقي 302.15', 0.18, 0.24)]),
+          ...line(0.121, [('Bank Name ›', 0.39, 0.23)]),
+          ...line(0.144, [('POS-شراء', 0.4, 0.16)]),
+          ...line(0.167, [('SAR 37.00-', 0.36, 0.2)]),
+          ...line(0.190, [('Lemon Mart من', 0.3, 0.27)]),
+          ...line(0.213, [('في 10:20 18/11/26', 0.25, 0.31)]),
+          ...line(0.236, [('9510.39', 0.07, 0.08), ('الصرف المتبقي', 0.34, 0.23)]),
+          ...line(0.32, [('Yesterday 8:40 PM', 0.38, 0.24)], h: 0.013),
+          ...line(0.36, [('POS-شراء', 0.4, 0.16)]),
+          ...line(0.385, [('SAR 24.75-', 0.36, 0.2)]),
+          ...line(0.41, [('Garden Cafe من', 0.3, 0.27)]),
+          ...line(0.435, [('في 20:39 20/11/26', 0.25, 0.31)]),
+        ]),
+      ]);
+      expect(rows.map((r) => r.amount), [-37, -24.75]);
+    });
+  });
 }
