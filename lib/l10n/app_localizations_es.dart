@@ -5861,4 +5861,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String chartCandleFigures(String open, String high, String low) {
     return 'Apertura $open · Máximo $high · Mínimo $low';
   }
+
+  @override
+  String get helpImportStatementStep5Title => 'Escaneos y cargos en divisas';
+
+  @override
+  String get helpImportStatementStep5Body =>
+      'Un PDF escaneado se lee página a página desde sus imágenes. Un cargo en otra divisa guarda lo pagado en ella, lo cobrado y la comisión del banco en su propia línea.';
 }

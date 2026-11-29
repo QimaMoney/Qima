@@ -9874,6 +9874,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open {open} · High {high} · Low {low}'**
   String chartCandleFigures(String open, String high, String low);
+
+  /// No description provided for @helpImportStatementStep5Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Scans and foreign charges'**
+  String get helpImportStatementStep5Title;
+
+  /// No description provided for @helpImportStatementStep5Body.
+  ///
+  /// In en, this message translates to:
+  /// **'A scanned PDF is read page by page from its pictures. A charge in another currency keeps what you paid in it, what you were billed and the bank’s fee as its own line.'**
+  String get helpImportStatementStep5Body;
 }
 
 class _AppLocalizationsDelegate

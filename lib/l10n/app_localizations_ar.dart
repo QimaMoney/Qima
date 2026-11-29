@@ -5838,4 +5838,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String chartCandleFigures(String open, String high, String low) {
     return 'الافتتاح $open · الأعلى $high · الأدنى $low';
   }
+
+  @override
+  String get helpImportStatementStep5Title =>
+      'المستندات الممسوحة والمشتريات الأجنبية';
+
+  @override
+  String get helpImportStatementStep5Body =>
+      'يُقرأ ملف PDF الممسوح صفحةً صفحة من صوره. وتحتفظ العملية بعملة أجنبية بالمبلغ المدفوع بها، والمبلغ المخصوم، ورسوم البنك في سطر مستقل.';
 }

@@ -1659,5 +1659,7 @@
   "statMedian": "الوسيط",
   "chartStyleLine": "مخطط خطي",
   "chartStyleCandles": "مخطط الشموع",
-  "chartCandleFigures": "الافتتاح {open} · الأعلى {high} · الأدنى {low}"
+  "chartCandleFigures": "الافتتاح {open} · الأعلى {high} · الأدنى {low}",
+  "helpImportStatementStep5Title": "المستندات الممسوحة والمشتريات الأجنبية",
+  "helpImportStatementStep5Body": "يُقرأ ملف PDF الممسوح صفحةً صفحة من صوره. وتحتفظ العملية بعملة أجنبية بالمبلغ المدفوع بها، والمبلغ المخصوم، ورسوم البنك في سطر مستقل."
 }

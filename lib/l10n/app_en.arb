@@ -3569,5 +3569,7 @@
   "chartStyleCandles": "Candle chart",
   "@chartStyleCandles": {"description": "Chart type switch: draw the price as candles."},
   "chartCandleFigures": "Open {open} · High {high} · Low {low}",
-  "@chartCandleFigures": {"description": "Scrub callout line under a candle’s closing price.", "placeholders": {"open": {"type": "String"}, "high": {"type": "String"}, "low": {"type": "String"}}}
+  "@chartCandleFigures": {"description": "Scrub callout line under a candle’s closing price.", "placeholders": {"open": {"type": "String"}, "high": {"type": "String"}, "low": {"type": "String"}}},
+  "helpImportStatementStep5Title": "Scans and foreign charges",
+  "helpImportStatementStep5Body": "A scanned PDF is read page by page from its pictures. A charge in another currency keeps what you paid in it, what you were billed and the bank’s fee as its own line."
 }

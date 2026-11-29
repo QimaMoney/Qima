@@ -5860,4 +5860,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String chartCandleFigures(String open, String high, String low) {
     return 'Ouverture $open · Haut $high · Bas $low';
   }
+
+  @override
+  String get helpImportStatementStep5Title => 'Scans et achats en devises';
+
+  @override
+  String get helpImportStatementStep5Body =>
+      'Un PDF scanné est lu page par page depuis ses images. Un achat en devise garde le montant payé, le montant facturé et les frais de la banque sur une ligne à part.';
 }

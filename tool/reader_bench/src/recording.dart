@@ -87,16 +87,22 @@ class PagesRecording {
         'pages': pages == null
             ? null
             : [
-                for (final p in pages!) [for (final t in p.tokens) {'t': t.text, 'x': t.x, 'y': t.y, 'w': t.w, 'h': t.h}],
+                // A page read both ways keeps both: its own text and its picture.
+                for (final p in pages!)
+                  p.recognized == null ? _tokensJson(p.tokens) : {'tokens': _tokensJson(p.tokens), 'ocr': _tokensJson(p.recognized!)},
               ],
       };
+
+  static List<Map<String, Object?>> _tokensJson(List<DocToken> tokens) => [for (final t in tokens) {'t': t.text, 'x': t.x, 'y': t.y, 'w': t.w, 'h': t.h}];
+  static List<DocToken> _tokens(Object? json) => [for (final t in json as List? ?? const []) DocToken.fromJson(t as Map<dynamic, dynamic>)];
 
   factory PagesRecording.fromJson(Map<String, dynamic> json) => PagesRecording(
         languages: [for (final l in json['languages'] as List? ?? const []) l as String],
         pages: json['pages'] == null
             ? null
             : [
-                for (final p in json['pages'] as List) DocPage([for (final t in p as List) DocToken.fromJson(t as Map<dynamic, dynamic>)]),
+                for (final p in json['pages'] as List)
+                  p is Map ? DocPage(_tokens(p['tokens']), recognized: p['ocr'] is List ? _tokens(p['ocr']) : null) : DocPage(_tokens(p)),
               ],
       );
 

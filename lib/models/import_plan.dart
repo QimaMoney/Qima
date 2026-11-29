@@ -416,10 +416,16 @@ class ImportPlanner {
     required StatementRow row,
     required bool isIn,
   }) {
-    final amount = MinorUnits.fromMajor(row.amount.abs(), account.currency ?? 'SAR');
+    final ccy = account.currency ?? 'SAR';
+    final amount = MinorUnits.fromMajor(row.amount.abs(), ccy);
     final name = row.description.isEmpty ? row.detail : row.description;
+    // The bank's fee on a charge in another currency, folded into the row
+    // by the reader: a line of its own when the row is spending.
+    final fee = !isIn && row.fxFee != null ? MinorUnits.fromMajor(row.fxFee!, ccy) : 0;
     final BookEntry made;
-    if (category.type == AccountType.receivable) {
+    if (fee > 0 && fee < amount && !category.side.onBalanceSheet) {
+      made = builder.spendWithFee(account, category, amount - fee, fee, row.date, merchant: name);
+    } else if (category.type == AccountType.receivable) {
       // Someone who owes the person: money out is lent, money in pays it back.
       made = isIn ? builder.repaymentIn(account, category, amount, row.date) : builder.lent(account, category, amount, row.date);
     } else if (category.type == AccountType.payable) {

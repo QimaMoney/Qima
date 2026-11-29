@@ -141,6 +141,7 @@ HelpTopic helpTopicFor(BuildContext context, HelpTopicId id) {
           HelpStep(icon: Icons.fact_check_outlined, title: l10n.helpImportStatementStep2Title, body: l10n.helpImportStatementStep2Body),
           HelpStep(icon: Icons.balance_outlined, title: l10n.helpImportStatementStep3Title, body: l10n.helpImportStatementStep3Body),
           HelpStep(icon: Icons.check_circle_outline, title: l10n.helpImportStatementStep4Title, body: l10n.helpImportStatementStep4Body),
+          HelpStep(icon: Icons.currency_exchange, title: l10n.helpImportStatementStep5Title, body: l10n.helpImportStatementStep5Body),
         ],
       );
     case HelpTopicId.bankMessages:

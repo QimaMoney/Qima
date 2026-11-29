@@ -197,7 +197,7 @@ mixin _Facts on _ReaderCore, _Dates, _Amounts, _Layout, _Reconcile, _Rows {
     // Only when the rows found are that one transaction read in pieces; a
     // short list with a "Total" line under it keeps its rows.
     if (single != null && (rows.isEmpty || rows.any((r) => _Reconcile._same(r.amount.abs(), single.$1.single.amount.abs())))) return single;
-    rows = _beforeOpeningDoubtful(_undatedDoubtful(rows, bubbles, table: hasTable), pageLines);
+    rows = _Reconcile._withFxFees(_beforeOpeningDoubtful(_undatedDoubtful(rows, bubbles, table: hasTable), pageLines));
     var facts = this.facts(pages, rows);
     final settled = _lastFromClosing(rows, facts);
     if (!identical(settled, rows)) {

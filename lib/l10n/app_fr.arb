@@ -1659,5 +1659,7 @@
   "statMedian": "Médiane",
   "chartStyleLine": "Graphique en ligne",
   "chartStyleCandles": "Graphique en chandeliers",
-  "chartCandleFigures": "Ouverture {open} · Haut {high} · Bas {low}"
+  "chartCandleFigures": "Ouverture {open} · Haut {high} · Bas {low}",
+  "helpImportStatementStep5Title": "Scans et achats en devises",
+  "helpImportStatementStep5Body": "Un PDF scanné est lu page par page depuis ses images. Un achat en devise garde le montant payé, le montant facturé et les frais de la banque sur une ligne à part."
 }

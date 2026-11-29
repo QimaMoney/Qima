@@ -1659,5 +1659,7 @@
   "statMedian": "Mediana",
   "chartStyleLine": "Gráfico de línea",
   "chartStyleCandles": "Gráfico de velas",
-  "chartCandleFigures": "Apertura {open} · Máximo {high} · Mínimo {low}"
+  "chartCandleFigures": "Apertura {open} · Máximo {high} · Mínimo {low}",
+  "helpImportStatementStep5Title": "Escaneos y cargos en divisas",
+  "helpImportStatementStep5Body": "Un PDF escaneado se lee página a página desde sus imágenes. Un cargo en otra divisa guarda lo pagado en ella, lo cobrado y la comisión del banco en su propia línea."
 }

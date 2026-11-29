@@ -41,7 +41,15 @@ class DocToken extends Equatable {
 
 class DocPage {
   final List<DocToken> tokens;
-  const DocPage(this.tokens);
+
+  /// The same page read from its picture, when its own text looked
+  /// jumbled: the import reads both and keeps the better.
+  final List<DocToken>? recognized;
+
+  const DocPage(this.tokens, {this.recognized});
+
+  /// This page as read from its picture, when it was.
+  DocPage get asRecognized => recognized == null ? this : DocPage(recognized!);
 
   /// A spreadsheet or CSV as pages of cells: each row a line, each column at
   /// its own place across the page, so the same reader handles both.
@@ -85,6 +93,15 @@ class StatementRow extends Equatable {
   /// transaction. Kept for the person to decide, unticked.
   final bool doubtful;
 
+  /// A charge made in another currency: what was paid in it, as the
+  /// statement printed it. [amount] stays what the account was billed.
+  final double? foreignAmount;
+  final String? foreignCurrency;
+
+  /// The bank's fee on that charge, printed as a row of its own and folded
+  /// into this one: [amount] includes it.
+  final double? fxFee;
+
   const StatementRow({
     required this.date,
     required this.description,
@@ -96,6 +113,9 @@ class StatementRow extends Equatable {
     this.balance,
     this.line,
     this.doubtful = false,
+    this.foreignAmount,
+    this.foreignCurrency,
+    this.fxFee,
   });
 
   bool get isIn => amount > 0;
@@ -111,10 +131,24 @@ class StatementRow extends Equatable {
         balance: balance,
         line: line,
         doubtful: doubtful,
+        foreignAmount: foreignAmount,
+        foreignCurrency: foreignCurrency,
+        fxFee: fxFee,
       );
 
   StatementRow copyWith(
-          {DateTime? date, bool? dateGuessed, String? description, String? detail, double? amount, bool? signGuessed, String? currency, double? balance, bool? doubtful}) =>
+          {DateTime? date,
+          bool? dateGuessed,
+          String? description,
+          String? detail,
+          double? amount,
+          bool? signGuessed,
+          String? currency,
+          double? balance,
+          bool? doubtful,
+          double? foreignAmount,
+          String? foreignCurrency,
+          double? fxFee}) =>
       StatementRow(
         date: date ?? this.date,
         description: description ?? this.description,
@@ -126,10 +160,13 @@ class StatementRow extends Equatable {
         balance: balance ?? this.balance,
         line: line,
         doubtful: doubtful ?? this.doubtful,
+        foreignAmount: foreignAmount ?? this.foreignAmount,
+        foreignCurrency: foreignCurrency ?? this.foreignCurrency,
+        fxFee: fxFee ?? this.fxFee,
       );
 
   @override
-  List<Object?> get props => [date, dateGuessed, description, detail, amount, signGuessed, currency, balance, line, doubtful];
+  List<Object?> get props => [date, dateGuessed, description, detail, amount, signGuessed, currency, balance, line, doubtful, foreignAmount, foreignCurrency, fxFee];
 
   @override
   String toString() => 'StatementRow(${date.toIso8601String().substring(0, 10)}, $description, $amount ${currency ?? ''})';
@@ -210,6 +247,10 @@ class StatementReader extends _ReaderCore with _Dates, _Amounts, _Layout, _Recon
   /// oldest first and newest first. For measuring a reading (the reader
   /// bench), not for making one.
   static (int, int) balanceLinks(List<StatementRow> rows) => _Reconcile._balanceFits(rows);
+
+  /// The bank's fee on a foreign-currency charge, printed as a row of its
+  /// own, folded into that charge ([StatementRow.fxFee]).
+  static List<StatementRow> withFxFees(List<StatementRow> rows) => _Reconcile._withFxFees(rows);
 
   /// One row per message: shared text such as a bank SMS. Messages are
   /// separated by blank lines.

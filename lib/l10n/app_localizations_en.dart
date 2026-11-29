@@ -5815,4 +5815,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String chartCandleFigures(String open, String high, String low) {
     return 'Open $open · High $high · Low $low';
   }
+
+  @override
+  String get helpImportStatementStep5Title => 'Scans and foreign charges';
+
+  @override
+  String get helpImportStatementStep5Body =>
+      'A scanned PDF is read page by page from its pictures. A charge in another currency keeps what you paid in it, what you were billed and the bank’s fee as its own line.';
 }

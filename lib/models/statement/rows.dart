@@ -292,6 +292,8 @@ mixin _Rows on _ReaderCore, _Dates, _Amounts, _Layout, _Reconcile {
                 currency: last.currency,
                 balance: last.balance,
                 line: last.line,
+                foreignAmount: last.foreignAmount,
+                foreignCurrency: last.foreignCurrency,
               ));
               rowLines.last = line;
             } else {
@@ -447,6 +449,8 @@ mixin _Rows on _ReaderCore, _Dates, _Amounts, _Layout, _Reconcile {
           dateGuessed: date == null,
           description: text,
           detail: foreign == null ? '' : '${foreign.major.toStringAsFixed(2)} ${foreign.currency}',
+          foreignAmount: foreign?.major,
+          foreignCurrency: foreign?.currency,
           amount: (money?.major ?? 0) * sign,
           signGuessed: signGuessed,
           currency: ccy,

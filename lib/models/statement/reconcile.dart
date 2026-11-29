@@ -25,9 +25,45 @@ mixin _Reconcile on _ReaderCore, _Dates, _Amounts {
                 signGuessed: r.signGuessed,
                 line: r.line,
                 doubtful: r.doubtful,
+                foreignAmount: r.amount.abs(),
+                foreignCurrency: r.currency,
               ),
     ];
   }
+
+  /// The bank's fee on a foreign-currency charge, printed as a row of its
+  /// own, folded into that charge: the nearest foreign charge above it
+  /// going the same way within three days that has no fee yet. The
+  /// charge's amount then includes the fee, so the statement still adds
+  /// up. A fee with no such charge stays a row, and so does one whose
+  /// running balance comes after other rows: folding it would leave the
+  /// charge with a balance that isn't its own.
+  static List<StatementRow> _withFxFees(List<StatementRow> rows) {
+    if (!rows.any((r) => _fxFeeWords.hasMatch(r.description))) return rows;
+    final out = <StatementRow>[];
+    for (final r in rows) {
+      if (_fxFeeWords.hasMatch(r.description) && r.foreignAmount == null && !r.doubtful) {
+        final at = out.lastIndexWhere((c) =>
+            c.foreignAmount != null && c.fxFee == null && !c.doubtful && c.amount.sign == r.amount.sign && c.date.difference(r.date).inDays.abs() <= 3);
+        if (at >= 0 && (at == out.length - 1 || (r.balance == null && out[at].balance == null))) {
+          final c = out[at];
+          out[at] = c.copyWith(amount: c.amount + r.amount, fxFee: r.amount.abs(), balance: r.balance ?? c.balance);
+          continue;
+        }
+      }
+      out.add(r);
+    }
+    return out;
+  }
+
+  static final _fxFeeWords = RegExp(
+    r'(?:foreign|international|intl|cross[- ]?border|currency|fx|exchange|conversion)[^\n]{0,20}\b(?:fee|charge|commission)|'
+    r'(?:fee|charge|commission)[^\n]{0,12}(?:foreign|international|intl|currency|fx)|'
+    r'رسوم[^\n]{0,20}(?:دولية|الدولية|عملة|العملة|أجنبية|الأجنبية|تحويل العملة|صرف)|عمولة[^\n]{0,20}(?:دولية|عملة|أجنبية|صرف)|'
+    r'frais[^\n]{0,20}(?:change|étranger|etranger|devise)|comisi[oó]n[^\n]{0,20}(?:divisa|cambio|extranjer|internacional)',
+    caseSensitive: false,
+    unicode: true,
+  );
 
   /// A list that marks only one direction (refunds and payments "CR" on a
   /// card, or money in "+" in an app): its unmarked rows went the other way.
@@ -109,6 +145,8 @@ mixin _Reconcile on _ReaderCore, _Dates, _Amounts {
             currency: rows[i].currency,
             balance: balance,
             line: rows[i].line,
+            foreignAmount: rows[i].foreignAmount,
+            foreignCurrency: rows[i].foreignCurrency,
           )
         else
           rows[i],
