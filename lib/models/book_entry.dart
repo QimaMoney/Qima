@@ -428,7 +428,15 @@ class BookEntry extends Equatable implements Syncable {
   bool get isBalanced => issues.isEmpty;
 
   BookEntry copyWith(
-          {DateTime? date, DateTime? postedDate, EntryStatus? status, List<EntryLine>? lines, String? merchant, String? note, String? rawMerchant, EntrySource? source,
+          {DateTime? date,
+          DateTime? postedDate,
+          EntryTemplate? template,
+          EntryStatus? status,
+          List<EntryLine>? lines,
+          String? merchant,
+          String? note,
+          String? rawMerchant,
+          EntrySource? source,
           LegacyProvenance? legacy,
           bool? business,
           Set<EntryDoubt>? doubts,
@@ -437,7 +445,7 @@ class BookEntry extends Equatable implements Syncable {
         id: id,
         date: date ?? this.date,
         postedDate: postedDate ?? this.postedDate,
-        template: template,
+        template: template ?? this.template,
         status: status ?? this.status,
         baseCurrency: baseCurrency,
         lines: lines ?? this.lines,

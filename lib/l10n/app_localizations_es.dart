@@ -6060,4 +6060,111 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get helpRulesStep4Body =>
       'Un comercio con tu nombre conserva al lado el texto del banco, para que recuerdes la relación.';
+
+  @override
+  String get askMeTitle => 'Pregúntame';
+
+  @override
+  String askMeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count preguntas sobre tus importaciones',
+      one: '1 pregunta sobre tus importaciones',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get askMeEmpty => 'Nada que preguntar';
+
+  @override
+  String get askMeEmptyBody =>
+      'Cuando una importación deja dudas a Qima, pregunta aquí.';
+
+  @override
+  String get askRemember => 'Recordar mis respuestas';
+
+  @override
+  String get askRememberHint =>
+      'Cada respuesta se convierte en una regla para la próxima importación';
+
+  @override
+  String askMerchant(String name) {
+    return '¿Qué fue $name?';
+  }
+
+  @override
+  String get askTransferOut => '¿Para qué fue esta transferencia?';
+
+  @override
+  String get askTransferIn => '¿De qué es este dinero?';
+
+  @override
+  String get askDirection => '¿Este dinero entró o salió?';
+
+  @override
+  String askDate(String date) {
+    return '¿Ocurrió el $date?';
+  }
+
+  @override
+  String get askReading => '¿Es un movimiento real?';
+
+  @override
+  String get askMoreCategories => 'Otra…';
+
+  @override
+  String get askToMyAccount => 'A mi cuenta…';
+
+  @override
+  String get askFromMyAccount => 'De mi cuenta…';
+
+  @override
+  String get askYes => 'Sí';
+
+  @override
+  String get askChangeDate => 'Otro día';
+
+  @override
+  String get askKeep => 'Conservarlo';
+
+  @override
+  String get askDelete => 'Eliminarlo';
+
+  @override
+  String askMoreEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'y $count más',
+      one: 'y 1 más',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get helpAskMeSummary =>
+      'Las preguntas que dejó una importación: un comercio desconocido, una transferencia sin nombre, un sentido o una fecha supuestos.';
+
+  @override
+  String get helpAskMeStep1Title => 'Una pregunta cada una';
+
+  @override
+  String get helpAskMeStep1Body =>
+      'Los movimientos de un mismo comercio van juntos: una respuesta los ordena todos.';
+
+  @override
+  String get helpAskMeStep2Title => 'Toca una respuesta';
+
+  @override
+  String get helpAskMeStep2Body =>
+      'Tus categorías más usadas están a un toque. Una transferencia también puede ir a una de tus cuentas.';
+
+  @override
+  String get helpAskMeStep3Title => 'Recordar la respuesta';
+
+  @override
+  String get helpAskMeStep3Body =>
+      'Activa Recordar mis respuestas y cada una se convierte en una regla: la próxima importación no vuelve a preguntar.';
 }

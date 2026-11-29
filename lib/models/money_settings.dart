@@ -110,6 +110,9 @@ class MoneySettings extends Equatable implements Syncable {
   /// The person answered (or closed) the offer to read bank messages.
   final bool askedBankMessages;
 
+  /// Ask me keeps each answer as a rule for next time.
+  final bool askMeRemembers;
+
   const MoneySettings({
     this.features = const {},
     this.homeOrder = const [],
@@ -125,6 +128,7 @@ class MoneySettings extends Equatable implements Syncable {
     this.messageShapes = const [],
     this.autoAddMessages = false,
     this.askedBankMessages = false,
+    this.askMeRemembers = false,
   });
 
   @override
@@ -174,6 +178,7 @@ class MoneySettings extends Equatable implements Syncable {
     List<MessageShape>? messageShapes,
     bool? autoAddMessages,
     bool? askedBankMessages,
+    bool? askMeRemembers,
   }) =>
       MoneySettings(
         features: features ?? this.features,
@@ -190,6 +195,7 @@ class MoneySettings extends Equatable implements Syncable {
         messageShapes: messageShapes ?? this.messageShapes,
         autoAddMessages: autoAddMessages ?? this.autoAddMessages,
         askedBankMessages: askedBankMessages ?? this.askedBankMessages,
+        askMeRemembers: askMeRemembers ?? this.askMeRemembers,
       );
 
   @override
@@ -209,6 +215,7 @@ class MoneySettings extends Equatable implements Syncable {
         if (messageShapes.isNotEmpty) 'messageShapes': [for (final s in messageShapes) s.toJson()],
         if (autoAddMessages) 'autoAddMessages': true,
         if (askedBankMessages) 'askedBankMessages': true,
+        if (askMeRemembers) 'askMeRemembers': true,
       };
 
   factory MoneySettings.fromJson(Map<String, dynamic> json) {
@@ -228,12 +235,13 @@ class MoneySettings extends Equatable implements Syncable {
       messageShapes: [for (final s in (json['messageShapes'] as List? ?? const [])) ?MessageShape.fromJson(s)],
       autoAddMessages: json['autoAddMessages'] as bool? ?? false,
       askedBankMessages: json['askedBankMessages'] as bool? ?? false,
+      askMeRemembers: json['askMeRemembers'] as bool? ?? false,
     );
   }
 
   @override
   List<Object?> get props => [features, homeOrder, hiddenCards, budgets, budgetCurrency, seenWhatsNew, valueReviewMonths, importedHashes, categoryRules,
-        merchantRules, messageSenders, messageShapes, autoAddMessages, askedBankMessages];
+        merchantRules, messageSenders, messageShapes, autoAddMessages, askedBankMessages, askMeRemembers];
 }
 
 /// How often a planned payment comes back.

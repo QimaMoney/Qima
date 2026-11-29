@@ -992,7 +992,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               alias: _edited.containsKey(c.key) ? null : c.alias,
               business: c.business,
               // A row the person looked at and set needs no question later.
-              doubts: _touched(c.key) ? const {} : ImportPlanner.doubtsOf(c.row, transfer: category.side.onBalanceSheet, fromPicture: fromPicture),
+              doubts: _touched(c.key) ? const {} : ImportPlanner.doubtsOf(c.row, betweenOwnAccounts: category.side.onBalanceSheet, fromPicture: fromPicture),
             ),
       ];
 

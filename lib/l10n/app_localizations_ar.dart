@@ -6042,4 +6042,115 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get helpRulesStep4Body =>
       'التاجر الذي يظهر بالاسم الذي اخترته يبقى نص البنك بجانبه، لتتذكر الربط.';
+
+  @override
+  String get askMeTitle => 'اسألني';
+
+  @override
+  String askMeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سؤالًا عن استيرادك',
+      few: '$count أسئلة عن استيرادك',
+      two: 'سؤالان عن استيرادك',
+      one: 'سؤال واحد عن استيرادك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get askMeEmpty => 'لا أسئلة';
+
+  @override
+  String get askMeEmptyBody =>
+      'عندما لا تتأكد قيمة من شيء في الاستيراد، تسألك هنا.';
+
+  @override
+  String get askRemember => 'تذكّر إجاباتي';
+
+  @override
+  String get askRememberHint =>
+      'تصبح كل إجابة قاعدة تُستخدم في الاستيراد التالي';
+
+  @override
+  String askMerchant(String name) {
+    return 'ما هو $name؟';
+  }
+
+  @override
+  String get askTransferOut => 'لأي غرض كان هذا التحويل؟';
+
+  @override
+  String get askTransferIn => 'ما مصدر هذا المبلغ؟';
+
+  @override
+  String get askDirection => 'هل دخل هذا المبلغ أم خرج؟';
+
+  @override
+  String askDate(String date) {
+    return 'هل حدث هذا في $date؟';
+  }
+
+  @override
+  String get askReading => 'هل هذه عملية حقيقية؟';
+
+  @override
+  String get askMoreCategories => 'غير ذلك…';
+
+  @override
+  String get askToMyAccount => 'إلى حسابي…';
+
+  @override
+  String get askFromMyAccount => 'من حسابي…';
+
+  @override
+  String get askYes => 'نعم';
+
+  @override
+  String get askChangeDate => 'يوم آخر';
+
+  @override
+  String get askKeep => 'أبقِها';
+
+  @override
+  String get askDelete => 'احذفها';
+
+  @override
+  String askMoreEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'و$count عملية أخرى',
+      few: 'و$count عمليات أخرى',
+      two: 'وعمليتان أخريان',
+      one: 'وعملية أخرى',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get helpAskMeSummary =>
+      'الأسئلة التي تركها الاستيراد: تاجر لا تعرفه قيمة، أو تحويل بلا اسم، أو اتجاه أو تاريخ خمّنته.';
+
+  @override
+  String get helpAskMeStep1Title => 'سؤال لكل عنصر';
+
+  @override
+  String get helpAskMeStep1Body =>
+      'عمليات التاجر الواحد تأتي معًا، فإجابة واحدة ترتّبها كلها.';
+
+  @override
+  String get helpAskMeStep2Title => 'اضغط إجابة';
+
+  @override
+  String get helpAskMeStep2Body =>
+      'فئاتك الأكثر استخدامًا على بعد ضغطة. ويمكن أن يذهب التحويل إلى أحد حساباتك أيضًا.';
+
+  @override
+  String get helpAskMeStep3Title => 'تذكّر الإجابة';
+
+  @override
+  String get helpAskMeStep3Body =>
+      'فعّل «تذكّر إجاباتي» فتصبح كل إجابة قاعدة، فلا يسألك الاستيراد التالي مجددًا.';
 }

@@ -23,6 +23,7 @@ enum HelpTopicId {
   bankMessages,
   categories,
   rules,
+  askMe,
   budget,
   recurring,
   people,
@@ -177,6 +178,16 @@ HelpTopic helpTopicFor(BuildContext context, HelpTopicId id) {
           HelpStep(icon: Icons.translate, title: l10n.helpRulesStep2Title, body: l10n.helpRulesStep2Body),
           HelpStep(icon: Icons.manage_search, title: l10n.helpRulesStep3Title, body: l10n.helpRulesStep3Body),
           HelpStep(icon: Icons.label_outline, title: l10n.helpRulesStep4Title, body: l10n.helpRulesStep4Body),
+        ],
+      );
+    case HelpTopicId.askMe:
+      return HelpTopic(
+        title: l10n.askMeTitle,
+        summary: l10n.helpAskMeSummary,
+        steps: [
+          HelpStep(icon: Icons.help_center_outlined, title: l10n.helpAskMeStep1Title, body: l10n.helpAskMeStep1Body),
+          HelpStep(icon: Icons.touch_app_outlined, title: l10n.helpAskMeStep2Title, body: l10n.helpAskMeStep2Body),
+          HelpStep(icon: Icons.rule_outlined, title: l10n.helpAskMeStep3Title, body: l10n.helpAskMeStep3Body),
         ],
       );
     case HelpTopicId.budget:

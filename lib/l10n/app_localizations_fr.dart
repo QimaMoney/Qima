@@ -6059,4 +6059,111 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get helpRulesStep4Body =>
       'Un commerçant affiché sous votre nom garde le texte de la banque à côté, pour vous souvenir du lien.';
+
+  @override
+  String get askMeTitle => 'Questions';
+
+  @override
+  String askMeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count questions sur vos imports',
+      one: '1 question sur vos imports',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get askMeEmpty => 'Aucune question';
+
+  @override
+  String get askMeEmptyBody =>
+      'Quand un import laisse Qima dans le doute, la question arrive ici.';
+
+  @override
+  String get askRemember => 'Retenir mes réponses';
+
+  @override
+  String get askRememberHint =>
+      'Chaque réponse devient une règle pour le prochain import';
+
+  @override
+  String askMerchant(String name) {
+    return 'Qu’est-ce que $name ?';
+  }
+
+  @override
+  String get askTransferOut => 'À quoi correspond ce virement ?';
+
+  @override
+  String get askTransferIn => 'À quoi correspond cet argent reçu ?';
+
+  @override
+  String get askDirection => 'Cet argent est-il entré ou sorti ?';
+
+  @override
+  String askDate(String date) {
+    return 'Est-ce arrivé le $date ?';
+  }
+
+  @override
+  String get askReading => 'Est-ce une vraie opération ?';
+
+  @override
+  String get askMoreCategories => 'Autre…';
+
+  @override
+  String get askToMyAccount => 'Vers mon compte…';
+
+  @override
+  String get askFromMyAccount => 'De mon compte…';
+
+  @override
+  String get askYes => 'Oui';
+
+  @override
+  String get askChangeDate => 'Un autre jour';
+
+  @override
+  String get askKeep => 'La garder';
+
+  @override
+  String get askDelete => 'La supprimer';
+
+  @override
+  String askMoreEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'et $count autres',
+      one: 'et 1 autre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get helpAskMeSummary =>
+      'Les questions laissées par un import : un commerçant inconnu, un virement sans nom, un sens ou une date devinés.';
+
+  @override
+  String get helpAskMeStep1Title => 'Une question chacune';
+
+  @override
+  String get helpAskMeStep1Body =>
+      'Les opérations d’un même commerçant sont regroupées : une réponse les range toutes.';
+
+  @override
+  String get helpAskMeStep2Title => 'Touchez une réponse';
+
+  @override
+  String get helpAskMeStep2Body =>
+      'Vos catégories les plus utilisées sont à portée d’un toucher. Un virement peut aussi aller vers un de vos comptes.';
+
+  @override
+  String get helpAskMeStep3Title => 'Retenir la réponse';
+
+  @override
+  String get helpAskMeStep3Body =>
+      'Activez Retenir mes réponses : chacune devient une règle et le prochain import ne redemande pas.';
 }
