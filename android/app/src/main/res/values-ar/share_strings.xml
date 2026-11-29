@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown when Share › Qima cannot keep what was shared (ShareIntake.kt). -->
+<resources>
+    <string name="share_unsupported">لا يستطيع قيمة قراءة هذا. شارك ملف PDF أو جدول بيانات أو صورة أو نصًا.</string>
+    <string name="share_unreadable">تعذّر على قيمة فتح ما تمت مشاركته. جرّب مشاركته مرة أخرى أو أضفه من الملفات.</string>
+    <string name="share_some_unreadable">تعذّر على قيمة فتح بعض ما تمت مشاركته. الباقي جاهز للمراجعة.</string>
+    <string name="share_some_unsupported">لا يستطيع قيمة قراءة بعض ما تمت مشاركته. الباقي جاهز للمراجعة.</string>
+    <string name="share_too_large">هذا الملف كبير جدًا على قيمة (الحد الأقصى 50 ميغابايت).</string>
+</resources>

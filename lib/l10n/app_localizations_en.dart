@@ -1418,7 +1418,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpImportStatementStep1Body =>
-      'From Files, Photos, the clipboard, or Share › Qima from any app. They’re read on this device.';
+      'From Files, Photos, the clipboard, or Share › Qima from any app, on iPhone and on Android. A bank message shared as text works too. They’re read on this device.';
 
   @override
   String get helpImportStatementStep2Title => 'Check every row';

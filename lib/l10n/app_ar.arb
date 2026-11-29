@@ -439,7 +439,7 @@
   "helpAssetsStep4Body": "سجّل البيع: يدخل المال في حساب ويخرج الأصل من ميزانيتك.",
   "helpImportStatementSummary": "أدخل المعاملات من ملف PDF أو Excel أو CSV من بنكك، أو لقطات شاشة، أو ملف منسوخ.",
   "helpImportStatementStep1Title": "اختر الملفات",
-  "helpImportStatementStep1Body": "من الملفات أو الصور أو الحافظة، أو مشاركة › قيمة من أي تطبيق. تُقرأ على هذا الجهاز.",
+  "helpImportStatementStep1Body": "من الملفات أو الصور أو الحافظة، أو مشاركة › قيمة من أي تطبيق، على آيفون وأندرويد. وتصلح كذلك رسالة البنك المشاركة كنص. تُقرأ على هذا الجهاز.",
   "helpImportStatementStep2Title": "راجع كل سطر",
   "helpImportStatementStep2Body": "اختر الحساب، وألغِ تحديد ما لا تريده، وصحّح أي فئة. الأسطر الموجودة في قيمة تبدأ غير محددة.",
   "helpImportStatementStep3Title": "طابق الرصيد",

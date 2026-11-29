@@ -4,8 +4,10 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.provider.Settings
 import android.view.WindowManager
+import android.widget.Toast
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -24,7 +26,7 @@ import io.flutter.plugin.common.MethodChannel
  * And the `system_settings` channel `SystemSettings` (Dart) uses to open
  * Qima's notification settings from the "Notifications are off" banner,
  * and on-device dictation ([DictationChannel]), and bank text messages
- * ([BankSmsChannel]).
+ * ([BankSmsChannel]), and what other apps share to Qima ([ShareIntake]).
  */
 class MainActivity : FlutterFragmentActivity() {
     private val channelName = "com.devlabtechnologies.qima/privacy"
@@ -32,6 +34,17 @@ class MainActivity : FlutterFragmentActivity() {
     private var dictation: DictationChannel? = null
     private var model: OnDeviceModelChannel? = null
     private var bankSms: BankSmsChannel? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // A share starts Qima once. When the system recreates it (the process
+        // was killed, or a setting outside configChanges changed) or the
+        // person returns to it from Recents, the intent it comes back with
+        // is the old share, which is already in the inbox.
+        val again = savedInstanceState != null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (!again) receiveShare(intent)
+        if (again && ShareIntake.isShare(intent)) setIntent(Intent(this, MainActivity::class.java))
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -84,7 +97,43 @@ class MainActivity : FlutterFragmentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         if (intent.action == BankSms.OPEN_REVIEW) bankSms?.openReview()
+        receiveShare(intent)
     }
+
+    /**
+     * Copies a share into the inbox off the main thread, then opens the
+     * review (or tells the person why nothing was added). The intent is
+     * replaced first so that nothing can take the same share twice.
+     */
+    private fun receiveShare(shared: Intent) {
+        if (!ShareIntake.isShare(shared)) return
+        setIntent(Intent(this, MainActivity::class.java))
+        val app = applicationContext
+        Thread {
+            val outcome = try {
+                ShareIntake.receive(app, shared)
+            } catch (_: RuntimeException) {
+                ShareIntake.Outcome(0, ShareIntake.Problem.UNREADABLE)
+            }
+            runOnUiThread {
+                outcome.problem?.let { Toast.makeText(this, problemText(it, outcome.saved), Toast.LENGTH_LONG).show() }
+                if (outcome.saved > 0 && !isDestroyed) {
+                    // Reads the inbox if the review is already open; opens it if not
+                    // (a cold start asks for it once Dart is listening).
+                    bankSms?.newMessages()
+                    bankSms?.openReview()
+                }
+            }
+        }.start()
+    }
+
+    private fun problemText(problem: ShareIntake.Problem, saved: Int): String = getString(
+        when (problem) {
+            ShareIntake.Problem.UNSUPPORTED -> if (saved > 0) R.string.share_some_unsupported else R.string.share_unsupported
+            ShareIntake.Problem.UNREADABLE -> if (saved > 0) R.string.share_some_unreadable else R.string.share_unreadable
+            ShareIntake.Problem.TOO_LARGE -> R.string.share_too_large
+        },
+    )
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)

@@ -439,7 +439,7 @@
   "helpAssetsStep4Body": "Enregistrez la vente : l’argent va sur un compte et le bien quitte votre bilan.",
   "helpImportStatementSummary": "Importez des opérations depuis le PDF, l’Excel ou le CSV de votre banque, des captures d’écran ou un fichier copié.",
   "helpImportStatementStep1Title": "Choisir les fichiers",
-  "helpImportStatementStep1Body": "Depuis Fichiers, Photos, le presse-papiers, ou Partager › Qima depuis n’importe quelle app. Ils sont lus sur cet appareil.",
+  "helpImportStatementStep1Body": "Depuis Fichiers, Photos, le presse-papiers, ou Partager › Qima depuis n’importe quelle app, sur iPhone comme sur Android. Un message de la banque partagé en texte fonctionne aussi. Ils sont lus sur cet appareil.",
   "helpImportStatementStep2Title": "Vérifier chaque ligne",
   "helpImportStatementStep2Body": "Choisissez le compte, décochez ce que vous ne voulez pas et corrigez les catégories. Les lignes déjà dans Qima sont décochées.",
   "helpImportStatementStep3Title": "Aligner le solde",

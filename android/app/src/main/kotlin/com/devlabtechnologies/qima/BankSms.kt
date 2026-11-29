@@ -19,12 +19,6 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
 import java.security.MessageDigest
-import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
-import java.util.UUID
 
 /**
  * Bank text messages into Qima's import inbox (`FolderInbox` in Dart, the
@@ -133,17 +127,10 @@ object BankSms {
      */
     fun add(context: Context, body: String, at: Long, sender: String?): Boolean {
         if (seenRecently(context, sender, body, at)) return false
-        val inbox = File(context.filesDir, "import_inbox").apply { mkdirs() }
-        val id = UUID.randomUUID().toString()
-        val staging = File(inbox, ".$id").apply { mkdirs() }
-        val name = "Bank message.txt"
-        File(staging, name).writeText(body.trim())
-        val iso = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
-        val meta = JSONObject().put("name", name).put("receivedAt", iso.format(Date(at))).put("kind", "message")
-        if (!sender.isNullOrBlank()) meta.put("sender", sender.trim())
-        File(staging, "meta.json").writeText(meta.toString())
-        staging.renameTo(File(inbox, id))
-        return true
+        return InboxWriter.write(InboxWriter.inbox(context.filesDir), "Bank message.txt", at, message = true, sender = sender) {
+            it.writeText(body.trim())
+            true
+        }
     }
 
     /** Money messages in the SMS inbox from the last [days] days, oldest first; how many were added. */

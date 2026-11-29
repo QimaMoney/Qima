@@ -714,7 +714,7 @@
   "helpAssetsStep4Body": "Record the sale: the money goes into an account and the asset leaves your balance sheet.",
   "helpImportStatementSummary": "Bring in transactions from your bank’s PDF, Excel or CSV, screenshots, or a copied file.",
   "helpImportStatementStep1Title": "Pick the files",
-  "helpImportStatementStep1Body": "From Files, Photos, the clipboard, or Share › Qima from any app. They’re read on this device.",
+  "helpImportStatementStep1Body": "From Files, Photos, the clipboard, or Share › Qima from any app, on iPhone and on Android. A bank message shared as text works too. They’re read on this device.",
   "helpImportStatementStep2Title": "Check every row",
   "helpImportStatementStep2Body": "Pick the account, untick what you don’t want and fix any category. Rows already in Qima start unticked.",
   "helpImportStatementStep3Title": "Match the balance",

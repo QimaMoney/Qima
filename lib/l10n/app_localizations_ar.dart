@@ -1424,7 +1424,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get helpImportStatementStep1Body =>
-      'من الملفات أو الصور أو الحافظة، أو مشاركة › قيمة من أي تطبيق. تُقرأ على هذا الجهاز.';
+      'من الملفات أو الصور أو الحافظة، أو مشاركة › قيمة من أي تطبيق، على آيفون وأندرويد. وتصلح كذلك رسالة البنك المشاركة كنص. تُقرأ على هذا الجهاز.';
 
   @override
   String get helpImportStatementStep2Title => 'راجع كل سطر';

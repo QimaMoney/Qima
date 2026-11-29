@@ -439,7 +439,7 @@
   "helpAssetsStep4Body": "Registra la venta: el dinero entra en una cuenta y el bien sale de tu balance.",
   "helpImportStatementSummary": "Trae movimientos del PDF, Excel o CSV de tu banco, de capturas de pantalla o de un archivo copiado.",
   "helpImportStatementStep1Title": "Elige los archivos",
-  "helpImportStatementStep1Body": "Desde Archivos, Fotos, el portapapeles o Compartir › Qima desde cualquier app. Se leen en este dispositivo.",
+  "helpImportStatementStep1Body": "Desde Archivos, Fotos, el portapapeles o Compartir › Qima desde cualquier app, en iPhone y en Android. También sirve un mensaje del banco compartido como texto. Se leen en este dispositivo.",
   "helpImportStatementStep2Title": "Revisa cada fila",
   "helpImportStatementStep2Body": "Elige la cuenta, desmarca lo que no quieras y corrige las categorías. Las filas que ya están en Qima empiezan desmarcadas.",
   "helpImportStatementStep3Title": "Iguala el saldo",

@@ -2537,7 +2537,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpImportStatementStep1Body.
   ///
   /// In en, this message translates to:
-  /// **'From Files, Photos, the clipboard, or Share › Qima from any app. They’re read on this device.'**
+  /// **'From Files, Photos, the clipboard, or Share › Qima from any app, on iPhone and on Android. A bank message shared as text works too. They’re read on this device.'**
   String get helpImportStatementStep1Body;
 
   /// No description provided for @helpImportStatementStep2Title.
