@@ -1,0 +1,61 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:qima/models/statement_facts.dart';
+import 'package:qima/models/statement_reader.dart';
+
+List<DocToken> line(double y, List<(String, double, double)> cells, {double h = 0.014}) => [for (final (t, x, w) in cells) DocToken(t, x, y, w, h)];
+
+void main() {
+  final reader = StatementReader(received: DateTime(2026, 11, 20));
+
+  List<DocToken> header(double y) => line(y, [('Transaction Date', 0.08, 0.12), ('Posting Date', 0.24, 0.1), ('Transaction Details', 0.40, 0.2), ('Amount', 0.86, 0.08)]);
+  List<DocToken> row(double y, String day, String posted, String name, String amount) =>
+      line(y, [(day, 0.08, 0.05), (posted, 0.24, 0.05), (name, 0.40, 0.2), (amount, 0.87, 0.06)]);
+  // What a card prints under its table: the due date, the minimum payment,
+  // what is overdue and what to pay, with no words beside them.
+  List<DocToken> footer(double y, String due, String minimum) =>
+      line(y, [(due, 0.14, 0.17), ('${minimum}0', 0.31, 0.2), ('0.00', 0.50, 0.17), (minimum, 0.68, 0.17)]);
+
+  group('several statements in one file, each on pages of its own', () {
+    // Two months of a card, one page each: the second page starts with the
+    // bank's address, at the height the first page's footer sits.
+    final pages = [
+      DocPage([
+        ...line(0.05, [('Total Amount Due', 0.08, 0.2), ('1,250.00', 0.40, 0.1)]),
+        ...header(0.10),
+        ...line(0.13, [('Jan-26', 0.08, 0.06), ('OPENING BALANCE', 0.40, 0.2), ('1,000.00', 0.86, 0.08)]),
+        ...row(0.16, '03-01', '04-01', 'CORNER BOOKSHOP', '150.00'),
+        ...row(0.19, '09-01', '10-01', 'CITY PHARMACY', '100.00'),
+        ...line(0.22, [('Jan-26', 0.08, 0.06), ('CLOSING BALANCE', 0.40, 0.2), ('1,250.00', 0.86, 0.08)]),
+        ...footer(0.30, '2026-02-05', '62.50'),
+      ]),
+      DocPage([
+        ...line(0.02, [('Statement of Account', 0.08, 0.3)]),
+        ...line(0.29, [('For any inquiries please call', 0.08, 0.3), ('19555', 0.86, 0.08)]),
+        ...line(0.318, [('or visit our web site www.bank.example', 0.08, 0.4)]),
+        ...line(0.36, [('Total Amount Due', 0.08, 0.2), ('1,330.00', 0.40, 0.1)]),
+        ...header(0.40),
+        ...line(0.43, [('Feb-26', 0.08, 0.06), ('OPENING BALANCE', 0.40, 0.2), ('1,250.00', 0.86, 0.08)]),
+        ...row(0.46, '11-01', '12-01', 'CORNER BOOKSHOP', '80.00'),
+        ...line(0.49, [('Feb-26', 0.08, 0.06), ('CLOSING BALANCE', 0.40, 0.2), ('1,330.00', 0.86, 0.08)]),
+        ...footer(0.57, '2026-03-05', '66.50'),
+      ]),
+    ];
+
+    test('a footer line never takes its name from the top of the next page', () {
+      final (rows, _) = reader.read(pages);
+      final footers = rows.where((r) => r.amount.abs() == 62.5 || r.amount.abs() == 66.5).toList();
+      expect(footers, isNotEmpty);
+      expect(footers.map((r) => r.description), everyElement(isEmpty));
+      expect(footers.map((r) => r.doubtful), everyElement(isTrue));
+    });
+
+    test('the rows left ticked come to the last closing balance', () {
+      final (rows, facts) = reader.read(pages);
+      final kept = rows.where((r) => !r.doubtful).toList();
+      expect(kept.map((r) => r.amount.abs()), [150, 100, 80]);
+      expect(facts.opening, 1000);
+      expect(facts.closing, 1330);
+      expect(Reconciliation.of(facts, kept)?.addsUp, isTrue);
+    });
+  });
+}

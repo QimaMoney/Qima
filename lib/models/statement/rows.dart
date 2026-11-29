@@ -98,6 +98,12 @@ mixin _Rows on _ReaderCore, _Dates, _Amounts, _Layout, _Reconcile {
       final base = lineBase;
       lineBase += lines.length;
       sectionDate = null;
+      // Where a line sits says nothing about a line of the page before:
+      // the top of this page is not "just under" the last row of that one.
+      final firstRowLine = rowLines.length;
+      _Line? rowAbove() => rowLines.length > firstRowLine ? rowLines.last : null;
+      pendingBottom = null;
+      stackedBottom = null;
       // A screenshot of messages: each bubble is read as one message, so the
       // limit or balance a bank adds is never a transaction of its own.
       final messages = hasTable ? const <int, List<_Line>>{} : _messageBlocks(lines);
@@ -241,7 +247,7 @@ mixin _Rows on _ReaderCore, _Dates, _Amounts, _Layout, _Reconcile {
           // A chevron or an icon read as a character is nothing.
           if (dates.isEmpty && description.isNotEmpty && !_Text._letterOrDigit.hasMatch(description)) continue;
           if (dates.isNotEmpty && description.length < 3) {
-            final prev = rowLines.isEmpty ? null : rowLines.last;
+            final prev = rowAbove();
             final close = prev != null && rows.isNotEmpty && line.top - prev.bottom < prev.height * 1.5;
             // Nearer the row above than the line below: not a group heading.
             final i = lines.indexOf(line);
@@ -270,7 +276,7 @@ mixin _Rows on _ReaderCore, _Dates, _Amounts, _Layout, _Reconcile {
             }
             pendingText = '';
           } else if (description.isNotEmpty) {
-            final prev = rowLines.isEmpty ? null : rowLines.last;
+            final prev = rowAbove();
             final close = prev != null && rows.isNotEmpty && line.top - prev.bottom < prev.height * 1.2 && line.top > prev.top;
             final under = close && !(centred == true && rowAnchor != null && nearerNext(lines, line, rowAnchor, morePages: !identical(lines, allLines.last)));
             // A date with only a small word beside it ("on 14:05 03/10/26",
