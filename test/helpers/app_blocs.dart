@@ -1,5 +1,6 @@
 import 'package:qima/blocs/app_blocs.dart';
 import 'package:qima/blocs/cloud_log_sync_state.dart';
+import 'package:qima/blocs/inflation_state.dart';
 import 'package:qima/blocs/market_state.dart';
 import 'package:qima/blocs/sync_state.dart';
 import 'package:qima/models/fx_history.dart';
@@ -55,6 +56,10 @@ extension AppBlocsSeed on AppBlocs {
     bool? notificationsEnabled,
     // Zakat.
     ZakatSettings? zakatSettings,
+    // Inflation.
+    InflationState? inflation,
+    // Settings, continued.
+    String? inflationCountry,
     // Sync.
     BookHealth? bookHealth,
     bool? iCloudSyncEnabled,
@@ -73,9 +78,10 @@ extension AppBlocsSeed on AppBlocs {
         tourRequested: tourRequested,
       ));
     }
-    if ([baseCurrency, widgetRefreshInterval, appLanguage, appearance, preferredChartRange, preferredPortfolioRange, hideBalances, appLockEnabled, lockGrace, plainSummaries, speechLanguage, onDeviceModel].any((v) => v != null)) {
+    if ([baseCurrency, inflationCountry, widgetRefreshInterval, appLanguage, appearance, preferredChartRange, preferredPortfolioRange, hideBalances, appLockEnabled, lockGrace, plainSummaries, speechLanguage, onDeviceModel].any((v) => v != null)) {
       settings.emit(settings.state.copyWith(
         baseCurrency: baseCurrency,
+        inflationCountry: inflationCountry,
         widgetRefreshInterval: widgetRefreshInterval,
         appLanguage: appLanguage,
         appearance: appearance,
@@ -108,6 +114,7 @@ extension AppBlocsSeed on AppBlocs {
         notificationsEnabled: notificationsEnabled,
       ));
     }
+    if (inflation != null) this.inflation.emit(inflation);
     if (zakatSettings != null) zakat.emit(ZakatState(settings: zakatSettings));
     if ([bookHealth, iCloudSyncEnabled, iCloudAccountAvailable, cloudSyncStatus, lastCloudSyncAt, backupReminderDue].any((v) => v != null)) {
       sync.emit(sync.state.copyWith(

@@ -9988,6 +9988,193 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Prices come from the IMF and the World Bank. Tap Source on the screen to read the credits.'**
   String get helpInflationStep5Body;
+
+  /// Title of the Inflation screen, Home card and feature.
+  ///
+  /// In en, this message translates to:
+  /// **'Inflation'**
+  String get inflationTitle;
+
+  /// Inflation screen: what the big rate covers, for a month or quarter. {period} is like 'Oct 2026'.
+  ///
+  /// In en, this message translates to:
+  /// **'Over the 12 months to {period}'**
+  String inflationRateTo(String period);
+
+  /// Inflation screen: what the big rate covers, for a whole year. {period} is like '2025'.
+  ///
+  /// In en, this message translates to:
+  /// **'Over {period}'**
+  String inflationRateYear(String period);
+
+  /// Inflation screen: how old the latest figure is, counted from the end of its period.
+  ///
+  /// In en, this message translates to:
+  /// **'{months, plural, =0{Published less than a month ago} =1{Published 1 month ago} other{Published {months} months ago}}'**
+  String inflationDataAge(int months);
+
+  /// Inflation screen: shown above saved figures when the sources could not be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Can’t reach the data sources. Showing figures saved on {date}.'**
+  String inflationOffline(String date);
+
+  /// Inflation screen: offline note when the date the figures were saved is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'Can’t reach the data sources. Showing the figures saved so far.'**
+  String get inflationOfflineNoDate;
+
+  /// Screen reader label of the spinner on the Inflation screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading inflation figures'**
+  String get inflationLoading;
+
+  /// Inflation screen: title when neither source has the country.
+  ///
+  /// In en, this message translates to:
+  /// **'No figures for {country}'**
+  String inflationEmptyTitle(String country);
+
+  /// Inflation screen: message when neither source has the country.
+  ///
+  /// In en, this message translates to:
+  /// **'The IMF and the World Bank have not published consumer price figures for this country. You can choose another one.'**
+  String get inflationEmptyMessage;
+
+  /// Inflation screen: title when nothing could be loaded and nothing is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load inflation figures'**
+  String get inflationErrorTitle;
+
+  /// Inflation screen: message when nothing could be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get inflationErrorMessage;
+
+  /// Inflation screen: button that asks the sources again.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get inflationRetry;
+
+  /// Inflation screen: message when there is no country to show.
+  ///
+  /// In en, this message translates to:
+  /// **'Your base currency has no single country. Choose whose inflation to follow.'**
+  String get inflationNoCountryMessage;
+
+  /// Inflation screen: switch to monthly figures.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get inflationMonthly;
+
+  /// Inflation screen: switch to quarterly figures.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarterly'**
+  String get inflationQuarterly;
+
+  /// Inflation screen: switch to yearly figures.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get inflationYearly;
+
+  /// A quarter, like Q3 2026.
+  ///
+  /// In en, this message translates to:
+  /// **'Q{quarter} {year}'**
+  String inflationQuarter(String quarter, String year);
+
+  /// Inflation screen: heading over the chart.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate over time'**
+  String get inflationRateOverTime;
+
+  /// Screen reader description of the inflation chart.
+  ///
+  /// In en, this message translates to:
+  /// **'Inflation from {from} to {to}: {first}, then {last}. Highest {high}, lowest {low}.'**
+  String inflationChartDescription(
+    String from,
+    String to,
+    String first,
+    String last,
+    String high,
+    String low,
+  );
+
+  /// Inflation screen: heading over the list of periods.
+  ///
+  /// In en, this message translates to:
+  /// **'By period'**
+  String get inflationPeriodsHeader;
+
+  /// Inflation screen: under a period, how prices moved from the one before. {change} is like +0.8%.
+  ///
+  /// In en, this message translates to:
+  /// **'{change} from {period}'**
+  String inflationChangeFrom(String change, String period);
+
+  /// Inflation screen: heading over the card that compares two periods.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices between two periods'**
+  String get inflationPricesHeader;
+
+  /// Inflation screen: the start period of the comparison.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get inflationFrom;
+
+  /// Inflation screen: the end period of the comparison.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get inflationTo;
+
+  /// Inflation screen: the comparison when it ends at the latest period.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices rose {change} since {from}.'**
+  String inflationRoseSince(String change, String from);
+
+  /// Inflation screen: the comparison when prices fell and it ends at the latest period.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices fell {change} since {from}.'**
+  String inflationFellSince(String change, String from);
+
+  /// Inflation screen: the comparison between two chosen periods.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices rose {change} from {from} to {to}.'**
+  String inflationRoseBetween(String change, String from, String to);
+
+  /// Inflation screen: the comparison between two chosen periods when prices fell.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices fell {change} from {from} to {to}.'**
+  String inflationFellBetween(String change, String from, String to);
+
+  /// Inflation screen: shown when the start is not before the end.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a start that is earlier than the end.'**
+  String get inflationPickEarlier;
+
+  /// Inflation screen: note when the comparison comes from yearly rates, not a price index.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked out by chaining the yearly rates.'**
+  String get inflationChained;
 }
 
 class _AppLocalizationsDelegate

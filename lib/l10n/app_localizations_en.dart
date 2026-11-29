@@ -5882,4 +5882,136 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpInflationStep5Body =>
       'Prices come from the IMF and the World Bank. Tap Source on the screen to read the credits.';
+
+  @override
+  String get inflationTitle => 'Inflation';
+
+  @override
+  String inflationRateTo(String period) {
+    return 'Over the 12 months to $period';
+  }
+
+  @override
+  String inflationRateYear(String period) {
+    return 'Over $period';
+  }
+
+  @override
+  String inflationDataAge(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: 'Published $months months ago',
+      one: 'Published 1 month ago',
+      zero: 'Published less than a month ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String inflationOffline(String date) {
+    return 'Can’t reach the data sources. Showing figures saved on $date.';
+  }
+
+  @override
+  String get inflationOfflineNoDate =>
+      'Can’t reach the data sources. Showing the figures saved so far.';
+
+  @override
+  String get inflationLoading => 'Loading inflation figures';
+
+  @override
+  String inflationEmptyTitle(String country) {
+    return 'No figures for $country';
+  }
+
+  @override
+  String get inflationEmptyMessage =>
+      'The IMF and the World Bank have not published consumer price figures for this country. You can choose another one.';
+
+  @override
+  String get inflationErrorTitle => 'Couldn’t load inflation figures';
+
+  @override
+  String get inflationErrorMessage => 'Check your connection and try again.';
+
+  @override
+  String get inflationRetry => 'Try again';
+
+  @override
+  String get inflationNoCountryMessage =>
+      'Your base currency has no single country. Choose whose inflation to follow.';
+
+  @override
+  String get inflationMonthly => 'Monthly';
+
+  @override
+  String get inflationQuarterly => 'Quarterly';
+
+  @override
+  String get inflationYearly => 'Yearly';
+
+  @override
+  String inflationQuarter(String quarter, String year) {
+    return 'Q$quarter $year';
+  }
+
+  @override
+  String get inflationRateOverTime => 'Rate over time';
+
+  @override
+  String inflationChartDescription(
+    String from,
+    String to,
+    String first,
+    String last,
+    String high,
+    String low,
+  ) {
+    return 'Inflation from $from to $to: $first, then $last. Highest $high, lowest $low.';
+  }
+
+  @override
+  String get inflationPeriodsHeader => 'By period';
+
+  @override
+  String inflationChangeFrom(String change, String period) {
+    return '$change from $period';
+  }
+
+  @override
+  String get inflationPricesHeader => 'Prices between two periods';
+
+  @override
+  String get inflationFrom => 'From';
+
+  @override
+  String get inflationTo => 'To';
+
+  @override
+  String inflationRoseSince(String change, String from) {
+    return 'Prices rose $change since $from.';
+  }
+
+  @override
+  String inflationFellSince(String change, String from) {
+    return 'Prices fell $change since $from.';
+  }
+
+  @override
+  String inflationRoseBetween(String change, String from, String to) {
+    return 'Prices rose $change from $from to $to.';
+  }
+
+  @override
+  String inflationFellBetween(String change, String from, String to) {
+    return 'Prices fell $change from $from to $to.';
+  }
+
+  @override
+  String get inflationPickEarlier =>
+      'Pick a start that is earlier than the end.';
+
+  @override
+  String get inflationChained => 'Worked out by chaining the yearly rates.';
 }

@@ -5928,4 +5928,137 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get helpInflationStep5Body =>
       'Los precios vienen del FMI y del Banco Mundial. Toca Fuente en la pantalla para ver los créditos.';
+
+  @override
+  String get inflationTitle => 'Inflación';
+
+  @override
+  String inflationRateTo(String period) {
+    return 'En los 12 meses hasta $period';
+  }
+
+  @override
+  String inflationRateYear(String period) {
+    return 'Durante $period';
+  }
+
+  @override
+  String inflationDataAge(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: 'Publicado hace $months meses',
+      one: 'Publicado hace 1 mes',
+      zero: 'Publicado hace menos de un mes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String inflationOffline(String date) {
+    return 'No se puede acceder a las fuentes de datos. Se muestran las cifras guardadas el $date.';
+  }
+
+  @override
+  String get inflationOfflineNoDate =>
+      'No se puede acceder a las fuentes de datos. Se muestran las cifras guardadas hasta ahora.';
+
+  @override
+  String get inflationLoading => 'Cargando las cifras de inflación';
+
+  @override
+  String inflationEmptyTitle(String country) {
+    return 'Sin cifras para $country';
+  }
+
+  @override
+  String get inflationEmptyMessage =>
+      'El FMI y el Banco Mundial no han publicado cifras de precios al consumidor para este país. Puedes elegir otro.';
+
+  @override
+  String get inflationErrorTitle =>
+      'No se pudieron cargar las cifras de inflación';
+
+  @override
+  String get inflationErrorMessage =>
+      'Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get inflationRetry => 'Reintentar';
+
+  @override
+  String get inflationNoCountryMessage =>
+      'Tu moneda base no tiene un solo país. Elige la inflación de qué país seguir.';
+
+  @override
+  String get inflationMonthly => 'Mensual';
+
+  @override
+  String get inflationQuarterly => 'Trimestral';
+
+  @override
+  String get inflationYearly => 'Anual';
+
+  @override
+  String inflationQuarter(String quarter, String year) {
+    return 'T$quarter $year';
+  }
+
+  @override
+  String get inflationRateOverTime => 'Tasa a lo largo del tiempo';
+
+  @override
+  String inflationChartDescription(
+    String from,
+    String to,
+    String first,
+    String last,
+    String high,
+    String low,
+  ) {
+    return 'Inflación de $from a $to: $first y luego $last. Máxima $high, mínima $low.';
+  }
+
+  @override
+  String get inflationPeriodsHeader => 'Por periodo';
+
+  @override
+  String inflationChangeFrom(String change, String period) {
+    return '$change desde $period';
+  }
+
+  @override
+  String get inflationPricesHeader => 'Precios entre dos periodos';
+
+  @override
+  String get inflationFrom => 'Desde';
+
+  @override
+  String get inflationTo => 'Hasta';
+
+  @override
+  String inflationRoseSince(String change, String from) {
+    return 'Los precios subieron un $change desde $from.';
+  }
+
+  @override
+  String inflationFellSince(String change, String from) {
+    return 'Los precios bajaron un $change desde $from.';
+  }
+
+  @override
+  String inflationRoseBetween(String change, String from, String to) {
+    return 'Los precios subieron un $change de $from a $to.';
+  }
+
+  @override
+  String inflationFellBetween(String change, String from, String to) {
+    return 'Los precios bajaron un $change de $from a $to.';
+  }
+
+  @override
+  String get inflationPickEarlier => 'Elige un inicio anterior al final.';
+
+  @override
+  String get inflationChained => 'Calculado encadenando las tasas anuales.';
 }

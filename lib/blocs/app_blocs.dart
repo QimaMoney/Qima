@@ -12,6 +12,7 @@ import '../services/book_store.dart';
 import '../services/custom_instrument_store.dart';
 import '../services/dictation_service.dart';
 import '../services/holdings_ledger.dart';
+import '../services/inflation_repository.dart';
 import '../services/notification_service.dart';
 import '../services/platform_ai.dart';
 import '../services/price_repository.dart';
@@ -25,6 +26,7 @@ import 'alerts_cubit.dart';
 import 'app_cubit.dart';
 import 'cloud_log_sync.dart';
 import 'holdings_cubit.dart';
+import 'inflation_cubit.dart';
 import 'market_cubit.dart';
 import 'settings_cubit.dart';
 import 'sync_cubit.dart';
@@ -56,6 +58,8 @@ class AppBlocs {
   late final HoldingsCubit holdings;
   late final AlertsCubit alerts;
   late final ZakatCubit zakat;
+  late final InflationCubit inflation;
+  StreamSubscription<String?>? _inflationCountry;
   late final SyncCubit sync;
   late final CloudLogSync cloudLog;
   late final WidgetPublisher _widgets;
@@ -76,6 +80,7 @@ class AppBlocs {
     AiAssistProvider? aiAssist,
     DictationService? dictation,
     TextRecognitionService? textRecognition,
+    InflationRepository? inflationRepository,
     Locale? deviceLocale,
   }) {
     // Built once up front so every default-constructed store below shares
@@ -142,6 +147,13 @@ class AppBlocs {
       baseCurrency: baseCurrency,
       markDataChanged: markDataChanged,
     );
+    inflation = InflationCubit(
+      repository: inflationRepository ?? InflationRepository(),
+      country: settings.state.inflationCountryCode,
+    );
+    // The figures follow the country chosen in Settings, and the base
+    // currency's country while none is chosen.
+    _inflationCountry = settings.stream.map((s) => s.inflationCountryCode).distinct().listen(inflation.select);
     sync = SyncCubit(
       cloudStore: cloud,
       bookStore: book,
@@ -206,6 +218,7 @@ class AppBlocs {
         BlocProvider<HoldingsCubit>.value(value: holdings),
         BlocProvider<AlertsCubit>.value(value: alerts),
         BlocProvider<ZakatCubit>.value(value: zakat),
+        BlocProvider<InflationCubit>.value(value: inflation),
         BlocProvider<SyncCubit>.value(value: sync),
         BlocProvider<CloudLogSync>.value(value: cloudLog),
       ];
@@ -236,7 +249,8 @@ class AppBlocs {
     await _widgets.close();
     await cloudLog.close();
     await sync.disposeCloudSync();
-    for (final cubit in [app, settings, market, watchlist, holdings, alerts, zakat, sync]) {
+    await _inflationCountry?.cancel();
+    for (final cubit in [app, settings, market, watchlist, holdings, alerts, zakat, inflation, sync]) {
       await cubit.close();
     }
   }

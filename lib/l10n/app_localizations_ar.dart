@@ -5905,4 +5905,138 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get helpInflationStep5Body =>
       'الأسعار من صندوق النقد الدولي والبنك الدولي. اضغط «المصدر» في الشاشة لقراءة الإسنادات.';
+
+  @override
+  String get inflationTitle => 'التضخم';
+
+  @override
+  String inflationRateTo(String period) {
+    return 'خلال الأشهر الاثني عشر حتى $period';
+  }
+
+  @override
+  String inflationRateYear(String period) {
+    return 'خلال $period';
+  }
+
+  @override
+  String inflationDataAge(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: 'نُشر قبل $months شهر',
+      many: 'نُشر قبل $months شهرًا',
+      few: 'نُشر قبل $months أشهر',
+      two: 'نُشر قبل شهرين',
+      one: 'نُشر قبل شهر واحد',
+      zero: 'نُشر قبل أقل من شهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String inflationOffline(String date) {
+    return 'تعذّر الوصول إلى مصادر البيانات. تُعرض أرقام محفوظة بتاريخ $date.';
+  }
+
+  @override
+  String get inflationOfflineNoDate =>
+      'تعذّر الوصول إلى مصادر البيانات. تُعرض الأرقام المحفوظة حتى الآن.';
+
+  @override
+  String get inflationLoading => 'جارٍ تحميل أرقام التضخم';
+
+  @override
+  String inflationEmptyTitle(String country) {
+    return 'لا أرقام لـ$country';
+  }
+
+  @override
+  String get inflationEmptyMessage =>
+      'لم ينشر صندوق النقد الدولي والبنك الدولي أرقام أسعار المستهلك لهذه الدولة. يمكنك اختيار دولة أخرى.';
+
+  @override
+  String get inflationErrorTitle => 'تعذّر تحميل أرقام التضخم';
+
+  @override
+  String get inflationErrorMessage => 'تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get inflationRetry => 'حاول مرة أخرى';
+
+  @override
+  String get inflationNoCountryMessage =>
+      'ليست لعملتك الأساسية دولة واحدة. اختر الدولة التي تتابع تضخمها.';
+
+  @override
+  String get inflationMonthly => 'شهري';
+
+  @override
+  String get inflationQuarterly => 'ربع سنوي';
+
+  @override
+  String get inflationYearly => 'سنوي';
+
+  @override
+  String inflationQuarter(String quarter, String year) {
+    return 'الربع $quarter $year';
+  }
+
+  @override
+  String get inflationRateOverTime => 'المعدل عبر الزمن';
+
+  @override
+  String inflationChartDescription(
+    String from,
+    String to,
+    String first,
+    String last,
+    String high,
+    String low,
+  ) {
+    return 'التضخم من $from إلى $to: $first، ثم $last. الأعلى $high والأدنى $low.';
+  }
+
+  @override
+  String get inflationPeriodsHeader => 'حسب الفترة';
+
+  @override
+  String inflationChangeFrom(String change, String period) {
+    return '$change عن $period';
+  }
+
+  @override
+  String get inflationPricesHeader => 'الأسعار بين فترتين';
+
+  @override
+  String get inflationFrom => 'من';
+
+  @override
+  String get inflationTo => 'إلى';
+
+  @override
+  String inflationRoseSince(String change, String from) {
+    return 'ارتفعت الأسعار $change منذ $from.';
+  }
+
+  @override
+  String inflationFellSince(String change, String from) {
+    return 'انخفضت الأسعار $change منذ $from.';
+  }
+
+  @override
+  String inflationRoseBetween(String change, String from, String to) {
+    return 'ارتفعت الأسعار $change من $from إلى $to.';
+  }
+
+  @override
+  String inflationFellBetween(String change, String from, String to) {
+    return 'انخفضت الأسعار $change من $from إلى $to.';
+  }
+
+  @override
+  String get inflationPickEarlier => 'اختر بداية أسبق من النهاية.';
+
+  @override
+  String get inflationChained => 'محسوبة بتسلسل المعدلات السنوية.';
 }

@@ -40,6 +40,7 @@ import 'money/more_money_screens.dart';
 import 'backup_screen.dart';
 import 'currency_picker.dart';
 import 'inflation_country_picker.dart';
+import 'inflation_screen.dart';
 import 'help_index_sheet.dart';
 import 'help_sheet.dart';
 import '../widgets/guided_tour.dart';
@@ -1129,6 +1130,7 @@ class _MoneySection extends StatelessWidget {
           tile(l10n.featuresTitle, l10n.featuresSubtitle, const FeaturesScreen()),
           tile(l10n.editHome, null, const EditHomeScreen()),
           tile(l10n.categoriesTitle, null, const CategoriesScreen()),
+          tile(l10n.inflationTitle, null, const InflationScreen()),
           ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: DS.spaceMD, vertical: DS.space2XS),
             title: Text(l10n.valueReview, style: TextStyle(color: colors.textPrimary)),
