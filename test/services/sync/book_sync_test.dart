@@ -6,6 +6,7 @@ import 'package:qima/models/book_account.dart';
 import 'package:qima/models/book_entry.dart';
 import 'package:qima/models/default_categories.dart';
 import 'package:qima/models/money_settings.dart';
+import 'package:qima/models/reconciliation.dart';
 import 'package:qima/models/syncable.dart';
 import 'package:qima/services/alerts_store.dart';
 import 'package:qima/services/backup/backup_codec.dart';
@@ -137,6 +138,49 @@ void main() {
     on('laptop');
     await laptop.changeLog!.sync();
     expect(await held(laptop), onPhone);
+  });
+
+  test('checked balances sync like their sibling collections: through the change log, with a deletion, and through the key-value store', () async {
+    BalanceSnapshot snap(String id, int amount) => BalanceSnapshot(id: id, accountId: 'acct.bank', date: DateTime(2026, 4, 2), amount: amount, source: SnapshotSource.screenshot);
+    final log = MemorySyncTransport();
+    BookStore store() => BookStore(sync: BookSync.changeLog(log));
+
+    on('phone');
+    final phone = store();
+    await phone.snapshots.upsert(snap('s1', 1000));
+    await phone.snapshots.upsert(snap('s2', 2000));
+    await phone.changeLog!.sync();
+
+    on('laptop');
+    final laptop = store();
+    await laptop.changeLog!.sync();
+    expect((await laptop.snapshots.load()).map((s) => (s.id, s.amount, s.source)), [('s1', 1000, SnapshotSource.screenshot), ('s2', 2000, SnapshotSource.screenshot)]);
+    await laptop.snapshots.upsert(snap('s1', 1500).copyWith(resolution: SnapshotResolution.confirmed));
+    await laptop.snapshots.delete('s2');
+    await laptop.changeLog!.sync();
+
+    on('phone');
+    await phone.changeLog!.sync();
+    final onPhone = await phone.snapshots.load();
+    expect(onPhone.single.id, 's1');
+    expect((onPhone.single.amount, onPhone.single.resolution), (1500, SnapshotResolution.confirmed));
+    expect((await phone.snapshots.exportRecords()).singleWhere((r) => r.item.id == 's2').deleted, isTrue);
+    expect((await phone.changeLog!.compact()).refused, isFalse);
+
+    on('tablet');
+    final tablet = store();
+    await tablet.changeLog!.sync();
+    expect(show(await tablet.snapshots.exportRecords()), show(await phone.snapshots.exportRecords()));
+
+    // Key-value sync: the collection has its own cloud key, written on save.
+    final cloud = _Cloud();
+    on('kv-a');
+    final a = BookStore(cloud: cloud);
+    await a.snapshots.upsert(snap('k1', 700));
+    expect(cloud.values.keys, contains(BookStore.snapshotsKey));
+    on('kv-b');
+    final b = BookStore(cloud: cloud);
+    expect((await b.snapshots.load()).single.amount, 700);
   });
 
   test('a correction made on a device whose clock is behind is kept, by that device and by all', () async {

@@ -16,6 +16,11 @@ abstract final class LedgerNames {
   static const String recurring = 'ledger.recurring';
   static const String settings = 'ledger.settings';
 
+  /// The balances the person read off the bank, kept to check the book
+  /// against. Born in the ledger format: no earlier build kept them, so there
+  /// is no old key or file to move.
+  static const String snapshots = 'ledger.snapshots';
+
   /// The keys earlier builds used, in the plain format. Nothing writes them
   /// any more; a reader of old cloud data names them here.
   static const String legacyAccounts = 'book.accounts';
@@ -40,6 +45,7 @@ abstract final class LedgerNames {
   static const String entriesFile = 'ledger.entries.json';
   static const String recurringFile = 'ledger.recurring.json';
   static const String settingsFile = 'ledger.settings.json';
+  static const String snapshotsFile = 'ledger.snapshots.json';
 
   /// The holdings ledger the trades are collapsed from. Read only, and never
   /// written by the migration.

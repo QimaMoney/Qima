@@ -23,6 +23,7 @@ import '../../models/zakat.dart';
 import '../../models/book_account.dart';
 import '../../models/book_entry.dart';
 import '../../models/money_settings.dart';
+import '../../models/reconciliation.dart';
 import '../alerts_store.dart';
 import '../book_store.dart';
 import '../custom_instrument_store.dart';
@@ -183,6 +184,7 @@ class BackupService {
       'entries': [for (final r in await book.entries.exportRecords()) r.toJson()],
       'recurring': [for (final r in await book.recurring.exportRecords()) r.toJson()],
       'settings': [for (final r in await book.settings.exportRecords()) r.toJson()],
+      'snapshots': [for (final r in await book.snapshots.exportRecords()) r.toJson()],
     };
 
     return BackupPayload(
@@ -442,6 +444,11 @@ class BackupService {
     // Money's settings are one record: a merge keeps the newer copy, a
     // replace takes the backup's only if it has one.
     if (settings.isNotEmpty || !replace) await book.settings.importRecords(settings, replace: replace);
+    // A file made before checked balances existed has no such list, and says
+    // nothing about the ones here: a replace leaves them alone.
+    if (data.containsKey('snapshots') || !replace) {
+      await book.snapshots.importRecords(_decodeRecords(data['snapshots'] ?? const [], BalanceSnapshot.fromJson), replace: replace);
+    }
   }
 
   List<Record<T>> _decodeRecords<T extends Syncable>(

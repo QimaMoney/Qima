@@ -219,7 +219,7 @@ class BackupPayload extends Equatable {
   final BackupSettings settings;
 
   /// The money ledger: raw records per collection, keyed `accounts`,
-  /// `entries`, `recurring` and `settings`. Null in a backup written before
+  /// `entries`, `recurring`, `settings` and, since checked balances, `snapshots`. Null in a backup written before
   /// it existed; restoring one of those leaves the money entries untouched.
   final Map<String, List<Map<String, dynamic>>>? book;
 

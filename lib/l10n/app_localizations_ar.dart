@@ -5912,4 +5912,606 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get helpAssetDetailStep9Body =>
       'تتبع إجازات السوق السعودي والمصري الهلال وتُعلن متأخرة. في يوم قد يكون إجازة يعرض Qima «قد يكون مغلقًا (إجازة)» ويتحول إلى «مفتوح» بمجرد أن يظهر تداول السوق.';
+
+  @override
+  String get rulesTitle => 'القواعد';
+
+  @override
+  String rulesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قاعدة',
+      few: '$count قواعد',
+      two: 'قاعدتان',
+      one: 'قاعدة واحدة',
+      zero: 'الأسماء والفئات والعمل، حسب التاجر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rulesEmpty => 'لا قواعد بعد';
+
+  @override
+  String get rulesEmptyBody =>
+      'أعد تسمية عملية أو غيّر فئتها واختر «افعل هذا دائمًا». تحفظ قيمة القاعدة هنا وتطبّقها على كل استيراد.';
+
+  @override
+  String get ruleNew => 'قاعدة جديدة';
+
+  @override
+  String get ruleEditTitle => 'القاعدة';
+
+  @override
+  String get ruleWhen => 'عندما';
+
+  @override
+  String get ruleThen => 'فإن';
+
+  @override
+  String get ruleFieldMerchant => 'اسم التاجر فيه';
+
+  @override
+  String get ruleFieldDescriptor => 'نص البنك فيه';
+
+  @override
+  String get ruleFieldBeneficiary => 'المستفيد من التحويل فيه';
+
+  @override
+  String get ruleFieldAccountSuffix => 'الحساب أو الآيبان أو البطاقة ينتهي بـ';
+
+  @override
+  String get ruleFieldNote => 'الملاحظة فيها';
+
+  @override
+  String get rulePattern => 'الكلمات المطلوبة (بالعربية أو الإنجليزية)';
+
+  @override
+  String get rulePatternDigits => 'آخر الأرقام';
+
+  @override
+  String get ruleEitherWay => 'داخل أو خارج';
+
+  @override
+  String get ruleShowAsLabel => 'اعرضه باسم';
+
+  @override
+  String get ruleShowAsHint => 'اتركه فارغًا لإبقاء اسم البنك';
+
+  @override
+  String ruleShownAs(String name) {
+    return 'يظهر باسم $name';
+  }
+
+  @override
+  String get ruleKeepCategory => 'أبقِ الفئة';
+
+  @override
+  String get ruleLeaveAsIs => 'كما هو';
+
+  @override
+  String get entryPersonal => 'شخصي';
+
+  @override
+  String get entryBusiness => 'عمل';
+
+  @override
+  String get entryBusinessHint => 'صُرف أو كُسب لعملك';
+
+  @override
+  String ruleMatchesExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عملية في دفترك تطابق',
+      few: '$count عمليات في دفترك تطابق',
+      two: 'عمليتان في دفترك تطابقان',
+      one: 'عملية واحدة في دفترك تطابق',
+      zero: 'لا شيء في دفترك يطابق بعد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ruleApplyExisting => 'غيّرها أيضًا (ستراجعها أولًا)';
+
+  @override
+  String get ruleDeleteTitle => 'حذف القاعدة';
+
+  @override
+  String get ruleDeleteMessage =>
+      'ستتوقف قيمة عن استخدام هذه القاعدة. العمليات التي غيّرتها تبقى كما هي.';
+
+  @override
+  String get ruleOffer => 'تم التغيير. هل تفعل المثل مع كل عملية مشابهة؟';
+
+  @override
+  String get ruleAlwaysDoThis => 'افعل هذا دائمًا';
+
+  @override
+  String get importAlwaysHint =>
+      'استخدم هذا الاسم وهذه الفئة لهذا التاجر من الآن';
+
+  @override
+  String get rulePreviewTitle => 'راجع التغييرات';
+
+  @override
+  String get rulePreviewEmpty => 'لا شيء لتغييره';
+
+  @override
+  String get rulePreviewEmptyBody =>
+      'كل العمليات المطابقة على هذا الشكل بالفعل.';
+
+  @override
+  String rulePreviewApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'غيّر $count عملية',
+      few: 'غيّر $count عمليات',
+      two: 'غيّر عمليتين',
+      one: 'غيّر عملية واحدة',
+      zero: 'لا تغيير',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rulePreviewDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تغيّرت $count عملية',
+      few: 'تغيّرت $count عمليات',
+      two: 'تغيّرت عمليتان',
+      one: 'تغيّرت عملية واحدة',
+      zero: 'لم يتغير شيء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String entryOriginal(String text) {
+    return 'نص البنك: $text';
+  }
+
+  @override
+  String get entryNameAndCategory => 'الاسم والفئة';
+
+  @override
+  String get entryRename => 'إعادة التسمية';
+
+  @override
+  String get entryChangeCategory => 'تغيير الفئة';
+
+  @override
+  String get helpRulesSummary =>
+      'علّم قيمة من هو التاجر: الاسم الذي يظهر، وفئته، وهل هو للعمل.';
+
+  @override
+  String get helpRulesStep1Title => 'غيّره مرة واحدة';
+
+  @override
+  String get helpRulesStep1Body =>
+      'أعد تسمية عملية أو غيّر فئتها، ثم اضغط «افعل هذا دائمًا».';
+
+  @override
+  String get helpRulesStep2Title => 'ما تطابقه';
+
+  @override
+  String get helpRulesStep2Body =>
+      'اسم التاجر، أو نص البنك، أو المستفيد من التحويل، أو آخر أرقام الآيبان أو الحساب، أو الملاحظة. تعمل بالعربية والإنجليزية.';
+
+  @override
+  String get helpRulesStep3Title => 'العمليات القديمة أيضًا';
+
+  @override
+  String get helpRulesStep3Body =>
+      'تعرض قيمة ما ستغيّره القاعدة في دفترك، ولا تغيّر إلا ما تتركه محددًا.';
+
+  @override
+  String get helpRulesStep4Title => 'يبقى اسم البنك';
+
+  @override
+  String get helpRulesStep4Body =>
+      'التاجر الذي يظهر بالاسم الذي اخترته يبقى نص البنك بجانبه، لتتذكر الربط.';
+
+  @override
+  String get askMeTitle => 'اسألني';
+
+  @override
+  String askMeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سؤالًا عن استيرادك',
+      few: '$count أسئلة عن استيرادك',
+      two: 'سؤالان عن استيرادك',
+      one: 'سؤال واحد عن استيرادك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get askMeEmpty => 'لا أسئلة';
+
+  @override
+  String get askMeEmptyBody =>
+      'عندما لا تتأكد قيمة من شيء في الاستيراد، تسألك هنا.';
+
+  @override
+  String get askRemember => 'تذكّر إجاباتي';
+
+  @override
+  String get askRememberHint =>
+      'تصبح كل إجابة قاعدة تُستخدم في الاستيراد التالي';
+
+  @override
+  String askMerchant(String name) {
+    return 'ما هو $name؟';
+  }
+
+  @override
+  String get askTransferOut => 'لأي غرض كان هذا التحويل؟';
+
+  @override
+  String get askTransferIn => 'ما مصدر هذا المبلغ؟';
+
+  @override
+  String get askDirection => 'هل دخل هذا المبلغ أم خرج؟';
+
+  @override
+  String askDate(String date) {
+    return 'هل حدث هذا في $date؟';
+  }
+
+  @override
+  String get askReading => 'هل هذه عملية حقيقية؟';
+
+  @override
+  String get askMoreCategories => 'غير ذلك…';
+
+  @override
+  String get askToMyAccount => 'إلى حسابي…';
+
+  @override
+  String get askFromMyAccount => 'من حسابي…';
+
+  @override
+  String get askYes => 'نعم';
+
+  @override
+  String get askChangeDate => 'يوم آخر';
+
+  @override
+  String get askKeep => 'أبقِها';
+
+  @override
+  String get askDelete => 'احذفها';
+
+  @override
+  String askMoreEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'و$count عملية أخرى',
+      few: 'و$count عمليات أخرى',
+      two: 'وعمليتان أخريان',
+      one: 'وعملية أخرى',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get helpAskMeSummary =>
+      'الأسئلة التي تركها الاستيراد: تاجر لا تعرفه قيمة، أو تحويل بلا اسم، أو اتجاه أو تاريخ خمّنته.';
+
+  @override
+  String get helpAskMeStep1Title => 'سؤال لكل عنصر';
+
+  @override
+  String get helpAskMeStep1Body =>
+      'عمليات التاجر الواحد تأتي معًا، فإجابة واحدة ترتّبها كلها.';
+
+  @override
+  String get helpAskMeStep2Title => 'اضغط إجابة';
+
+  @override
+  String get helpAskMeStep2Body =>
+      'فئاتك الأكثر استخدامًا على بعد ضغطة. ويمكن أن يذهب التحويل إلى أحد حساباتك أيضًا.';
+
+  @override
+  String get helpAskMeStep3Title => 'تذكّر الإجابة';
+
+  @override
+  String get helpAskMeStep3Body =>
+      'فعّل «تذكّر إجاباتي» فتصبح كل إجابة قاعدة، فلا يسألك الاستيراد التالي مجددًا.';
+
+  @override
+  String get reconcileTitle => 'مطابقة الرصيد';
+
+  @override
+  String get reconcileAdd => 'أضف رصيد البنك';
+
+  @override
+  String get reconcileEmpty => 'لم يُطابق أي رصيد بعد';
+
+  @override
+  String get reconcileEmptyBody =>
+      'أضف الرصيد الذي يظهر في تطبيق البنك أو الكشف. تحسب قيمة ما توقعته في ذلك اليوم وتشرح أي فرق.';
+
+  @override
+  String get reconcileSourceManual => 'مُدخل يدويًا';
+
+  @override
+  String get reconcileSourceScreenshot => 'لقطة شاشة';
+
+  @override
+  String get reconcileSourceStatement => 'كشف حساب';
+
+  @override
+  String reconcileOn(String date, String source) {
+    return '$date · $source';
+  }
+
+  @override
+  String reconcileStart(String date) {
+    return 'الرصيد الختامي للكشف، $date';
+  }
+
+  @override
+  String get reconcileOpening => 'الرصيد الافتتاحي';
+
+  @override
+  String get reconcileCharges => 'المشتريات منذ ذلك';
+
+  @override
+  String get reconcilePayments => 'السدادات والمستردات منذ ذلك';
+
+  @override
+  String get reconcileMoneyIn => 'الوارد منذ ذلك';
+
+  @override
+  String get reconcileMoneyOut => 'الصادر منذ ذلك';
+
+  @override
+  String get reconcilePending => 'مبالغ معلّقة';
+
+  @override
+  String get reconcileExpected => 'تتوقع قيمة';
+
+  @override
+  String get reconcileBankShows => 'يُظهر البنك';
+
+  @override
+  String get reconcileGap => 'الفرق';
+
+  @override
+  String get reconcileStatusResolved => 'تمت التسوية';
+
+  @override
+  String get reconcileStatusExplained => 'له تفسير، لم يُؤكَّد';
+
+  @override
+  String get reconcileStatusOpen => 'مفتوح';
+
+  @override
+  String get reconcileLikely => 'التفسير الأرجح';
+
+  @override
+  String get reconcileSmall => 'فرق صغير، غالبًا بسبب التقريب.';
+
+  @override
+  String get reconcileReasonPending => 'معلّقة؛ قد لا يحتسبها البنك بعد';
+
+  @override
+  String get reconcileReasonNotPosted => 'تُقيَّد بعد هذا اليوم';
+
+  @override
+  String get reconcileReasonEarly =>
+      'مؤرخة بعده بقليل؛ قد يُظهرها البنك بالفعل';
+
+  @override
+  String get reconcileReasonFee => 'رسوم ربما لم يخصمها البنك بعد';
+
+  @override
+  String get reconcileReasonFxFee => 'رسوم العملة الأجنبية، تُحتسب منفصلة';
+
+  @override
+  String get reconcileReasonRefund => 'مبلغ مسترد لم يُضَف بعد';
+
+  @override
+  String reconcileLeft(String amount) {
+    return '$amount ما زال بلا تفسير';
+  }
+
+  @override
+  String get reconcileConfirm => 'هذا هو السبب';
+
+  @override
+  String get reconcileBook => 'سجّل الفرق';
+
+  @override
+  String get reconcileBookedNote => 'سُجّل الفرق، فأصبح الدفتر مطابقًا للبنك.';
+
+  @override
+  String get reconcileBookedEntry => 'اعرض ما سُجّل';
+
+  @override
+  String get reconcileReopen => 'أعد فتحه';
+
+  @override
+  String get reconcileHistory => 'السجل';
+
+  @override
+  String get reconcileDelete => 'احذف هذه المطابقة';
+
+  @override
+  String get reconcileDeleteMessage =>
+      'يُحذف الرصيد الذي أضفته فقط؛ ولا يتغير شيء مما سُجّل.';
+
+  @override
+  String get helpReconcileSummary =>
+      'طابق الحساب مع الرصيد الذي يُظهره البنك، واعرف ما يفسّر أي فرق.';
+
+  @override
+  String get helpReconcileStep1Title => 'أضف رصيد البنك';
+
+  @override
+  String get helpReconcileStep1Body =>
+      'اكتبه، أو استورد كشفًا أو لقطة شاشة: يُحفظ رصيدها الختامي هنا تلقائيًا.';
+
+  @override
+  String get helpReconcileStep2Title => 'ما تتوقعه قيمة';
+
+  @override
+  String get helpReconcileStep2Body =>
+      'الرصيد الختامي لآخر كشف، مضافًا إليه ما قُيّد بعده، مطروحًا منه السدادات والمستردات، مضافًا إليه المبالغ المعلّقة.';
+
+  @override
+  String get helpReconcileStep3Title => 'التفسير الأرجح';
+
+  @override
+  String get helpReconcileStep3Body =>
+      'تبحث قيمة عن أقل عدد من المبالغ المعلّقة أو غير المقيدة والرسوم ورسوم العملة والمستردات التي يساوي مجموعها الفرق.';
+
+  @override
+  String get helpReconcileStep4Title => 'سوِّ الفرق';
+
+  @override
+  String get helpReconcileStep4Body =>
+      'أكّد التفسير، أو سجّل الفرق كعملية أو كتعديل للرصيد الافتتاحي. تبقى كل مطابقة في السجل.';
+
+  @override
+  String budgetAlertNearTitle(String category, int percent) {
+    return '$category: استُخدم $percent٪ من الميزانية';
+  }
+
+  @override
+  String budgetAlertOverTitle(String category) {
+    return '$category: بلغت الميزانية حدّها';
+  }
+
+  @override
+  String budgetAlertBody(String spent, String limit, int percent, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'بقي $days يومًا',
+      few: 'بقي $days أيام',
+      two: 'بقي يومان',
+      one: 'آخر يوم في الشهر',
+    );
+    return 'صُرف $spent من $limit ($percent٪) · $_temp0';
+  }
+
+  @override
+  String budgetAlertBodyHidden(int percent, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'بقي $days يومًا',
+      few: 'بقي $days أيام',
+      two: 'بقي يومان',
+      one: 'آخر يوم في الشهر',
+    );
+    return 'استُخدم $percent٪ · $_temp0';
+  }
+
+  @override
+  String get budgetDigestTitle => 'ميزانيتك اليوم';
+
+  @override
+  String get budgetAlertsTitle => 'تنبيه عند ٨٠٪ و١٠٠٪';
+
+  @override
+  String get budgetAlertsHint => 'مرة واحدة لكل فئة في الشهر';
+
+  @override
+  String get budgetDigestSetting => 'ملخص يومي';
+
+  @override
+  String get budgetDigestHint =>
+      'المصروف والحد والأيام المتبقية، في وقت تختاره';
+
+  @override
+  String budgetDigestTime(String time) {
+    return 'كل يوم الساعة $time';
+  }
+
+  @override
+  String get helpBudgetStep4Title => 'تنبيهات وملخص يومي';
+
+  @override
+  String get helpBudgetStep4Body =>
+      'تنبّهك قيمة مرة عندما تبلغ فئة ٨٠٪ من ميزانيتها ومرة عند ١٠٠٪. ويمكن أن يصلك ملخص يومي في وقت تختاره. تُخفى المبالغ عند إخفاء الأرصدة.';
+
+  @override
+  String get loanFinanced => 'المبلغ المموَّل';
+
+  @override
+  String get loanFinancedHelp =>
+      'ثمن ما موّله القرض، قبل الأرباح والتأمين والرسوم';
+
+  @override
+  String get loanCheckTitle => 'فحص القرض';
+
+  @override
+  String get loanBorrowed => 'المبلغ المقترض';
+
+  @override
+  String get loanCharges => 'الرسوم المسجلة في قيمة';
+
+  @override
+  String get loanPrincipalPaid => 'المسدَّد من أصل القرض';
+
+  @override
+  String get loanProfitPaid => 'الأرباح المدفوعة';
+
+  @override
+  String get loanShouldBeLeft => 'يُفترض أن يتبقى';
+
+  @override
+  String loanLenderLeft(String date) {
+    return 'المتبقي حسب الجهة المقرضة ($date)';
+  }
+
+  @override
+  String get loanBookLeft => 'المتبقي في قيمة';
+
+  @override
+  String get loanExcess => 'غير مفسَّر';
+
+  @override
+  String loanExcessBody(String amount) {
+    return 'يحمل القرض $amount أكثر مما يفسّره المبلغ الممول ودفعاتك. قد يكون تأمينًا أو رسومًا أُضيفت إليه.';
+  }
+
+  @override
+  String get loanCountCost => 'احسبه تكلفة';
+
+  @override
+  String get loanPartOfLoan => 'كان جزءًا من القرض';
+
+  @override
+  String get loanAddFinanced => 'أضف المبلغ الممول لفحص هذا القرض';
+
+  @override
+  String get loanCostCategory => 'ما نوع هذه التكلفة؟';
+
+  @override
+  String get loanSettled => 'تم التسجيل. أصبح القرض متسقًا.';
+
+  @override
+  String loanReview(String name, String amount) {
+    return '$name: $amount غير مفسَّر';
+  }
+
+  @override
+  String get helpAccountsStep6Title => 'افحص القرض';
+
+  @override
+  String get helpAccountsStep6Body =>
+      'أدخل المبلغ الممول للقرض. تقارنه قيمة بما سددته من الأصل وبالمتبقي، وتسألك عن أي زيادة مثل تأمين مضاف.';
 }

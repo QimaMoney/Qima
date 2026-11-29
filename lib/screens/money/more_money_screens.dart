@@ -21,6 +21,7 @@ import '../../theme/help_topics.dart';
 import '../../widgets/help_button.dart';
 import 'accounts_screens.dart';
 import 'entry_editor_screen.dart';
+import 'rules_screens.dart';
 
 /// Budget: a monthly amount per spending category, in the base currency.
 class BudgetScreen extends StatelessWidget {
@@ -69,6 +70,7 @@ class BudgetScreen extends StatelessWidget {
                 MoneyRow(title: l10n.cardLeftToSpend, trailing: minorText(a.leftToSpend, ccy, hidden: settings.hideBalances), trailingColor: a.leftToSpend < 0 ? colors.down : colors.up),
                 if (!a.complete) MissingRatesNote(a.missingRates),
               ]),
+            if (a.hasBudget) const _BudgetAlertSettings(),
             MoneySection(
               children: [
                 // First, where it is seen without scrolling past every
@@ -135,6 +137,60 @@ class _BudgetAmountDialogState extends State<_BudgetAmountDialog> {
         FilledButton(onPressed: () => Navigator.of(context).pop(parseMinor(_controller.text.isEmpty ? '0' : _controller.text, widget.currency)), child: Text(l10n.holdingsSave)),
       ],
     );
+  }
+}
+
+/// Budget alerts at 80% and 100%, and the daily summary's time.
+class _BudgetAlertSettings extends StatelessWidget {
+  const _BudgetAlertSettings();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
+    final money = context.read<MoneyCubit>();
+    final settings = context.watch<MoneyCubit>().state.settings;
+    final digest = settings.budgetDigestAt;
+    final notifications = context.read<AlertsCubit>().notificationService;
+    String time(int minutes) => MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60));
+
+    Future<void> pickTime() async {
+      final start = digest ?? 20 * 60;
+      final picked = await showTimePicker(context: context, initialTime: TimeOfDay(hour: start ~/ 60, minute: start % 60));
+      if (picked == null) return;
+      await notifications.requestPermission();
+      await money.setBudgetDigest(picked.hour * 60 + picked.minute);
+    }
+
+    return MoneySection(children: [
+      SwitchListTile(
+        key: const ValueKey('budgetAlerts'),
+        secondary: const Icon(Icons.notifications_active_outlined),
+        value: settings.budgetAlerts,
+        onChanged: (v) async {
+          if (v) await notifications.requestPermission();
+          await money.setBudgetAlerts(v);
+        },
+        title: Text(l10n.budgetAlertsTitle),
+        subtitle: Text(l10n.budgetAlertsHint, style: TextStyle(color: colors.textSecondary, fontSize: 12)),
+      ),
+      SwitchListTile(
+        key: const ValueKey('budgetDigest'),
+        secondary: const Icon(Icons.schedule),
+        value: digest != null,
+        onChanged: (v) => v ? pickTime() : money.setBudgetDigest(null),
+        title: Text(l10n.budgetDigestSetting),
+        subtitle: Text(digest == null ? l10n.budgetDigestHint : l10n.budgetDigestTime(time(digest)), style: TextStyle(color: colors.textSecondary, fontSize: 12)),
+      ),
+      if (digest != null)
+        ListTile(
+          key: const ValueKey('budgetDigestTime'),
+          leading: const SizedBox(width: 24),
+          title: Text(time(digest)),
+          trailing: const Icon(Icons.edit_outlined, size: 18),
+          onTap: pickTime,
+        ),
+    ]);
   }
 }
 
@@ -796,6 +852,15 @@ class CategoriesScreen extends StatelessWidget {
         body: ListView(
           padding: const EdgeInsets.all(DS.spaceMD),
           children: [
+            MoneySection(children: [
+              MoneyRow(
+                key: const ValueKey('openRules'),
+                icon: Icons.rule_outlined,
+                title: l10n.rulesTitle,
+                subtitle: l10n.rulesCount(state.settings.merchantRules.length),
+                onTap: () => RulesScreen.open(context),
+              ),
+            ]),
             list(l10n.categoriesSpending, AccountSide.spending),
             list(l10n.categoriesIncome, AccountSide.income),
             if (learned.isNotEmpty)

@@ -6,6 +6,7 @@ import 'book_entry.dart';
 import 'categorizer.dart';
 import 'default_categories.dart';
 import 'entry_builder.dart';
+import 'merchant_rule.dart';
 import 'message_shape.dart';
 import 'minor_units.dart';
 import 'statement_facts.dart';
@@ -62,7 +63,27 @@ class ImportCandidate extends Equatable {
   /// [ImportFlag.maybeInBook]) is about.
   final BookEntry? match;
 
-  const ImportCandidate({required this.key, required this.fileId, required this.row, required this.categoryId, this.flag, this.match});
+  /// Where [categoryId] came from: a guess with [CategorySource.none] goes
+  /// to Ask me.
+  final CategorySource source;
+
+  /// The name the person's rules give the merchant, shown instead of the
+  /// bank's text (which the entry keeps).
+  final String? alias;
+
+  /// Business or personal, when a rule says.
+  final bool? business;
+
+  const ImportCandidate(
+      {required this.key,
+      required this.fileId,
+      required this.row,
+      required this.categoryId,
+      this.flag,
+      this.match,
+      this.source = CategorySource.keyword,
+      this.alias,
+      this.business});
 
   /// The row's place in its file.
   int get index => int.parse(key.substring(fileId.length + 1));
@@ -70,7 +91,7 @@ class ImportCandidate extends Equatable {
   bool get suggested => flag == null;
 
   @override
-  List<Object?> get props => [key, fileId, row, flag, categoryId, match?.id];
+  List<Object?> get props => [key, fileId, row, flag, categoryId, match?.id, source, alias, business];
 }
 
 /// Plans a batch of statement rows against the book: which account they
@@ -187,6 +208,7 @@ class ImportPlanner {
     required EntryBuilder builder,
     Map<String, String> senders = const {},
     Map<String, String> rules = const {},
+    List<MerchantRule> learned = const [],
   }) {
     final out = <({String fileId, BookEntry entry})>[];
     final placed = accountsFor(files: files, accounts: accounts, entries: book.entries, senders: senders);
@@ -195,11 +217,16 @@ class ImportPlanner {
       if (!f.message || guess == null || !guess.named || f.rows.length != 1) continue;
       final row = f.rows.single;
       if (row.signGuessed || row.doubtful || (row.currency != null && row.currency != guess.account.currency)) continue;
-      final plan = ImportPlanner.plan(files: [(f.id, f.rows)], account: guess.account, book: book, rules: rules);
+      final plan = ImportPlanner.plan(files: [(f.id, f.rows)], account: guess.account, book: book, rules: rules, learned: learned);
+      // One Qima can't place still goes in, Uncategorized, and waits in Ask me.
       if (plan.length != 1 || !plan.single.suggested) continue;
       final category = book.accounts[plan.single.categoryId];
       if (category == null) continue;
-      out.add((fileId: f.id, entry: entryFor(builder: builder, account: guess.account, category: category, row: row, isIn: row.isIn)));
+      final c = plan.single;
+      out.add((
+        fileId: f.id,
+        entry: entryFor(builder: builder, account: guess.account, category: category, row: row, isIn: row.isIn, alias: c.alias, business: c.business),
+      ));
     }
     return out;
   }
@@ -225,8 +252,9 @@ class ImportPlanner {
     required Book book,
     Map<String, String> rules = const {},
     Set<String> added = const {},
+    List<MerchantRule> learned = const [],
   }) {
-    final categorizer = Categorizer(book, rules: rules);
+    final categorizer = Categorizer(book, rules: rules, learned: learned);
     final earlier = <String, int>{};
     final flags = <String, ImportFlag>{};
     final rows = <(String key, String fileId, StatementRow row)>[];
@@ -263,18 +291,36 @@ class ImportPlanner {
         flags[key] = found.sameMerchant ? ImportFlag.inBook : ImportFlag.maybeInBook;
       }
     }
-    return [
-      for (final (key, fileId, r) in rows)
-        ImportCandidate(
-          key: key,
-          fileId: fileId,
-          row: r,
-          flag: flags[key],
-          match: matches[key],
-          categoryId: guessCategory(r.description, detail: r.detail, isIn: r.isIn, categorizer: categorizer).categoryId,
-        ),
-    ];
+    final out = <ImportCandidate>[];
+    for (final (key, fileId, r) in rows) {
+      final guess = guessCategory(r.description, detail: r.detail, isIn: r.isIn, categorizer: categorizer);
+      final ruled = learned.isEmpty ? const RuleOutcome() : RuleEngine.outcome(learned, RuleSubject.ofRow(r));
+      out.add(ImportCandidate(
+        key: key,
+        fileId: fileId,
+        row: r,
+        flag: flags[key],
+        match: matches[key],
+        categoryId: guess.categoryId,
+        source: guess.source,
+        alias: ruled.displayName,
+        business: ruled.business,
+      ));
+    }
+    return out;
   }
+
+  /// What the importer could not settle about [row], for Ask me: money
+  /// sent or received with no name to say who it was ([betweenOwnAccounts]
+  /// excepted: the person said where it went), a direction or date it
+  /// guessed, or a picture it read with doubt. An uncategorized row waits
+  /// in Ask me anyway.
+  static Set<EntryDoubt> doubtsOf(StatementRow row, {required bool betweenOwnAccounts, bool fromPicture = false}) => {
+        if (!betweenOwnAccounts && Categorizer.merchantKey(row.description).isEmpty && Categorizer.merchantKey(row.detail).isEmpty) EntryDoubt.payee,
+        if (row.signGuessed) EntryDoubt.sign,
+        if (row.dateGuessed) EntryDoubt.date,
+        if (fromPicture && row.doubtful) EntryDoubt.reading,
+      };
 
   /// The closing balance of the newest statement that gives one in the
   /// account's currency, or null.
@@ -415,9 +461,13 @@ class ImportPlanner {
     required BookAccount category,
     required StatementRow row,
     required bool isIn,
+    String? alias,
+    bool? business,
+    Set<EntryDoubt> doubts = const {},
   }) {
     final amount = MinorUnits.fromMajor(row.amount.abs(), account.currency ?? 'SAR');
-    final name = row.description.isEmpty ? row.detail : row.description;
+    final read = row.description.isEmpty ? row.detail : row.description;
+    final name = alias == null || alias.trim().isEmpty ? read : alias.trim();
     final BookEntry made;
     if (category.type == AccountType.receivable) {
       // Someone who owes the person: money out is lent, money in pays it back.
@@ -437,7 +487,12 @@ class ImportPlanner {
               : builder.income(account, category, amount, row.date, merchant: name))
           : builder.spend(account, category, amount, row.date, merchant: name);
     }
-    return made.copyWith(source: EntrySource.import, rawMerchant: [row.description, row.detail].where((s) => s.isNotEmpty).join(' · '));
+    return made.copyWith(
+      source: EntrySource.import,
+      rawMerchant: [row.description, row.detail].where((s) => s.isNotEmpty).join(' · '),
+      business: business,
+      doubts: doubts,
+    );
   }
 }
 

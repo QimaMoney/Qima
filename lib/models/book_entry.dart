@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import 'asset.dart';
 import 'book_account.dart';
+import 'minor_units.dart';
 import 'syncable.dart';
 
 /// The named ways an entry is made. Lists and filters show the template's
@@ -79,6 +80,58 @@ enum EntrySource {
 
   static EntrySource fromName(String? name) =>
       EntrySource.values.firstWhere((s) => s.name == name, orElse: () => EntrySource.typed);
+}
+
+/// Why an imported entry waits in Ask me (Money › Ask me): something the
+/// importer could not settle on its own. Cleared once the person answers.
+enum EntryDoubt {
+  /// A transfer with no name to go by: who was it to or from?
+  payee,
+
+  /// The direction was guessed: nothing on the row said in or out.
+  sign,
+
+  /// No date was found on the row; it carries the day it was shared.
+  date,
+
+  /// Read from a picture or a scanned page the reader was unsure of.
+  reading;
+
+  static EntryDoubt? fromName(String name) => EntryDoubt.values.where((d) => d.name == name).firstOrNull;
+}
+
+/// A charge made in another currency, as the statement gave it: what was
+/// paid in [currency] and what the account was billed for it. Both figures
+/// come from the statement; the rate is worked out from them, never looked
+/// up. The bank's FX fee, when the statement gives one, is a line of the
+/// same entry in Interest & fees.
+class ForeignAmount extends Equatable {
+  /// Minor units of [currency].
+  final int amount;
+  final String currency;
+
+  /// Minor units of the account's currency, before any fee.
+  final int billed;
+
+  const ForeignAmount({required this.amount, required this.currency, required this.billed});
+
+  /// Units of the account's currency per one unit of [currency], as billed.
+  double rate(String accountCurrency) {
+    final paid = MinorUnits.toMajor(amount, currency);
+    return paid == 0 ? 0 : MinorUnits.toMajor(billed, accountCurrency) / paid;
+  }
+
+  Map<String, dynamic> toJson() => {'amount': amount, 'currency': currency, 'billed': billed};
+
+  static ForeignAmount? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final amount = json['amount'], currency = json['currency'], billed = json['billed'];
+    if (amount is! int || currency is! String || billed is! int) return null;
+    return ForeignAmount(amount: amount, currency: currency, billed: billed);
+  }
+
+  @override
+  List<Object?> get props => [amount, currency, billed];
 }
 
 /// One line of an entry: an amount posted to one account, and for a holding
@@ -304,6 +357,16 @@ class BookEntry extends Equatable implements Syncable {
   /// trade; left out of the JSON when null.
   final LegacyProvenance? legacy;
 
+  /// Spent or earned for the person's business rather than for themselves.
+  final bool business;
+
+  /// What the importer could not settle; the entry waits in Ask me until
+  /// the person answers.
+  final Set<EntryDoubt> doubts;
+
+  /// The charge in the currency it was made in, for a foreign purchase.
+  final ForeignAmount? foreign;
+
   const BookEntry({
     required this.id,
     required this.date,
@@ -317,6 +380,9 @@ class BookEntry extends Equatable implements Syncable {
     this.note = '',
     this.source = EntrySource.typed,
     this.legacy,
+    this.business = false,
+    this.doubts = const {},
+    this.foreign,
   });
 
   /// Pending and posted entries move balances; a declined one doesn't.
@@ -361,12 +427,25 @@ class BookEntry extends Equatable implements Syncable {
 
   bool get isBalanced => issues.isEmpty;
 
-  BookEntry copyWith({DateTime? date, DateTime? postedDate, EntryStatus? status, List<EntryLine>? lines, String? merchant, String? note, String? rawMerchant, EntrySource? source, LegacyProvenance? legacy}) =>
+  BookEntry copyWith(
+          {DateTime? date,
+          DateTime? postedDate,
+          EntryTemplate? template,
+          EntryStatus? status,
+          List<EntryLine>? lines,
+          String? merchant,
+          String? note,
+          String? rawMerchant,
+          EntrySource? source,
+          LegacyProvenance? legacy,
+          bool? business,
+          Set<EntryDoubt>? doubts,
+          ForeignAmount? foreign}) =>
       BookEntry(
         id: id,
         date: date ?? this.date,
         postedDate: postedDate ?? this.postedDate,
-        template: template,
+        template: template ?? this.template,
         status: status ?? this.status,
         baseCurrency: baseCurrency,
         lines: lines ?? this.lines,
@@ -375,6 +454,9 @@ class BookEntry extends Equatable implements Syncable {
         note: note ?? this.note,
         source: source ?? this.source,
         legacy: legacy ?? this.legacy,
+        business: business ?? this.business,
+        doubts: doubts ?? this.doubts,
+        foreign: foreign ?? this.foreign,
       );
 
   @override
@@ -391,6 +473,9 @@ class BookEntry extends Equatable implements Syncable {
         if (note.isNotEmpty) 'note': note,
         if (source != EntrySource.typed) 'source': source.name,
         if (legacy != null) 'legacy': legacy!.toJson(),
+        if (business) 'business': true,
+        if (doubts.isNotEmpty) 'ask': [for (final d in doubts) d.name],
+        if (foreign != null) 'fx': foreign!.toJson(),
       };
 
   factory BookEntry.fromJson(Map<String, dynamic> json) => BookEntry(
@@ -408,8 +493,11 @@ class BookEntry extends Equatable implements Syncable {
         note: json['note'] as String? ?? '',
         source: EntrySource.fromName(json['source'] as String?),
         legacy: LegacyProvenance.fromJson(json['legacy']),
+        business: json['business'] as bool? ?? false,
+        doubts: {for (final d in (json['ask'] as List? ?? const [])) if (d is String) ?EntryDoubt.fromName(d)},
+        foreign: ForeignAmount.fromJson(json['fx']),
       );
 
   @override
-  List<Object?> get props => [id, date, postedDate, template, status, baseCurrency, lines, merchant, rawMerchant, note, source, legacy];
+  List<Object?> get props => [id, date, postedDate, template, status, baseCurrency, lines, merchant, rawMerchant, note, source, legacy, business, doubts, foreign];
 }

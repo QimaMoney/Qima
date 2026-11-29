@@ -6,10 +6,13 @@ import '../models/book.dart';
 import '../models/book_account.dart';
 import '../models/book_entry.dart';
 import '../models/categorizer.dart';
+import '../models/clarification.dart';
 import '../models/default_categories.dart';
 import '../models/entry_builder.dart';
 import '../models/holding_entry_codec.dart';
 import '../models/holding_transaction.dart';
+import '../models/loan_check.dart';
+import '../models/merchant_rule.dart';
 import '../models/money.dart';
 import '../models/money_analysis.dart';
 import '../models/message_shape.dart';
@@ -17,6 +20,7 @@ import '../models/minor_units.dart';
 import '../models/money_settings.dart';
 import '../models/net_worth.dart';
 import '../models/people.dart';
+import '../models/reconciliation.dart';
 import '../models/statement_facts.dart';
 import '../services/book_store.dart';
 
@@ -32,12 +36,16 @@ class MoneyState extends Equatable {
   final List<RecurringPayment> recurring;
   final MoneySettings settings;
 
+  /// Balances the bank showed, to check the book against.
+  final List<BalanceSnapshot> snapshots;
+
   MoneyState({
     this.loaded = false,
     this.accounts = const [],
     this.entries = const [],
     this.recurring = const [],
     this.settings = const MoneySettings(),
+    this.snapshots = const [],
   });
 
   late final Book book = Book(accounts, entries);
@@ -66,6 +74,9 @@ class MoneyState extends Equatable {
 
   /// Uncategorized entries grouped by merchant (Money › To categorize).
   late final List<UncategorizedGroup> uncategorized = Categorizer.uncategorized(book);
+
+  /// What imports left Qima unsure of, one question each (Money › Ask me).
+  late final List<AskItem> askMe = AskQueue.of(book);
 
   /// True once the person has added anything Money keeps: Home then calls
   /// its total Net worth instead of Portfolio.
@@ -102,6 +113,7 @@ class MoneyState extends Equatable {
     List<BookEntry>? entries,
     List<RecurringPayment>? recurring,
     MoneySettings? settings,
+    List<BalanceSnapshot>? snapshots,
   }) =>
       MoneyState(
         loaded: loaded ?? this.loaded,
@@ -109,10 +121,23 @@ class MoneyState extends Equatable {
         entries: entries ?? this.entries,
         recurring: recurring ?? this.recurring,
         settings: settings ?? this.settings,
+        snapshots: snapshots ?? this.snapshots,
       );
 
+  /// [accountId] held up against the amount it financed, for a loan.
+  LoanCheck? loanCheck(String accountId) {
+    final a = book.accounts[accountId];
+    return a == null || !LoanChecker.applies(a) ? null : LoanChecker.of(book, a, snapshots);
+  }
+
+  /// Loans whose balance holds more than they should (Needs review).
+  late final List<LoanCheck> loansToReview = LoanChecker.flagged(book, accounts, snapshots);
+
+  /// [accountId]'s checked balances against the book, newest first.
+  List<BalanceCheck> reconciliations(String accountId) => Reconciler.history(book, snapshots, accountId);
+
   @override
-  List<Object?> get props => [loaded, accounts, entries, recurring, settings];
+  List<Object?> get props => [loaded, accounts, entries, recurring, settings, snapshots];
 }
 
 /// Raised when an entry would not balance or posts somewhere it can't.
@@ -155,8 +180,9 @@ class MoneyCubit extends Cubit<MoneyState> {
     final entries = await store.entries.load();
     final recurring = await store.recurring.load();
     final settings = await store.loadSettings();
+    final snapshots = await store.snapshots.load();
     if (isClosed) return;
-    emit(state.copyWith(loaded: true, accounts: accounts, entries: entries, recurring: recurring, settings: settings));
+    emit(state.copyWith(loaded: true, accounts: accounts, entries: entries, recurring: recurring, settings: settings, snapshots: snapshots));
   }
 
   /// Reloads the one store whose cloud key changed on another device, or
@@ -174,9 +200,92 @@ class MoneyCubit extends Cubit<MoneyState> {
       case BookStore.recurringKey:
         final r = await store.recurring.adoptCloudChanges() ?? await store.recurring.load();
         if (!isClosed) emit(state.copyWith(recurring: r));
+      case BookStore.snapshotsKey:
+        final s = await store.snapshots.adoptCloudChanges() ?? await store.snapshots.load();
+        if (!isClosed) emit(state.copyWith(snapshots: s));
       case BookStore.settingsKey:
         final s = await store.settings.adoptCloudChanges() ?? await store.settings.load();
         if (!isClosed) emit(state.copyWith(settings: s.isEmpty ? const MoneySettings() : s.first));
+    }
+  }
+
+  // -------------------------------------------------------------------
+  // Balance checks
+  // -------------------------------------------------------------------
+
+  /// Keeps a balance the bank showed. A statement's closing balance is one
+  /// per account and day: a second statement for the same day replaces the
+  /// first.
+  Future<void> saveSnapshot(BalanceSnapshot snapshot) async {
+    final same = [
+      if (snapshot.source == SnapshotSource.statement)
+        for (final s in state.snapshots)
+          if (s.id != snapshot.id && s.accountId == snapshot.accountId && s.source == snapshot.source && s.date.year == snapshot.date.year && s.date.month == snapshot.date.month && s.date.day == snapshot.date.day) s.id,
+    ];
+    if (same.isNotEmpty) await store.snapshots.deleteAll(same);
+    final list = await store.snapshots.upsert(snapshot);
+    if (!isClosed) emit(state.copyWith(snapshots: list));
+  }
+
+  Future<void> deleteSnapshot(String id) async {
+    final list = await store.snapshots.delete(id);
+    if (!isClosed) emit(state.copyWith(snapshots: list));
+  }
+
+  /// The person says the suggested explanation, or the gap as it is, is
+  /// right; or, with [resolved] false, that it is open again.
+  Future<void> confirmSnapshot(String id, {bool resolved = true}) async {
+    final s = state.snapshots.where((x) => x.id == id).firstOrNull;
+    if (s == null) return;
+    await saveSnapshot(s.copyWith(resolution: resolved ? SnapshotResolution.confirmed : SnapshotResolution.none, clearBooked: true));
+  }
+
+  /// Books [id]'s whole gap the way the person chose, dated on the
+  /// snapshot's day, so the book agrees with what the bank showed.
+  Future<BookEntry?> bookDifference(String id, BalanceWay way) async {
+    final s = state.snapshots.where((x) => x.id == id).firstOrNull;
+    final account = s == null ? null : state.book.accounts[s.accountId];
+    if (s == null || account == null) return null;
+    final r = Reconciler.of(state.book, s, state.snapshots);
+    final e = builder.balanceBy(way, book: state.book, account: account, tracked: r.expected, target: s.amount, date: s.date);
+    if (e == null) return null;
+    await saveEntry(e);
+    await saveSnapshot(s.copyWith(resolution: SnapshotResolution.booked, bookedEntryId: e.id));
+    return e;
+  }
+
+  /// A loan's unexplained excess was a cost (insurance or a fee bundled
+  /// into it): it is booked to [categoryId] as spending on the loan. The
+  /// part the book already carried moves out of the opening balance, so
+  /// the loan's balance stays; the part only the lender showed is added on
+  /// the day of the lender's balance.
+  Future<void> countLoanExcess(String accountId, String categoryId) async {
+    final c = state.loanCheck(accountId);
+    final category = state.book.accounts[categoryId];
+    if (c == null || category == null || !c.unexplained) return;
+    final loan = c.account;
+    final changed = <BookEntry>[];
+    if (c.inBook > 0) {
+      final first = state.entriesFor(loan.id).map((e) => e.date).fold<DateTime?>(null, (a, b) => a == null || b.isBefore(a) ? b : a) ?? _now();
+      final opening = builder.balanceBy(BalanceWay.opening, book: state.book, account: loan, tracked: c.inBook, target: 0, date: first);
+      if (opening != null) changed.add(opening);
+      changed.add(builder.spend(loan, category, c.inBook, first));
+    }
+    if (c.onlyLender > 0) changed.add(builder.spend(loan, category, c.onlyLender, c.lender!.date));
+    // Together, so the loan never reads as settled half-way.
+    await _saveAll(changed);
+  }
+
+  /// A loan's unexplained excess was part of what was borrowed: the amount
+  /// financed grows by it, and the book's opening balance takes the part
+  /// only the lender showed.
+  Future<void> excessWasBorrowed(String accountId) async {
+    final c = state.loanCheck(accountId);
+    if (c == null || !c.unexplained) return;
+    if (c.financedGiven) await updateAccount(c.account.copyWith(cost: c.financed + c.excess));
+    if (c.onlyLender != 0) {
+      final e = builder.balanceBy(BalanceWay.opening, book: state.book, account: c.account, tracked: c.bookRemaining, target: c.remaining, date: c.lender!.date);
+      if (e != null) await saveEntry(e);
     }
   }
 
@@ -654,21 +763,150 @@ class MoneyCubit extends Cubit<MoneyState> {
   Future<void> categorize(Iterable<String> entryIds, String categoryId, {String? ruleKey}) async {
     final ids = entryIds.toSet();
     final book = state.book;
-    final changed = [
+    await _saveAll([
       for (final e in state.entries)
         if (ids.contains(e.id)) Categorizer.recategorized(e, book, categoryId),
-    ];
+    ]);
+    if (isClosed) return;
+    if (ruleKey != null) await learnCategories({ruleKey: categoryId});
+  }
+
+  /// Saves the edited entries in one write after checking each against the
+  /// book with the others in it. All or nothing.
+  Future<void> _saveAll(List<BookEntry> changed) async {
+    if (changed.isEmpty) return;
+    final ids = {for (final e in changed) e.id};
     final all = Book(state.accounts, [for (final e in state.entries) if (!ids.contains(e.id)) e, ...changed]);
     for (final e in changed) {
       _check(all, e);
     }
-    if (changed.isNotEmpty) {
-      final saved = await store.entries.upsertAll(changed);
-      if (isClosed) return;
-      emit(state.copyWith(entries: saved));
-    }
-    if (ruleKey != null) await learnCategories({ruleKey: categoryId});
+    final saved = await store.entries.upsertAll(changed);
+    if (!isClosed) emit(state.copyWith(entries: saved));
   }
+
+  /// Gives [entryId] the name [name]; the text it arrived as is kept, so
+  /// the original stays next to the new name.
+  Future<void> renameEntry(String entryId, String name) async {
+    final e = state.entries.where((x) => x.id == entryId).firstOrNull;
+    final n = name.trim();
+    if (e == null || n.isEmpty || n == e.merchant) return;
+    await _saveAll([e.copyWith(merchant: n, rawMerchant: e.rawMerchant.isEmpty ? e.merchant : e.rawMerchant)]);
+  }
+
+  /// Marks entries as for the person's business, or personal.
+  Future<void> setBusiness(Iterable<String> entryIds, bool business) async {
+    final ids = entryIds.toSet();
+    await _saveAll([for (final e in state.entries) if (ids.contains(e.id) && e.business != business) e.copyWith(business: business)]);
+  }
+
+  /// Saves [rule] (replacing one with its id), newest first so it wins
+  /// over older rules. An empty or unusable rule is not kept.
+  Future<void> saveRule(MerchantRule rule) async {
+    if (rule.isEmpty || !rule.isValid) return;
+    final others = [for (final r in state.settings.merchantRules) if (r.id != rule.id) r];
+    await _saveSettings(state.settings.copyWith(merchantRules: [rule, ...others]));
+  }
+
+  Future<void> deleteRule(String id) =>
+      _saveSettings(state.settings.copyWith(merchantRules: [for (final r in state.settings.merchantRules) if (r.id != id) r]));
+
+  /// What [rules] would change in the book, newest first (the preview).
+  List<RuleChange> previewRules(List<MerchantRule> rules) => RuleEngine.preview(state.book, rules);
+
+  /// Applies [rules] to the entries already in the book ([only] narrows it
+  /// to the ones the person left ticked in the preview). Returns how many
+  /// changed.
+  Future<int> applyRules(List<MerchantRule> rules, {Set<String>? only}) async {
+    final changes = [
+      for (final c in previewRules(rules))
+        if (only == null || only.contains(c.before.id)) c.after,
+    ];
+    await _saveAll(changes);
+    return changes.length;
+  }
+
+  /// The person answered Ask me about [entryIds]: what they are (a
+  /// category), their doubts are cleared, and with [rule] the answer is
+  /// remembered and used on the next import.
+  Future<void> answer(Iterable<String> entryIds, {String? categoryId, MerchantRule? rule}) async {
+    final ids = entryIds.toSet();
+    final book = state.book;
+    await _saveAll([
+      for (final e in state.entries)
+        if (ids.contains(e.id))
+          (categoryId == null ? e : Categorizer.recategorized(e, book, categoryId)).copyWith(doubts: const {}),
+    ]);
+    if (rule != null) await saveRule(rule);
+  }
+
+  /// Ask me: [entryIds] were moves to or from the person's own [accountId]
+  /// (a transfer, or a card payment). Their category line becomes that
+  /// account's, with the same amounts, so nothing counts as spending.
+  Future<void> answerTransfer(Iterable<String> entryIds, String accountId) async {
+    final ids = entryIds.toSet();
+    final book = state.book;
+    final to = book.accounts[accountId];
+    if (to == null || !to.side.onBalanceSheet) return;
+    final changed = <BookEntry>[];
+    for (final e in state.entries) {
+      if (!ids.contains(e.id)) continue;
+      final category = Categorizer.categoryOf(e, book);
+      if (category == null) continue;
+      final moved = e.copyWith(doubts: const {}, lines: [
+        for (final l in e.lines) l.accountId == category.id ? EntryLine(accountId: to.id, amount: l.amount, currency: l.currency, baseAmount: l.baseAmount) : l,
+      ]);
+      final template = to.type == AccountType.credit && moved.lines.any((l) => l.accountId == to.id && l.amount > 0) ? EntryTemplate.cardPayment : EntryTemplate.transfer;
+      changed.add(moved.copyWith(template: template));
+    }
+    await _saveAll(changed);
+  }
+
+  /// Ask me: whether [entryId] was money in. The other way round turns its
+  /// lines around (the figures stay) and sends it to Uncategorized on the
+  /// other side, to be asked about next.
+  Future<void> setDirection(String entryId, {required bool isIn}) async {
+    final e = state.entries.where((x) => x.id == entryId).firstOrNull;
+    if (e == null) return;
+    final book = state.book;
+    final category = Categorizer.categoryOf(e, book);
+    final wasIn = RuleEngine.entryIsIn(e, book);
+    final doubts = {...e.doubts}..remove(EntryDoubt.sign);
+    if (wasIn == isIn || category == null) {
+      await _saveAll([e.copyWith(doubts: doubts)]);
+      return;
+    }
+    final to = Categorizer.uncategorizedFor(isIn: isIn);
+    final flipped = [
+      for (final l in e.lines)
+        EntryLine(accountId: l.accountId == category.id ? to : l.accountId, amount: -l.amount, currency: l.currency, baseAmount: -l.baseAmount),
+    ];
+    await _saveAll([e.copyWith(template: isIn ? EntryTemplate.income : EntryTemplate.spend, lines: flipped, doubts: doubts)]);
+  }
+
+  /// Ask me: [entryId] happened on [date] (or on the day it carries, when
+  /// null: the guess was right).
+  Future<void> confirmDate(String entryId, {DateTime? date}) async {
+    final e = state.entries.where((x) => x.id == entryId).firstOrNull;
+    if (e == null) return;
+    final doubts = {...e.doubts}..remove(EntryDoubt.date);
+    final on = date == null ? e.date : DateTime(date.year, date.month, date.day, e.date.hour, e.date.minute);
+    await _saveAll([e.copyWith(date: on, doubts: doubts)]);
+  }
+
+  /// Ask me: [entryId] was read right after all; nothing to ask.
+  Future<void> keepAsRead(String entryId) async {
+    final e = state.entries.where((x) => x.id == entryId).firstOrNull;
+    if (e == null || e.doubts.isEmpty) return;
+    await _saveAll([e.copyWith(doubts: const {})]);
+  }
+
+  Future<void> setAskMeRemembers(bool on) => _saveSettings(state.settings.copyWith(askMeRemembers: on));
+
+  Future<void> setBudgetAlerts(bool on) => _saveSettings(state.settings.copyWith(budgetAlerts: on));
+
+  /// The daily budget summary at [minutes] after midnight, or off when null.
+  Future<void> setBudgetDigest(int? minutes) =>
+      _saveSettings(minutes == null ? state.settings.copyWith(clearBudgetDigest: true) : state.settings.copyWith(budgetDigestAt: minutes));
 
   /// Remembers categories picked for merchants, by rule key.
   Future<void> learnCategories(Map<String, String> rules) async {

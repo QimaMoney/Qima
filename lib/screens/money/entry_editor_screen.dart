@@ -263,7 +263,7 @@ class _EntryEditorScreenState extends State<EntryEditorScreen> {
       if (said != null) {
         _category = said;
       } else if (heard.merchant != null && _categoryChoices.isNotEmpty) {
-        final guess = ImportPlanner.guessCategory(heard.merchant!, isIn: kind == EntryKind.income, categorizer: Categorizer(book, rules: state.settings.categoryRules));
+        final guess = ImportPlanner.guessCategory(heard.merchant!, isIn: kind == EntryKind.income, categorizer: Categorizer(book, rules: state.settings.categoryRules, learned: state.settings.merchantRules));
         if (guess.sure) _category = pick(_categoryChoices, guess.categoryId) ?? _category;
       }
     });

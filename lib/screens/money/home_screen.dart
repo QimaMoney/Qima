@@ -47,6 +47,7 @@ import 'accounts_screens.dart';
 import 'asset_screens.dart';
 import 'balance_sheet_screen.dart';
 import 'bank_messages_screen.dart';
+import 'categorize_screen.dart';
 import 'import_screens.dart';
 import 'more_money_screens.dart';
 
@@ -160,8 +161,19 @@ class HomeScreen extends StatelessWidget {
     switch (card) {
       case HomeCard.needsReview:
         final stale = staleAssets(money, cubit, DateTime.now());
-        if (stale.isEmpty) return null;
+        final questions = AskMeScreen.count(money);
+        final loans = money.loansToReview;
+        if (stale.isEmpty && questions == 0 && loans.isEmpty) return null;
         return MoneySection(title: l10n.cardNeedsReview, children: [
+          if (questions > 0)
+            MoneyRow(key: const ValueKey('homeAskMe'), icon: Icons.help_center_outlined, title: l10n.askMeCount(questions), onTap: () => AskMeScreen.open(context)),
+          for (final c in loans)
+            MoneyRow(
+              key: ValueKey('homeLoan-${c.account.id}'),
+              icon: Icons.request_quote_outlined,
+              title: l10n.loanReview(c.account.name, minorText(c.excess, c.account.currency!, hidden: hidden)),
+              onTap: () => AccountDetailScreen.open(context, c.account.id),
+            ),
           for (final (a, since) in stale)
             MoneyRow(
               icon: Icons.update,

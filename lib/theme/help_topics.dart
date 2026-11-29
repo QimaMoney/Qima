@@ -22,6 +22,9 @@ enum HelpTopicId {
   importStatement,
   bankMessages,
   categories,
+  rules,
+  askMe,
+  reconcile,
   budget,
   recurring,
   people,
@@ -109,6 +112,7 @@ HelpTopic helpTopicFor(BuildContext context, HelpTopicId id) {
           HelpStep(icon: Icons.payments_outlined, title: l10n.helpAccountsStep3Title, body: l10n.helpAccountsStep3Body),
           HelpStep(icon: Icons.credit_card, title: l10n.helpAccountsStep4Title, body: l10n.helpAccountsStep4Body),
           HelpStep(icon: Icons.archive_outlined, title: l10n.helpAccountsStep5Title, body: l10n.helpAccountsStep5Body),
+          HelpStep(icon: Icons.request_quote_outlined, title: l10n.helpAccountsStep6Title, body: l10n.helpAccountsStep6Body),
         ],
       );
     case HelpTopicId.balanceSheet:
@@ -168,6 +172,38 @@ HelpTopic helpTopicFor(BuildContext context, HelpTopicId id) {
           HelpStep(icon: Icons.auto_fix_off_outlined, title: l10n.helpCategoriesStep4Title, body: l10n.helpCategoriesStep4Body),
         ],
       );
+    case HelpTopicId.rules:
+      return HelpTopic(
+        title: l10n.rulesTitle,
+        summary: l10n.helpRulesSummary,
+        steps: [
+          HelpStep(icon: Icons.drive_file_rename_outline, title: l10n.helpRulesStep1Title, body: l10n.helpRulesStep1Body),
+          HelpStep(icon: Icons.translate, title: l10n.helpRulesStep2Title, body: l10n.helpRulesStep2Body),
+          HelpStep(icon: Icons.manage_search, title: l10n.helpRulesStep3Title, body: l10n.helpRulesStep3Body),
+          HelpStep(icon: Icons.label_outline, title: l10n.helpRulesStep4Title, body: l10n.helpRulesStep4Body),
+        ],
+      );
+    case HelpTopicId.reconcile:
+      return HelpTopic(
+        title: l10n.reconcileTitle,
+        summary: l10n.helpReconcileSummary,
+        steps: [
+          HelpStep(icon: Icons.fact_check_outlined, title: l10n.helpReconcileStep1Title, body: l10n.helpReconcileStep1Body),
+          HelpStep(icon: Icons.functions, title: l10n.helpReconcileStep2Title, body: l10n.helpReconcileStep2Body),
+          HelpStep(icon: Icons.lightbulb_outline, title: l10n.helpReconcileStep3Title, body: l10n.helpReconcileStep3Body),
+          HelpStep(icon: Icons.task_alt, title: l10n.helpReconcileStep4Title, body: l10n.helpReconcileStep4Body),
+        ],
+      );
+    case HelpTopicId.askMe:
+      return HelpTopic(
+        title: l10n.askMeTitle,
+        summary: l10n.helpAskMeSummary,
+        steps: [
+          HelpStep(icon: Icons.help_center_outlined, title: l10n.helpAskMeStep1Title, body: l10n.helpAskMeStep1Body),
+          HelpStep(icon: Icons.touch_app_outlined, title: l10n.helpAskMeStep2Title, body: l10n.helpAskMeStep2Body),
+          HelpStep(icon: Icons.rule_outlined, title: l10n.helpAskMeStep3Title, body: l10n.helpAskMeStep3Body),
+        ],
+      );
     case HelpTopicId.budget:
       return HelpTopic(
         title: l10n.featBudget,
@@ -176,6 +212,7 @@ HelpTopic helpTopicFor(BuildContext context, HelpTopicId id) {
           HelpStep(icon: Icons.add_circle_outline, title: l10n.helpBudgetStep1Title, body: l10n.helpBudgetStep1Body),
           HelpStep(icon: Icons.speed, title: l10n.helpBudgetStep2Title, body: l10n.helpBudgetStep2Body),
           HelpStep(icon: Icons.info_outline, title: l10n.helpBudgetStep3Title, body: l10n.helpBudgetStep3Body),
+          HelpStep(icon: Icons.notifications_active_outlined, title: l10n.helpBudgetStep4Title, body: l10n.helpBudgetStep4Body),
         ],
       );
     case HelpTopicId.recurring:

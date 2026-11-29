@@ -5936,4 +5936,596 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get helpAssetDetailStep9Body =>
       'Les jours fériés des bourses saoudienne et égyptienne suivent la lune et sont annoncés tard. Un jour qui pourrait en être un, Qima affiche « Peut être fermé (jour férié) » et passe à « ouvert » dès que le marché se met à échanger.';
+
+  @override
+  String get rulesTitle => 'Règles';
+
+  @override
+  String rulesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count règles',
+      one: '1 règle',
+      zero: 'Noms, catégories et pro, par commerçant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rulesEmpty => 'Aucune règle pour l’instant';
+
+  @override
+  String get rulesEmptyBody =>
+      'Renommez ou recatégorisez une opération et choisissez Toujours faire ça. Qima garde la règle ici et l’applique à chaque import.';
+
+  @override
+  String get ruleNew => 'Nouvelle règle';
+
+  @override
+  String get ruleEditTitle => 'Règle';
+
+  @override
+  String get ruleWhen => 'Quand';
+
+  @override
+  String get ruleThen => 'Alors';
+
+  @override
+  String get ruleFieldMerchant => 'Le nom du commerçant contient';
+
+  @override
+  String get ruleFieldDescriptor => 'Le texte de la banque contient';
+
+  @override
+  String get ruleFieldBeneficiary => 'Le bénéficiaire du virement contient';
+
+  @override
+  String get ruleFieldAccountSuffix =>
+      'Le compte, l’IBAN ou la carte finit par';
+
+  @override
+  String get ruleFieldNote => 'La note contient';
+
+  @override
+  String get rulePattern => 'Mots à chercher (arabe ou anglais)';
+
+  @override
+  String get rulePatternDigits => 'Derniers chiffres';
+
+  @override
+  String get ruleEitherWay => 'Entrée ou sortie';
+
+  @override
+  String get ruleShowAsLabel => 'Afficher comme';
+
+  @override
+  String get ruleShowAsHint => 'Laissez vide pour garder le nom de la banque';
+
+  @override
+  String ruleShownAs(String name) {
+    return 'Affiché comme $name';
+  }
+
+  @override
+  String get ruleKeepCategory => 'Garder la catégorie';
+
+  @override
+  String get ruleLeaveAsIs => 'Laisser';
+
+  @override
+  String get entryPersonal => 'Perso';
+
+  @override
+  String get entryBusiness => 'Pro';
+
+  @override
+  String get entryBusinessHint => 'Dépensé ou gagné pour votre activité';
+
+  @override
+  String ruleMatchesExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count opérations de vos comptes correspondent',
+      one: '1 opération de vos comptes correspond',
+      zero: 'Rien dans vos comptes ne correspond encore',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ruleApplyExisting =>
+      'Les modifier aussi (vous les vérifierez d’abord)';
+
+  @override
+  String get ruleDeleteTitle => 'Supprimer la règle';
+
+  @override
+  String get ruleDeleteMessage =>
+      'Qima n’utilisera plus cette règle. Les opérations déjà modifiées restent telles quelles.';
+
+  @override
+  String get ruleOffer =>
+      'Modifié. Faire pareil pour toutes les opérations semblables ?';
+
+  @override
+  String get ruleAlwaysDoThis => 'Toujours faire ça';
+
+  @override
+  String get importAlwaysHint =>
+      'Utiliser ce nom et cette catégorie pour ce commerçant désormais';
+
+  @override
+  String get rulePreviewTitle => 'Vérifiez les changements';
+
+  @override
+  String get rulePreviewEmpty => 'Rien à changer';
+
+  @override
+  String get rulePreviewEmptyBody =>
+      'Toutes les opérations concernées sont déjà ainsi.';
+
+  @override
+  String rulePreviewApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Modifier $count opérations',
+      one: 'Modifier 1 opération',
+      zero: 'Ne rien changer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rulePreviewDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count opérations modifiées',
+      one: '1 opération modifiée',
+      zero: 'Rien n’a changé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String entryOriginal(String text) {
+    return 'Texte de la banque : $text';
+  }
+
+  @override
+  String get entryNameAndCategory => 'Nom et catégorie';
+
+  @override
+  String get entryRename => 'Renommer';
+
+  @override
+  String get entryChangeCategory => 'Changer de catégorie';
+
+  @override
+  String get helpRulesSummary =>
+      'Apprenez à Qima qui est un commerçant : le nom à afficher, sa catégorie et s’il est pro.';
+
+  @override
+  String get helpRulesStep1Title => 'Changez-le une fois';
+
+  @override
+  String get helpRulesStep1Body =>
+      'Renommez une opération ou changez sa catégorie, puis touchez Toujours faire ça.';
+
+  @override
+  String get helpRulesStep2Title => 'Ce qu’elle reconnaît';
+
+  @override
+  String get helpRulesStep2Body =>
+      'Le commerçant, le texte de la banque, le bénéficiaire d’un virement, les derniers chiffres d’un IBAN ou d’un compte, ou la note. En arabe comme en anglais.';
+
+  @override
+  String get helpRulesStep3Title => 'Les anciennes aussi';
+
+  @override
+  String get helpRulesStep3Body =>
+      'Qima montre ce qu’une règle changerait et ne modifie que ce que vous laissez coché.';
+
+  @override
+  String get helpRulesStep4Title => 'Le nom de la banque reste';
+
+  @override
+  String get helpRulesStep4Body =>
+      'Un commerçant affiché sous votre nom garde le texte de la banque à côté, pour vous souvenir du lien.';
+
+  @override
+  String get askMeTitle => 'Questions';
+
+  @override
+  String askMeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count questions sur vos imports',
+      one: '1 question sur vos imports',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get askMeEmpty => 'Aucune question';
+
+  @override
+  String get askMeEmptyBody =>
+      'Quand un import laisse Qima dans le doute, la question arrive ici.';
+
+  @override
+  String get askRemember => 'Retenir mes réponses';
+
+  @override
+  String get askRememberHint =>
+      'Chaque réponse devient une règle pour le prochain import';
+
+  @override
+  String askMerchant(String name) {
+    return 'Qu’est-ce que $name ?';
+  }
+
+  @override
+  String get askTransferOut => 'À quoi correspond ce virement ?';
+
+  @override
+  String get askTransferIn => 'À quoi correspond cet argent reçu ?';
+
+  @override
+  String get askDirection => 'Cet argent est-il entré ou sorti ?';
+
+  @override
+  String askDate(String date) {
+    return 'Est-ce arrivé le $date ?';
+  }
+
+  @override
+  String get askReading => 'Est-ce une vraie opération ?';
+
+  @override
+  String get askMoreCategories => 'Autre…';
+
+  @override
+  String get askToMyAccount => 'Vers mon compte…';
+
+  @override
+  String get askFromMyAccount => 'De mon compte…';
+
+  @override
+  String get askYes => 'Oui';
+
+  @override
+  String get askChangeDate => 'Un autre jour';
+
+  @override
+  String get askKeep => 'La garder';
+
+  @override
+  String get askDelete => 'La supprimer';
+
+  @override
+  String askMoreEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'et $count autres',
+      one: 'et 1 autre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get helpAskMeSummary =>
+      'Les questions laissées par un import : un commerçant inconnu, un virement sans nom, un sens ou une date devinés.';
+
+  @override
+  String get helpAskMeStep1Title => 'Une question chacune';
+
+  @override
+  String get helpAskMeStep1Body =>
+      'Les opérations d’un même commerçant sont regroupées : une réponse les range toutes.';
+
+  @override
+  String get helpAskMeStep2Title => 'Touchez une réponse';
+
+  @override
+  String get helpAskMeStep2Body =>
+      'Vos catégories les plus utilisées sont à portée d’un toucher. Un virement peut aussi aller vers un de vos comptes.';
+
+  @override
+  String get helpAskMeStep3Title => 'Retenir la réponse';
+
+  @override
+  String get helpAskMeStep3Body =>
+      'Activez Retenir mes réponses : chacune devient une règle et le prochain import ne redemande pas.';
+
+  @override
+  String get reconcileTitle => 'Contrôles de solde';
+
+  @override
+  String get reconcileAdd => 'Ajouter le solde de la banque';
+
+  @override
+  String get reconcileEmpty => 'Aucun solde contrôlé';
+
+  @override
+  String get reconcileEmptyBody =>
+      'Ajoutez le solde affiché par l’app ou le relevé de votre banque. Qima calcule ce qu’il attendait ce jour-là et explique l’écart.';
+
+  @override
+  String get reconcileSourceManual => 'Saisi';
+
+  @override
+  String get reconcileSourceScreenshot => 'Capture d’écran';
+
+  @override
+  String get reconcileSourceStatement => 'Relevé';
+
+  @override
+  String reconcileOn(String date, String source) {
+    return '$date · $source';
+  }
+
+  @override
+  String reconcileStart(String date) {
+    return 'Solde de clôture du relevé, $date';
+  }
+
+  @override
+  String get reconcileOpening => 'Solde d’ouverture';
+
+  @override
+  String get reconcileCharges => 'Dépenses depuis';
+
+  @override
+  String get reconcilePayments => 'Paiements et remboursements depuis';
+
+  @override
+  String get reconcileMoneyIn => 'Entrées depuis';
+
+  @override
+  String get reconcileMoneyOut => 'Sorties depuis';
+
+  @override
+  String get reconcilePending => 'Opérations en attente';
+
+  @override
+  String get reconcileExpected => 'Qima attend';
+
+  @override
+  String get reconcileBankShows => 'La banque affiche';
+
+  @override
+  String get reconcileGap => 'Écart';
+
+  @override
+  String get reconcileStatusResolved => 'Résolu';
+
+  @override
+  String get reconcileStatusExplained => 'Expliqué, non confirmé';
+
+  @override
+  String get reconcileStatusOpen => 'Ouvert';
+
+  @override
+  String get reconcileLikely => 'Explication probable';
+
+  @override
+  String get reconcileSmall => 'Un petit écart, sans doute un arrondi.';
+
+  @override
+  String get reconcileReasonPending =>
+      'En attente ; la banque ne la compte peut-être pas encore';
+
+  @override
+  String get reconcileReasonNotPosted => 'Comptabilisée après ce jour';
+
+  @override
+  String get reconcileReasonEarly =>
+      'Datée juste après ; la banque l’affiche peut-être déjà';
+
+  @override
+  String get reconcileReasonFee => 'Des frais peut-être pas encore prélevés';
+
+  @override
+  String get reconcileReasonFxFee => 'Frais de change, facturés à part';
+
+  @override
+  String get reconcileReasonRefund => 'Remboursement pas encore crédité';
+
+  @override
+  String reconcileLeft(String amount) {
+    return '$amount encore inexpliqués';
+  }
+
+  @override
+  String get reconcileConfirm => 'C’est bien ça';
+
+  @override
+  String get reconcileBook => 'Enregistrer l’écart';
+
+  @override
+  String get reconcileBookedNote =>
+      'L’écart est enregistré : vos comptes correspondent à la banque.';
+
+  @override
+  String get reconcileBookedEntry => 'Voir l’écriture';
+
+  @override
+  String get reconcileReopen => 'Rouvrir';
+
+  @override
+  String get reconcileHistory => 'Historique';
+
+  @override
+  String get reconcileDelete => 'Supprimer ce contrôle';
+
+  @override
+  String get reconcileDeleteMessage =>
+      'Seul le solde ajouté est supprimé ; rien d’enregistré ne change.';
+
+  @override
+  String get helpReconcileSummary =>
+      'Comparez un compte au solde affiché par la banque et voyez ce qui explique l’écart.';
+
+  @override
+  String get helpReconcileStep1Title => 'Ajoutez le solde de la banque';
+
+  @override
+  String get helpReconcileStep1Body =>
+      'Saisissez-le ou importez un relevé ou une capture : son solde de clôture est gardé ici.';
+
+  @override
+  String get helpReconcileStep2Title => 'Ce que Qima attend';
+
+  @override
+  String get helpReconcileStep2Body =>
+      'Le solde du dernier relevé, plus ce qui a été comptabilisé depuis, moins les paiements et remboursements, plus les opérations en attente.';
+
+  @override
+  String get helpReconcileStep3Title => 'L’explication probable';
+
+  @override
+  String get helpReconcileStep3Body =>
+      'Qima cherche le moins d’opérations en attente ou non comptabilisées, de frais, de frais de change et de remboursements dont la somme fait l’écart.';
+
+  @override
+  String get helpReconcileStep4Title => 'Régler l’écart';
+
+  @override
+  String get helpReconcileStep4Body =>
+      'Confirmez l’explication ou enregistrez l’écart comme opération ou comme solde d’ouverture modifié. Chaque contrôle reste dans l’historique.';
+
+  @override
+  String budgetAlertNearTitle(String category, int percent) {
+    return '$category : $percent % du budget utilisé';
+  }
+
+  @override
+  String budgetAlertOverTitle(String category) {
+    return '$category : budget atteint';
+  }
+
+  @override
+  String budgetAlertBody(String spent, String limit, int percent, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours restants',
+      one: 'dernier jour du mois',
+    );
+    return '$spent dépensés sur $limit ($percent %) · $_temp0';
+  }
+
+  @override
+  String budgetAlertBodyHidden(int percent, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours restants',
+      one: 'dernier jour du mois',
+    );
+    return '$percent % utilisé · $_temp0';
+  }
+
+  @override
+  String get budgetDigestTitle => 'Votre budget aujourd’hui';
+
+  @override
+  String get budgetAlertsTitle => 'Alertes à 80 % et 100 %';
+
+  @override
+  String get budgetAlertsHint => 'Une fois par catégorie et par mois';
+
+  @override
+  String get budgetDigestSetting => 'Résumé quotidien';
+
+  @override
+  String get budgetDigestHint =>
+      'Dépensé, limite et jours restants, à l’heure choisie';
+
+  @override
+  String budgetDigestTime(String time) {
+    return 'Chaque jour à $time';
+  }
+
+  @override
+  String get helpBudgetStep4Title => 'Alertes et résumé quotidien';
+
+  @override
+  String get helpBudgetStep4Body =>
+      'Qima vous prévient une fois quand une catégorie atteint 80 % de son budget, et une fois à 100 %. Un résumé quotidien peut arriver à l’heure choisie. Les montants sont masqués si vous cachez les soldes.';
+
+  @override
+  String get loanFinanced => 'Montant financé';
+
+  @override
+  String get loanFinancedHelp =>
+      'Le prix de ce que le prêt a financé, hors intérêts, assurance ou frais';
+
+  @override
+  String get loanCheckTitle => 'Contrôle du prêt';
+
+  @override
+  String get loanBorrowed => 'Emprunté';
+
+  @override
+  String get loanCharges => 'Frais dans Qima';
+
+  @override
+  String get loanPrincipalPaid => 'Remboursé sur le capital';
+
+  @override
+  String get loanProfitPaid => 'Intérêts payés';
+
+  @override
+  String get loanShouldBeLeft => 'Devrait rester';
+
+  @override
+  String loanLenderLeft(String date) {
+    return 'Restant selon le prêteur ($date)';
+  }
+
+  @override
+  String get loanBookLeft => 'Restant dans Qima';
+
+  @override
+  String get loanExcess => 'Inexpliqué';
+
+  @override
+  String loanExcessBody(String amount) {
+    return 'Le prêt contient $amount de plus que ce qu’expliquent le montant financé et vos paiements. Cela peut être une assurance ou des frais inclus.';
+  }
+
+  @override
+  String get loanCountCost => 'Le compter comme un coût';
+
+  @override
+  String get loanPartOfLoan => 'Il faisait partie du prêt';
+
+  @override
+  String get loanAddFinanced =>
+      'Ajoutez le montant financé pour contrôler ce prêt';
+
+  @override
+  String get loanCostCategory => 'Quel type de coût ?';
+
+  @override
+  String get loanSettled => 'Enregistré. Le prêt est maintenant cohérent.';
+
+  @override
+  String loanReview(String name, String amount) {
+    return '$name : $amount inexpliqués';
+  }
+
+  @override
+  String get helpAccountsStep6Title => 'Contrôler un prêt';
+
+  @override
+  String get helpAccountsStep6Body =>
+      'Indiquez le montant financé d’un prêt. Qima le compare au capital remboursé et au restant, et vous interroge sur tout surplus, comme une assurance incluse.';
 }

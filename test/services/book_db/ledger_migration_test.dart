@@ -266,7 +266,9 @@ void main() {
 
       expect(cloud.written.toSet(), {LedgerNames.entries, LedgerNames.accounts, LedgerNames.recurring, LedgerNames.settings});
       expect(cloud.values.keys.toSet().intersection({for (final c in LedgerNames.collections) c.$1}), isEmpty);
-      for (final key in BookStore.cloudKeys) {
+      // The checked balances are born in the ledger format: nothing to move, so nothing written.
+      expect(cloud.values.containsKey(BookStore.snapshotsKey), isFalse);
+      for (final key in BookStore.cloudKeys.where((k) => k != BookStore.snapshotsKey)) {
         final envelope = jsonDecode(cloud.values[key]!) as Map<String, dynamic>;
         expect((envelope['v'], envelope['z']), (1, 'gzip'));
       }

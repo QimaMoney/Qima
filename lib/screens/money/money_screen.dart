@@ -98,15 +98,15 @@ class _MoneyScreenState extends State<MoneyScreen> {
         ));
         sections.add(const SizedBox(height: DS.spaceMD));
 
-        // Imported entries nothing could place, waiting for a category.
-        final toCategorize = ToCategorizeScreen.count(state);
-        if (toCategorize > 0) {
+        // What imports left Qima unsure of: a category, a payee, a direction.
+        final asked = AskMeScreen.count(state);
+        if (asked > 0) {
           sections.add(MoneySection(children: [
             MoneyRow(
-              key: const ValueKey('toCategorize'),
-              icon: Icons.label_off_outlined,
-              title: l10n.toCategorizeCount(toCategorize),
-              onTap: () => ToCategorizeScreen.open(context),
+              key: const ValueKey('askMe'),
+              icon: Icons.help_center_outlined,
+              title: l10n.askMeCount(asked),
+              onTap: () => AskMeScreen.open(context),
             ),
           ]));
         }

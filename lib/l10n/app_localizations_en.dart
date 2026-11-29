@@ -5888,4 +5888,591 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpAssetDetailStep9Body =>
       'Saudi and Egyptian holidays follow the moon and are announced late. On a day that may be one, Qima says \"May be closed (holiday)\" and switches to \"open\" as soon as the market is seen trading.';
+
+  @override
+  String get rulesTitle => 'Rules';
+
+  @override
+  String rulesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rules',
+      one: '1 rule',
+      zero: 'Names, categories and business, by merchant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rulesEmpty => 'No rules yet';
+
+  @override
+  String get rulesEmptyBody =>
+      'Rename or recategorize a transaction and choose Always do this. Qima keeps the rule here and uses it on every import.';
+
+  @override
+  String get ruleNew => 'New rule';
+
+  @override
+  String get ruleEditTitle => 'Rule';
+
+  @override
+  String get ruleWhen => 'When';
+
+  @override
+  String get ruleThen => 'Then';
+
+  @override
+  String get ruleFieldMerchant => 'Merchant name has';
+
+  @override
+  String get ruleFieldDescriptor => 'Bank’s text has';
+
+  @override
+  String get ruleFieldBeneficiary => 'Transfer beneficiary has';
+
+  @override
+  String get ruleFieldAccountSuffix => 'Account, IBAN or card ends in';
+
+  @override
+  String get ruleFieldNote => 'Note has';
+
+  @override
+  String get rulePattern => 'Words to look for (Arabic or English)';
+
+  @override
+  String get rulePatternDigits => 'Last digits';
+
+  @override
+  String get ruleEitherWay => 'In or out';
+
+  @override
+  String get ruleShowAsLabel => 'Show as';
+
+  @override
+  String get ruleShowAsHint => 'Leave empty to keep the bank’s name';
+
+  @override
+  String ruleShownAs(String name) {
+    return 'Shown as $name';
+  }
+
+  @override
+  String get ruleKeepCategory => 'Keep the category';
+
+  @override
+  String get ruleLeaveAsIs => 'Leave';
+
+  @override
+  String get entryPersonal => 'Personal';
+
+  @override
+  String get entryBusiness => 'Business';
+
+  @override
+  String get entryBusinessHint => 'Spent or earned for your business';
+
+  @override
+  String ruleMatchesExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions in your book match',
+      one: '1 transaction in your book matches',
+      zero: 'Nothing in your book matches yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ruleApplyExisting => 'Change them too (you’ll check them first)';
+
+  @override
+  String get ruleDeleteTitle => 'Delete rule';
+
+  @override
+  String get ruleDeleteMessage =>
+      'Qima stops using this rule. Transactions it already changed stay as they are.';
+
+  @override
+  String get ruleOffer => 'Changed. Do the same for every transaction like it?';
+
+  @override
+  String get ruleAlwaysDoThis => 'Always do this';
+
+  @override
+  String get importAlwaysHint =>
+      'Use this name and category for this merchant from now on';
+
+  @override
+  String get rulePreviewTitle => 'Check the changes';
+
+  @override
+  String get rulePreviewEmpty => 'Nothing to change';
+
+  @override
+  String get rulePreviewEmptyBody =>
+      'Every matching transaction already looks like this.';
+
+  @override
+  String rulePreviewApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Change $count transactions',
+      one: 'Change 1 transaction',
+      zero: 'Change nothing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rulePreviewDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions changed',
+      one: '1 transaction changed',
+      zero: 'Nothing changed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String entryOriginal(String text) {
+    return 'Bank’s text: $text';
+  }
+
+  @override
+  String get entryNameAndCategory => 'Name and category';
+
+  @override
+  String get entryRename => 'Rename';
+
+  @override
+  String get entryChangeCategory => 'Change category';
+
+  @override
+  String get helpRulesSummary =>
+      'Teach Qima what a merchant is: the name to show, its category, and whether it is business.';
+
+  @override
+  String get helpRulesStep1Title => 'Change it once';
+
+  @override
+  String get helpRulesStep1Body =>
+      'Rename a transaction or change its category, then tap Always do this.';
+
+  @override
+  String get helpRulesStep2Title => 'What it matches';
+
+  @override
+  String get helpRulesStep2Body =>
+      'The merchant, the bank’s text, a transfer’s beneficiary, the last digits of an IBAN or account, or the note. Arabic and English both work.';
+
+  @override
+  String get helpRulesStep3Title => 'Old transactions too';
+
+  @override
+  String get helpRulesStep3Body =>
+      'Qima shows what a rule would change in your book, and changes only what you leave ticked.';
+
+  @override
+  String get helpRulesStep4Title => 'The bank’s name stays';
+
+  @override
+  String get helpRulesStep4Body =>
+      'A merchant shown under your name keeps the bank’s text next to it, so you remember the mapping.';
+
+  @override
+  String get askMeTitle => 'Ask me';
+
+  @override
+  String askMeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count questions about your imports',
+      one: '1 question about your imports',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get askMeEmpty => 'Nothing to ask';
+
+  @override
+  String get askMeEmptyBody =>
+      'When an import leaves Qima unsure what something is, it asks here.';
+
+  @override
+  String get askRemember => 'Remember my answers';
+
+  @override
+  String get askRememberHint =>
+      'Each answer becomes a rule, used on the next import';
+
+  @override
+  String askMerchant(String name) {
+    return 'What was $name?';
+  }
+
+  @override
+  String get askTransferOut => 'What was this transfer for?';
+
+  @override
+  String get askTransferIn => 'What was this money for?';
+
+  @override
+  String get askDirection => 'Did this money come in or go out?';
+
+  @override
+  String askDate(String date) {
+    return 'Did this happen on $date?';
+  }
+
+  @override
+  String get askReading => 'Is this a real transaction?';
+
+  @override
+  String get askMoreCategories => 'Other…';
+
+  @override
+  String get askToMyAccount => 'To my account…';
+
+  @override
+  String get askFromMyAccount => 'From my account…';
+
+  @override
+  String get askYes => 'Yes';
+
+  @override
+  String get askChangeDate => 'Another day';
+
+  @override
+  String get askKeep => 'Keep it';
+
+  @override
+  String get askDelete => 'Delete it';
+
+  @override
+  String askMoreEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'and $count more',
+      one: 'and 1 more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get helpAskMeSummary =>
+      'The questions an import left: a merchant Qima doesn’t know, a transfer with no name, a direction or date it guessed.';
+
+  @override
+  String get helpAskMeStep1Title => 'One question each';
+
+  @override
+  String get helpAskMeStep1Body =>
+      'Entries from the same merchant come together, so one answer sorts them all.';
+
+  @override
+  String get helpAskMeStep2Title => 'Tap an answer';
+
+  @override
+  String get helpAskMeStep2Body =>
+      'Your most used categories are one tap away. A transfer can also go to one of your own accounts.';
+
+  @override
+  String get helpAskMeStep3Title => 'Remember the answer';
+
+  @override
+  String get helpAskMeStep3Body =>
+      'Turn on Remember my answers and each one becomes a rule, so the next import doesn’t ask again.';
+
+  @override
+  String get reconcileTitle => 'Balance checks';
+
+  @override
+  String get reconcileAdd => 'Add the bank’s balance';
+
+  @override
+  String get reconcileEmpty => 'No balance checked yet';
+
+  @override
+  String get reconcileEmptyBody =>
+      'Add the balance your bank’s app or statement shows. Qima works out what it expected that day and explains any difference.';
+
+  @override
+  String get reconcileSourceManual => 'Typed in';
+
+  @override
+  String get reconcileSourceScreenshot => 'Screenshot';
+
+  @override
+  String get reconcileSourceStatement => 'Statement';
+
+  @override
+  String reconcileOn(String date, String source) {
+    return '$date · $source';
+  }
+
+  @override
+  String reconcileStart(String date) {
+    return 'Statement closing, $date';
+  }
+
+  @override
+  String get reconcileOpening => 'Opening balance';
+
+  @override
+  String get reconcileCharges => 'Charges since';
+
+  @override
+  String get reconcilePayments => 'Payments and refunds since';
+
+  @override
+  String get reconcileMoneyIn => 'Money in since';
+
+  @override
+  String get reconcileMoneyOut => 'Money out since';
+
+  @override
+  String get reconcilePending => 'Pending holds';
+
+  @override
+  String get reconcileExpected => 'Qima expects';
+
+  @override
+  String get reconcileBankShows => 'The bank shows';
+
+  @override
+  String get reconcileGap => 'Difference';
+
+  @override
+  String get reconcileStatusResolved => 'Resolved';
+
+  @override
+  String get reconcileStatusExplained => 'Explained, not confirmed';
+
+  @override
+  String get reconcileStatusOpen => 'Open';
+
+  @override
+  String get reconcileLikely => 'Likely explanation';
+
+  @override
+  String get reconcileSmall => 'A small difference, likely rounding.';
+
+  @override
+  String get reconcileReasonPending => 'Pending; the bank may not count it yet';
+
+  @override
+  String get reconcileReasonNotPosted => 'Posts after this day';
+
+  @override
+  String get reconcileReasonEarly =>
+      'Dated just after; the bank may already show it';
+
+  @override
+  String get reconcileReasonFee => 'A fee the bank may not have charged yet';
+
+  @override
+  String get reconcileReasonFxFee => 'Foreign currency fee, billed apart';
+
+  @override
+  String get reconcileReasonRefund => 'Money back not credited yet';
+
+  @override
+  String reconcileLeft(String amount) {
+    return '$amount still unexplained';
+  }
+
+  @override
+  String get reconcileConfirm => 'That’s it';
+
+  @override
+  String get reconcileBook => 'Book the difference';
+
+  @override
+  String get reconcileBookedNote =>
+      'The difference is booked, so the book matches the bank.';
+
+  @override
+  String get reconcileBookedEntry => 'See what was booked';
+
+  @override
+  String get reconcileReopen => 'Open again';
+
+  @override
+  String get reconcileHistory => 'History';
+
+  @override
+  String get reconcileDelete => 'Delete this check';
+
+  @override
+  String get reconcileDeleteMessage =>
+      'Only the balance you added goes; nothing booked is changed.';
+
+  @override
+  String get helpReconcileSummary =>
+      'Check an account against the balance your bank shows, and see what explains any difference.';
+
+  @override
+  String get helpReconcileStep1Title => 'Add the bank’s balance';
+
+  @override
+  String get helpReconcileStep1Body =>
+      'Type it in, or import a statement or screenshot: its closing balance is kept here on its own.';
+
+  @override
+  String get helpReconcileStep2Title => 'What Qima expects';
+
+  @override
+  String get helpReconcileStep2Body =>
+      'The last statement’s closing, plus what was posted since, less payments and refunds, plus pending holds.';
+
+  @override
+  String get helpReconcileStep3Title => 'The likely explanation';
+
+  @override
+  String get helpReconcileStep3Body =>
+      'Qima looks for the fewest pending or unposted items, fees, foreign currency fees and refunds that add up to the difference.';
+
+  @override
+  String get helpReconcileStep4Title => 'Settle it';
+
+  @override
+  String get helpReconcileStep4Body =>
+      'Confirm the explanation, or book the difference as a transaction or a changed opening balance. Each check stays in the history.';
+
+  @override
+  String budgetAlertNearTitle(String category, int percent) {
+    return '$category: $percent% of the budget used';
+  }
+
+  @override
+  String budgetAlertOverTitle(String category) {
+    return '$category: budget reached';
+  }
+
+  @override
+  String budgetAlertBody(String spent, String limit, int percent, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left',
+      one: 'last day of the month',
+    );
+    return '$spent of $limit spent ($percent%) · $_temp0';
+  }
+
+  @override
+  String budgetAlertBodyHidden(int percent, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left',
+      one: 'last day of the month',
+    );
+    return '$percent% used · $_temp0';
+  }
+
+  @override
+  String get budgetDigestTitle => 'Your budget today';
+
+  @override
+  String get budgetAlertsTitle => 'Alerts at 80% and 100%';
+
+  @override
+  String get budgetAlertsHint => 'Once per category each month';
+
+  @override
+  String get budgetDigestSetting => 'Daily summary';
+
+  @override
+  String get budgetDigestHint =>
+      'Spent, limit and days left, at a time you pick';
+
+  @override
+  String budgetDigestTime(String time) {
+    return 'Every day at $time';
+  }
+
+  @override
+  String get helpBudgetStep4Title => 'Alerts and a daily summary';
+
+  @override
+  String get helpBudgetStep4Body =>
+      'Qima tells you once when a category reaches 80% of its budget and once at 100%. A daily summary can come at a time you pick. Amounts are left out when you hide balances.';
+
+  @override
+  String get loanFinanced => 'Amount financed';
+
+  @override
+  String get loanFinancedHelp =>
+      'The price the loan paid for, before profit, insurance or fees';
+
+  @override
+  String get loanCheckTitle => 'Loan check';
+
+  @override
+  String get loanBorrowed => 'Borrowed';
+
+  @override
+  String get loanCharges => 'Charges in Qima';
+
+  @override
+  String get loanPrincipalPaid => 'Paid toward the principal';
+
+  @override
+  String get loanProfitPaid => 'Profit paid';
+
+  @override
+  String get loanShouldBeLeft => 'Should be left';
+
+  @override
+  String loanLenderLeft(String date) {
+    return 'The lender says is left ($date)';
+  }
+
+  @override
+  String get loanBookLeft => 'Left in Qima';
+
+  @override
+  String get loanExcess => 'Unexplained';
+
+  @override
+  String loanExcessBody(String amount) {
+    return 'The loan holds $amount more than the amount financed and your payments explain. It may be insurance or a fee bundled into it.';
+  }
+
+  @override
+  String get loanCountCost => 'Count it as a cost';
+
+  @override
+  String get loanPartOfLoan => 'It was part of the loan';
+
+  @override
+  String get loanAddFinanced => 'Add the amount financed to check this loan';
+
+  @override
+  String get loanCostCategory => 'Which kind of cost?';
+
+  @override
+  String get loanSettled => 'Booked. The loan now adds up.';
+
+  @override
+  String loanReview(String name, String amount) {
+    return '$name: $amount unexplained';
+  }
+
+  @override
+  String get helpAccountsStep6Title => 'Check a loan';
+
+  @override
+  String get helpAccountsStep6Body =>
+      'Give a loan the amount financed. Qima compares it with what you paid toward the principal and what is left, and asks about anything more, such as bundled insurance.';
 }

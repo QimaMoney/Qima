@@ -36,6 +36,9 @@ import 'package:qima/theme/price_chart.dart';
 import 'package:qima/theme/strings.dart';
 import 'package:qima/screens/money/bank_messages_screen.dart';
 import 'package:qima/screens/money/categorize_screen.dart';
+import 'package:qima/screens/money/reconcile_screen.dart';
+import 'package:qima/screens/money/rules_screens.dart';
+import 'package:qima/models/reconciliation.dart';
 import 'package:qima/screens/money/entry_detail_screen.dart';
 import 'package:qima/screens/money/entry_editor_screen.dart';
 import 'package:qima/screens/money/home_screen.dart';
@@ -175,7 +178,7 @@ void main() {
     final wallet = acct('wallet', 'Wallet', AccountType.cash);
     final cib = acct('cib', 'CIB', AccountType.debit, ccy: 'EGP');
     final visa = acct('visa', 'Visa Signature', AccountType.credit, side: AccountSide.owe).copyWith(creditLimit: sar(20000));
-    final loan = acct('loan', 'Car loan', AccountType.loan, side: AccountSide.owe);
+    final loan = acct('loan', 'Car loan', AccountType.loan, side: AccountSide.owe).copyWith(cost: sar(60000));
     final car = acct('car', 'Toyota Camry 2023', AccountType.asset).copyWith(assetKind: AssetKind.vehicle, securedLoanId: 'loan', cost: sar(120000), boughtOn: DateTime(2023, 3, 1));
     final land = acct('land', 'Land in Al Qassim', AccountType.asset).copyWith(assetKind: AssetKind.property, heldForSale: true);
     await money.addAccount(rajhi, opening: sar(22020.35), openedOn: DateTime(today.year, today.month - 2));
@@ -198,6 +201,8 @@ void main() {
     await money.saveEntry(b.loanPayment(rajhi, loan, principal: sar(1800), profit: sar(240), date: today));
     await money.saveRecurring(RecurringPayment(id: 'rent', name: 'Rent', amount: sar(3500), fromAccountId: 'rajhi', categoryId: 'category.home', dayOfMonth: 27));
     await money.setBudget('category.dining', sar(1200));
+    await money.saveSnapshot(BalanceSnapshot(id: 'visa-st', accountId: 'visa', date: today.subtract(const Duration(days: 40)), amount: sar(2000), source: SnapshotSource.statement));
+    await money.saveSnapshot(BalanceSnapshot(id: 'visa-now', accountId: 'visa', date: today, amount: sar(1975)));
     await money.setBudget('category.groceries', sar(2500));
     await money.setFeatures(MoneyFeature.values.toSet());
     await importer.addFiles([
@@ -243,6 +248,7 @@ void main() {
       'bank account': () => const AccountDetailScreen(accountId: 'rajhi'),
       'card': () => const AccountDetailScreen(accountId: 'visa'),
       'loan': () => const AccountDetailScreen(accountId: 'loan'),
+      'edit loan': () => AccountEditorScreen(existing: s.book.accounts['loan']),
       'features': () => const FeaturesScreen(),
       'assets': () => const AssetsScreen(),
       'add asset': () => const AssetEditorScreen(),
@@ -262,6 +268,10 @@ void main() {
       'import review': () => const ImportReviewScreen(),
       for (final k in EntryKind.values) 'editor ${k.name}': () => EntryEditorScreen(kind: k),
       'edit spend': () => EntryEditorScreen(kind: EntryKind.spend, existing: spend),
+      'ask me': () => const AskMeScreen(),
+      'rules': () => const RulesScreen(),
+      'balance checks': () => const ReconcileScreen(accountId: 'visa'),
+      'no balance checks': () => const ReconcileScreen(accountId: 'rajhi'),
       'holding buy': () => TransactionEditorScreen(instrument: InstrumentCatalog.instrument('metal.XAU')!, defaultCurrency: 'SAR'),
     };
   }
@@ -1258,7 +1268,7 @@ void main() {
     });
   });
 
-  testWidgets('to categorize: one pick sorts a merchant\'s entries, is remembered, and can be forgotten', (tester) async {
+  testWidgets('ask me: one answer sorts a merchant\'s entries and, when asked to, is kept as a rule', (tester) async {
     await tester.runAsync(seed);
     size(tester, const Size(390, 2400));
     final l10n = await AppLocalizations.delegate.load(const Locale('en'));
@@ -1271,38 +1281,33 @@ void main() {
 
     await tester.pumpWidget(wrap(const MoneyScreen(), const Locale('en')));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text(l10n.toCategorizeCount(2)), findsOneWidget);
+    // Both entries from the gym are one question.
+    expect(find.text(l10n.askMeCount(1)), findsOneWidget);
 
-    await tester.pumpWidget(wrap(const ToCategorizeScreen(), const Locale('en')));
+    await tester.pumpWidget(wrap(const AskMeScreen(), const Locale('en')));
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text(l10n.importCategory));
+    expect(find.text(l10n.askMerchant('FT26AA02 - PayeeName Gym Club')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('askMeRemember')));
+    await tester.pump();
+    for (var i = 0; i < 40 && !money.state.settings.askMeRemembers; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump();
+    }
+    await tester.tap(find.byKey(const ValueKey('ask-merchant:out:gym club-more')));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.catHealth));
     await tester.pumpAndSettle();
     // The save started from the tap: let its storage finish between frames.
-    for (var i = 0; i < 40 && money.state.uncategorized.isNotEmpty; i++) {
+    for (var i = 0; i < 40 && (money.state.uncategorized.isNotEmpty || money.state.settings.merchantRules.isEmpty); i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pump();
     }
     await tester.pumpAndSettle();
     expect(money.state.uncategorized, isEmpty);
-    expect(money.state.settings.categoryRules, {'out:gym club': 'category.health'});
-    expect(find.text(l10n.toCategorizeEmpty), findsOneWidget);
-
-    await tester.pumpWidget(wrap(const CategoriesScreen(), const Locale('en')));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text(l10n.categoriesLearned), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('rule:out:gym club')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.categoriesForget));
-    await tester.pumpAndSettle();
-    // The save started from the tap: let its storage finish between frames.
-    for (var i = 0; i < 40 && money.state.settings.categoryRules.isNotEmpty; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-      await tester.pump();
-    }
-    await tester.pumpAndSettle();
-    expect(money.state.settings.categoryRules, isEmpty);
+    final rule = money.state.settings.merchantRules.single;
+    expect(rule.pattern, 'gym club');
+    expect(rule.categoryId, 'category.health');
+    expect(find.text(l10n.askMeEmpty), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

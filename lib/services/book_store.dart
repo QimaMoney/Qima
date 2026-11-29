@@ -2,6 +2,7 @@ import '../models/book_account.dart';
 import '../models/book_entry.dart';
 import '../models/default_categories.dart';
 import '../models/money_settings.dart';
+import '../models/reconciliation.dart';
 import '../models/legacy_collapse.dart';
 import '../models/syncable.dart';
 import 'book_db/ledger_plan.dart';
@@ -33,13 +34,17 @@ class BookStore {
   static const String entriesKey = LedgerNames.entries;
   static const String recurringKey = LedgerNames.recurring;
   static const String settingsKey = LedgerNames.settings;
+  static const String snapshotsKey = LedgerNames.snapshots;
 
-  static const List<String> cloudKeys = [accountsKey, entriesKey, recurringKey, settingsKey];
+  static const List<String> cloudKeys = [accountsKey, entriesKey, recurringKey, settingsKey, snapshotsKey];
 
   final SyncedStore<BookAccount> accounts;
   final SyncedStore<BookEntry> entries;
   final SyncedStore<RecurringPayment> recurring;
   final SyncedStore<MoneySettings> settings;
+
+  /// Balances the bank showed, kept to check the book against.
+  final SyncedStore<BalanceSnapshot> snapshots;
 
   /// How the book is synced. Key-value storage, as always, unless whoever
   /// builds the store chooses otherwise.
@@ -63,15 +68,19 @@ class BookStore {
           tombstoneTTL: null,
         ),
         recurring = _store(recurringKey, LedgerNames.recurringFile, LedgerNames.legacyRecurringFile, RecurringPayment.fromJson, cloud),
-        settings = _store(settingsKey, LedgerNames.settingsFile, LedgerNames.legacySettingsFile, MoneySettings.fromJson, cloud);
+        settings = _store(settingsKey, LedgerNames.settingsFile, LedgerNames.legacySettingsFile, MoneySettings.fromJson, cloud),
+        // New with the ledger format: no earlier file to import, so the
+        // current file name stands for both.
+        snapshots = _store(snapshotsKey, LedgerNames.snapshotsFile, LedgerNames.snapshotsFile, BalanceSnapshot.fromJson, cloud);
 
-  /// Told after every change made through the four stores, see
+  /// Told after every change made through the five stores, see
   /// [SyncedStore.onSaved].
   set onSaved(void Function()? listener) {
     accounts.onSaved = listener;
     entries.onSaved = listener;
     recurring.onSaved = listener;
     settings.onSaved = listener;
+    snapshots.onSaved = listener;
   }
 
   /// A collection kept as documents. [legacyFile] is the JSON file earlier

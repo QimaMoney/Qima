@@ -12,7 +12,9 @@ import 'package:qima/models/holding.dart';
 import 'package:qima/models/holding_entry_codec.dart';
 import 'package:qima/models/holding_transaction.dart';
 import 'package:qima/models/legacy_collapse.dart';
+import 'package:qima/models/merchant_rule.dart';
 import 'package:qima/models/money_settings.dart';
+import 'package:qima/models/reconciliation.dart';
 import 'package:qima/models/syncable.dart';
 import 'package:qima/models/watch_card.dart';
 import 'package:qima/models/zakat.dart';
@@ -345,7 +347,19 @@ void main() {
           .copyWith(legacy: LegacyProvenance(trade: DateTime.utc(2026, 4, 1), cash: DateTime.utc(2026, 4, 2)));
       await book.entries.importRecords([Record<BookEntry>(item: migrated, order: 9, updatedAt: DateTime.utc(2026, 4, 2))], replace: false);
       await book.recurring.upsert(RecurringPayment(id: 'r1', name: 'Gym', amount: 20000, fromAccountId: 'bank', categoryId: 'category.health', start: DateTime(2026, 3, 1)));
-      await book.settings.upsert(const MoneySettings(budgets: {'category.dining': 60000}, budgetCurrency: 'USD'));
+      await book.settings.upsert(const MoneySettings(
+        budgets: {'category.dining': 60000},
+        budgetCurrency: 'USD',
+        askMeRemembers: true,
+        budgetAlerts: false,
+        budgetDigestAt: 20 * 60 + 30,
+        merchantRules: [MerchantRule(id: 'rule1', field: RuleField.merchant, pattern: 'gym', displayName: 'Gym', categoryId: 'category.health', business: true)],
+      ));
+      // A flag and a doubt of the import review ride in the entry's own record.
+      await book.entries.upsert(coffee.copyWith(business: true, doubts: const {EntryDoubt.payee}));
+      await book.snapshots.upsert(BalanceSnapshot(id: 'snap1', accountId: 'bank', date: DateTime(2026, 4, 2), amount: 123450, source: SnapshotSource.statement, resolution: SnapshotResolution.booked, bookedEntryId: 'coffee'));
+      await book.snapshots.upsert(BalanceSnapshot(id: 'snap2', accountId: 'bank', date: DateTime(2026, 4, 9), amount: 100000));
+      await book.snapshots.delete('snap2');
       return service;
     }
 
@@ -357,7 +371,7 @@ void main() {
       final payload = file['payload'] as Map<String, dynamic>;
       expect(payload.keys.toSet(), {'watchcards', 'customInstruments', 'alerts', 'settings', 'book'});
       final book = payload['book'] as Map<String, dynamic>;
-      expect(book.keys.toSet(), {'accounts', 'entries', 'recurring', 'settings'});
+      expect(book.keys.toSet(), {'accounts', 'entries', 'recurring', 'settings', 'snapshots'});
 
       final exported = await service.bookStore.entries.exportRecords();
       expect(book['entries'], [for (final r in exported) r.toJson()]);
@@ -394,10 +408,11 @@ void main() {
           'entries': await s.bookStore.entries.exportRecords(),
           'recurring': await s.bookStore.recurring.exportRecords(),
           'settings': await s.bookStore.settings.exportRecords(),
+          'snapshots': await s.bookStore.snapshots.exportRecords(),
         };
 
     for (final mode in BackupImportMode.values) {
-      test('export, wipe, restore ($mode) gives the same records in the four stores', () async {
+      test('export, wipe, restore ($mode) gives the same records in the five stores', () async {
         final source = await populated();
         // Through the file, as a person would. (Building it seeds the default
         // categories, so the records to compare are read after.)
@@ -427,8 +442,51 @@ void main() {
         expect(HoldingEntryCodec.cashLegOf(entries['t2']!.item), isNull);
         expect(HoldingEntryCodec.cashLegOf(entries['t3']!.item)?.currency, 'EUR');
         expect(entries['t3']!.item.lines.first.currency, 'EUR');
+
+        // What the rules port added survives the file: the rules and the Ask me
+        // switch in the settings, the business flag and doubt on the entry, and
+        // the checked balances (a deleted one as its tombstone).
+        final settings = (restored.$1['settings']!.single as Record<MoneySettings>).item;
+        expect(settings.merchantRules.single.displayName, 'Gym');
+        expect(settings.merchantRules.single.business, isTrue);
+        expect(settings.askMeRemembers, isTrue);
+        expect((settings.budgetAlerts, settings.budgetDigestAt), (false, 20 * 60 + 30));
+        expect(entries['coffee']!.item.business, isTrue);
+        expect(entries['coffee']!.item.doubts, {EntryDoubt.payee});
+        final snapshots = {for (final r in restored.$1['snapshots']!) r.item.id: r as Record<BalanceSnapshot>};
+        expect(snapshots.keys.toSet(), {'snap1', 'snap2'});
+        expect(snapshots['snap1']!.item.amount, 123450);
+        expect(snapshots['snap1']!.item.resolution, SnapshotResolution.booked);
+        expect(snapshots['snap1']!.item.bookedEntryId, 'coffee');
+        expect(snapshots['snap2']!.deleted, isTrue);
       });
     }
+
+    test('a file from before checked balances says nothing about them: a replace keeps the ones here, a merge adds none', () async {
+      final json = await (await populated()).buildJson();
+      final old = jsonDecode(json) as Map<String, dynamic>;
+      ((old['payload'] as Map<String, dynamic>)['book'] as Map<String, dynamic>).remove('snapshots');
+      for (final mode in BackupImportMode.values) {
+        await withSeparateLocalStore(tempDir, () async {
+          final target = await makeService();
+          await target.bookStore.snapshots.upsert(BalanceSnapshot(id: 'mine', accountId: 'bank', date: DateTime(2026, 5, 1), amount: 5000));
+          final preview = await target.preview(target.parseEnvelope(jsonEncode(old)));
+          await target.import(preview.payload, mode: mode);
+          expect((await target.bookStore.snapshots.load()).map((s) => s.id), ['mine'], reason: '$mode');
+        });
+      }
+    });
+
+    test('a replace from a file with checked balances takes the file\'s and drops the ones it lacks', () async {
+      final json = await (await populated()).buildJson();
+      await withSeparateLocalStore(tempDir, () async {
+        final target = await makeService();
+        await target.bookStore.snapshots.upsert(BalanceSnapshot(id: 'mine', accountId: 'bank', date: DateTime(2026, 5, 1), amount: 5000));
+        final preview = await target.preview(target.parseEnvelope(json));
+        await target.import(preview.payload, mode: BackupImportMode.replace);
+        expect((await target.bookStore.snapshots.load()).map((s) => s.id), ['snap1']);
+      });
+    });
 
     test('the preview of your own file changes nothing, in either mode', () async {
       final service = await populated();
