@@ -691,7 +691,7 @@ void main() {
       expect(remote.snapshots[newer], fromALaterBuild());
     });
 
-    test('a batch that is damaged, has a record this build cannot read, or names a collection it does not have is reported and waits', () async {
+    test('a batch that is damaged, or has a record this build cannot read is reported as unreadable and waits', () async {
       await a.putEntry(rec(spend('s1', 100), 1));
       await a.engine.sync();
       final ref = batchesOf('a').single;
@@ -702,7 +702,6 @@ void main() {
         'another batch under this name': SyncBatch(const SyncBatchRef(writer: 'w', device: 'a', prev: 7, last: 9), const []).body,
         'another part under this name': SyncBatch(ref.partAt(2), const []).body,
         'a record without an item': SyncBatch(ref, [const SyncOp(BookStore.entriesKey, {'order': 0, 'updatedAt': '2026-05-01T10:00:00.000Z'})]).body,
-        'an unknown collection': SyncBatch(ref, [SyncOp('ledger.budgets', rec(spend('x', 1), 1).toJson())]).body,
       };
       for (final MapEntry(key: what, value: body) in bodies.entries) {
         remote.batches[ref] = body;
@@ -713,6 +712,15 @@ void main() {
         expect(await b.storedEntries(), isEmpty, reason: what);
         expect(await b.meta('sync.in.main'), isNull, reason: what);
       }
+      // A collection this build does not have came from a later build: that is
+      // a newer version to update to, not damage.
+      remote.batches[ref] = SyncBatch(ref, [SyncOp('ledger.budgets', rec(spend('x', 1), 1).toJson())]).body;
+      final later = await b.engine.pull();
+      expect(later.problems.single.kind, SyncProblemKind.newerVersion);
+      expect(later.needsUpdate, isTrue);
+      expect(later.waiting, [ref]);
+      expect(await b.storedEntries(), isEmpty);
+      expect(await b.meta('sync.in.main'), isNull);
       remote.batches[ref] = real;
       expect((await b.engine.pull()).applied, 1);
     });

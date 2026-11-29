@@ -308,6 +308,10 @@ class SyncEngine implements BookChangeLog {
   /// About how much JSON goes into one body, see [SyncWire.partBytes].
   final int partBytes;
 
+  /// The newest wire format this engine reads. Always [SyncWire.version] in
+  /// the app; a test of an earlier build passes the one that build had.
+  final int readsFormat;
+
   /// The name of this run of the engine in what it stores, see
   /// [SyncBatchRef.writer]: made anew for every engine, so that no two runs,
   /// on this database or on a copy of it, share one.
@@ -326,6 +330,7 @@ class SyncEngine implements BookChangeLog {
     required this.transport,
     required this.collections,
     this.partBytes = SyncWire.partBytes,
+    this.readsFormat = SyncWire.version,
     String? writer,
     Future<BookDatabase> Function()? database,
   })  : writer = writer ?? _random(4),
@@ -670,7 +675,8 @@ class SyncEngine implements BookChangeLog {
   }
 
   /// The records of [ops] by collection, read. A collection this build does
-  /// not have makes the whole body unreadable, like a record it cannot read.
+  /// not have is [SyncNewerVersion]: it came from a later build, and nothing
+  /// of the body is taken. A record it cannot read makes the body unreadable.
   List<SyncIncoming> _parts(List<SyncOp> ops) {
     final grouped = <String, List<Map<String, dynamic>>>{};
     for (final op in ops) {
@@ -678,7 +684,7 @@ class SyncEngine implements BookChangeLog {
     }
     return [
       for (final collection in grouped.keys)
-        collections.firstWhere((c) => c.name == collection, orElse: () => throw FormatException('a collection this build does not have: $collection')).read(grouped[collection]!),
+        collections.firstWhere((c) => c.name == collection, orElse: () => throw SyncNewerVersion(readsFormat + 1, what: 'a collection this build does not have: $collection')).read(grouped[collection]!),
     ];
   }
 
@@ -703,7 +709,7 @@ class SyncEngine implements BookChangeLog {
       if (body == null) return null;
       final List<SyncIncoming> incoming;
       try {
-        incoming = _parts(SyncBatch.read(ref, body).ops);
+        incoming = _parts(SyncBatch.read(ref, body, reads: readsFormat).ops);
       } on SyncNewerVersion catch (e) {
         problems.add(SyncProblem(SyncProblemKind.newerVersion, 'batch $ref: $e'));
         return null;
@@ -755,7 +761,7 @@ class SyncEngine implements BookChangeLog {
       if (body == null) return taken;
       final List<SyncIncoming> incoming;
       try {
-        final snapshot = SyncSnapshot.read(ref, body);
+        final snapshot = SyncSnapshot.read(ref, body, reads: readsFormat);
         if (covers != null && !_sameCovers(covers, snapshot.covers)) throw FormatException('parts of $name that do not agree');
         covers = snapshot.covers;
         incoming = _parts(snapshot.records);
