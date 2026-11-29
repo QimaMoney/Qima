@@ -246,6 +246,8 @@ class _RuleEditorScreenState extends State<RuleEditorScreen> {
             ),
             const SizedBox(height: DS.spaceSM),
             SegmentedButton<int>(
+              // As everywhere else in Qima: the tick takes the room a long label needs.
+              showSelectedIcon: false,
               segments: [
                 ButtonSegment(value: 0, label: Text(l10n.ruleEitherWay)),
                 ButtonSegment(value: -1, label: Text(l10n.moneyOut)),
@@ -281,6 +283,8 @@ class _RuleEditorScreenState extends State<RuleEditorScreen> {
             ),
             const SizedBox(height: DS.spaceSM),
             SegmentedButton<int>(
+              // As everywhere else in Qima: the tick takes the room a long label needs.
+              showSelectedIcon: false,
               key: const ValueKey('ruleBusiness'),
               segments: [
                 ButtonSegment(value: 0, label: Text(l10n.ruleLeaveAsIs)),
