@@ -109,6 +109,24 @@ class InflationPoint extends Equatable {
   List<Object?> get props => [period, rate];
 }
 
+/// How prices moved from the start of a year to [through], the newest period
+/// published in it.
+class InflationYearToDate extends Equatable {
+  /// The first period of the year.
+  final InflationPeriod from;
+  final InflationPeriod through;
+
+  /// A fraction: prices at [through] against the end of the year before.
+  final double change;
+
+  const InflationYearToDate({required this.from, required this.through, required this.change});
+
+  int get year => through.year;
+
+  @override
+  List<Object?> get props => [from, through, change];
+}
+
 /// What is known about consumer prices in one country.
 ///
 /// Prices are kept as index levels, not rates, because every rate (over a
@@ -180,6 +198,27 @@ class InflationSeries extends Equatable {
   InflationPoint? latest(InflationFrequency frequency) {
     final points = history(frequency);
     return points.isEmpty ? null : points.last;
+  }
+
+  /// How prices have moved so far in the year still under way: from the last
+  /// period of the year before to the newest one published, by the finest
+  /// index that has both. Not a yearly rate, and not scaled up to one.
+  ///
+  /// Null once that year has a yearly rate of its own, and when the levels
+  /// to work it out are missing.
+  InflationYearToDate? get yearToDate {
+    for (final frequency in const [InflationFrequency.monthly, InflationFrequency.quarterly]) {
+      InflationPeriod? newest;
+      for (final period in index.keys) {
+        if (period.frequency == frequency && (newest == null || period.compareTo(newest) > 0)) newest = period;
+      }
+      if (newest == null) continue;
+      if (rate(InflationPeriod.year(newest.year)) != null) return null;
+      final first = frequency == InflationFrequency.monthly ? InflationPeriod.month(newest.year, 1) : InflationPeriod.quarter(newest.year, 1);
+      final moved = change(first.previous, newest);
+      if (moved != null) return InflationYearToDate(from: first, through: newest, change: moved);
+    }
+    return null;
   }
 
   /// The shortest period this country publishes prices for.

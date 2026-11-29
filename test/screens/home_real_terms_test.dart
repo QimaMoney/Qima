@@ -14,6 +14,7 @@ import 'package:qima/models/fx_history.dart';
 import 'package:qima/models/inflation.dart';
 import 'package:qima/models/minor_units.dart';
 import 'package:qima/models/money.dart';
+import 'package:qima/models/money_settings.dart';
 import 'package:qima/models/quote.dart';
 import 'package:qima/screens/money/home_screen.dart';
 import 'package:qima/services/local_file_store.dart';
@@ -68,6 +69,9 @@ void main() {
       money = MoneyCubit(store: blocs.sync.bookStore, baseCurrency: () => blocs.settings.state.baseCurrency, rates: () => blocs.market.state.rates);
       await money.load();
       await money.markWhatsNewSeen();
+      // These are about the switch alone: Home's Inflation card, on by
+      // default, would ask for the figures before the switch is touched.
+      await money.setFeature(MoneyFeature.inflation, false);
       await money.addAccount(
         BookAccount(id: 'wallet', name: 'Wallet', side: AccountSide.own, type: AccountType.cash, currency: currency),
         opening: MinorUnits.fromMajor(1000, currency),

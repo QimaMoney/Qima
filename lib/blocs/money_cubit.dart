@@ -182,7 +182,9 @@ class MoneyCubit extends Cubit<MoneyState> {
     final settings = await store.loadSettings();
     final snapshots = await store.snapshots.load();
     if (isClosed) return;
-    emit(state.copyWith(loaded: true, accounts: accounts, entries: entries, recurring: recurring, settings: settings, snapshots: snapshots));
+    // Nothing is written here: a device that has just been set up must not
+    // save settings of its own over the ones still on their way from iCloud.
+    emit(state.copyWith(loaded: true, accounts: accounts, entries: entries, recurring: recurring, settings: settings.withInflationDefault, snapshots: snapshots));
   }
 
   /// Reloads the one store whose cloud key changed on another device, or
@@ -205,7 +207,7 @@ class MoneyCubit extends Cubit<MoneyState> {
         if (!isClosed) emit(state.copyWith(snapshots: s));
       case BookStore.settingsKey:
         final s = await store.settings.adoptCloudChanges() ?? await store.settings.load();
-        if (!isClosed) emit(state.copyWith(settings: s.isEmpty ? const MoneySettings() : s.first));
+        if (!isClosed) emit(state.copyWith(settings: (s.isEmpty ? const MoneySettings() : s.first).withInflationDefault));
     }
   }
 

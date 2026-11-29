@@ -6591,7 +6591,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get helpInflationStep2Body =>
-      'La tasa es cuánto subieron los precios en los 12 meses hasta un mes, trimestre o año. Cambia entre ellos donde el país los publique y compara dos periodos cualesquiera.';
+      'Cada tasa es anual: un mes, trimestre o año frente al mismo de un año antes. Por mes, Por trimestre y Por año solo cambian cada cuánto llega una cifra. Los trimestres y los años se dibujan como barras, para tocar una y compararla con otra. «Hasta ahora» es cuánto han variado los precios desde el inicio de este año, que no es un año completo.';
 
   @override
   String get helpInflationStep3Title => 'Valor real';
@@ -6619,12 +6619,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String inflationRateTo(String period) {
-    return 'En los 12 meses hasta $period';
+    return 'Un año hasta $period';
   }
 
   @override
   String inflationRateYear(String period) {
-    return 'Durante $period';
+    return 'Año completo $period';
   }
 
   @override
@@ -6676,13 +6676,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu moneda base no tiene un solo país. Elige la inflación de qué país seguir.';
 
   @override
-  String get inflationMonthly => 'Mensual';
+  String get inflationMonthly => 'Por mes';
 
   @override
-  String get inflationQuarterly => 'Trimestral';
+  String get inflationQuarterly => 'Por trimestre';
 
   @override
-  String get inflationYearly => 'Anual';
+  String get inflationYearly => 'Por año';
 
   @override
   String inflationQuarter(String quarter, String year) {
@@ -6690,7 +6690,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get inflationRateOverTime => 'Tasa a lo largo del tiempo';
+  String get inflationRateOverTime => 'Tasa anual a lo largo del tiempo';
 
   @override
   String inflationChartDescription(
@@ -6802,4 +6802,32 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get inflationCreditsNoEndorsement =>
       'El FMI y el Banco Mundial no han revisado ni respaldado Qima.';
+
+  @override
+  String inflationAnnualRateVs(String period, String before) {
+    return 'Tasa anual · $period frente a $before';
+  }
+
+  @override
+  String get inflationLatestFullYear => 'El último año completo publicado';
+
+  @override
+  String inflationYtdLine(String year, String from, String to, String change) {
+    return '$year hasta ahora ($from a $to): $change';
+  }
+
+  @override
+  String inflationYtdRow(String year) {
+    return '$year hasta ahora';
+  }
+
+  @override
+  String inflationYtdSpan(String from, String to) {
+    return 'De $from a $to, no es un año completo';
+  }
+
+  @override
+  String inflationYtdLegend(String year, String from, String to) {
+    return 'Barra más clara: $year hasta ahora, de $from a $to';
+  }
 }

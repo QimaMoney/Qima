@@ -6577,7 +6577,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get helpInflationStep2Body =>
-      'المعدل هو مقدار ارتفاع الأسعار خلال الاثني عشر شهراً حتى شهر أو ربع أو سنة. بدّل بينها حيث تنشرها الدولة، وقارن بين أي فترتين.';
+      'كل معدل هو معدل سنوي: شهر أو ربع سنة أو سنة مقارنةً بنفس الفترة قبل سنة. «بالشهر» و«بربع السنة» و«بالسنة» تغيّر فقط عدد مرات صدور الرقم. تُرسم أرباع السنة والسنوات كأعمدة، لتضغط على عمود وتقارنه بغيره. «حتى الآن» هو مقدار تغيّر الأسعار منذ بداية هذه السنة، وليست سنة كاملة.';
 
   @override
   String get helpInflationStep3Title => 'القيمة الحقيقية';
@@ -6605,12 +6605,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String inflationRateTo(String period) {
-    return 'خلال الأشهر الاثني عشر حتى $period';
+    return 'سنة حتى $period';
   }
 
   @override
   String inflationRateYear(String period) {
-    return 'خلال $period';
+    return 'سنة $period كاملة';
   }
 
   @override
@@ -6663,13 +6663,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'ليست لعملتك الأساسية دولة واحدة. اختر الدولة التي تتابع تضخمها.';
 
   @override
-  String get inflationMonthly => 'شهري';
+  String get inflationMonthly => 'بالشهر';
 
   @override
-  String get inflationQuarterly => 'ربع سنوي';
+  String get inflationQuarterly => 'بربع السنة';
 
   @override
-  String get inflationYearly => 'سنوي';
+  String get inflationYearly => 'بالسنة';
 
   @override
   String inflationQuarter(String quarter, String year) {
@@ -6677,7 +6677,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get inflationRateOverTime => 'المعدل عبر الزمن';
+  String get inflationRateOverTime => 'المعدل السنوي عبر الزمن';
 
   @override
   String inflationChartDescription(
@@ -6789,4 +6789,32 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get inflationCreditsNoEndorsement =>
       'لم يراجع صندوق النقد الدولي والبنك الدولي قيمة ولم يؤيداها.';
+
+  @override
+  String inflationAnnualRateVs(String period, String before) {
+    return 'المعدل السنوي · $period مقارنة بـ $before';
+  }
+
+  @override
+  String get inflationLatestFullYear => 'آخر سنة كاملة منشورة';
+
+  @override
+  String inflationYtdLine(String year, String from, String to, String change) {
+    return '$year حتى الآن ($from إلى $to): $change';
+  }
+
+  @override
+  String inflationYtdRow(String year) {
+    return '$year حتى الآن';
+  }
+
+  @override
+  String inflationYtdSpan(String from, String to) {
+    return 'من $from إلى $to، ليست سنة كاملة';
+  }
+
+  @override
+  String inflationYtdLegend(String year, String from, String to) {
+    return 'العمود الأفتح: $year حتى الآن، من $from إلى $to';
+  }
 }

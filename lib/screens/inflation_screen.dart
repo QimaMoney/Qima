@@ -18,6 +18,7 @@ import '../theme/price_chart.dart';
 import '../theme/qima_colors.dart';
 import '../widgets/help_button.dart';
 import '../widgets/money_widgets.dart';
+import '../widgets/period_bars.dart';
 import '../widgets/range_selector.dart';
 import '../widgets/section_header.dart';
 import 'inflation_country_picker.dart';
@@ -220,6 +221,7 @@ class _Figures extends StatelessWidget {
     final points = series.history(frequency);
     final groups = _Figures.groups(points, frequency);
     final latest = points.last;
+    final ytd = series.yearToDate;
 
     return RefreshIndicator(
       onRefresh: () => context.read<InflationCubit>().refresh(),
@@ -247,10 +249,10 @@ class _Figures extends StatelessWidget {
                   ),
                   const SizedBox(height: DS.spaceMD),
                 ],
-                _LatestCard(point: latest),
+                _LatestCard(point: latest, ytd: ytd),
                 const _SourceLine(),
                 const SizedBox(height: DS.spaceSM),
-                _RateChart(points: points, frequency: frequency, range: range, onRange: onRange),
+                _RateChart(points: points, frequency: frequency, range: range, onRange: onRange, ytd: ytd),
                 const SizedBox(height: DS.spaceMD),
                 _PricesBetween(series: series, frequency: frequency, from: from, to: to, onFrom: onFrom, onTo: onTo),
                 const SizedBox(height: DS.spaceMD),
@@ -271,7 +273,18 @@ class _Figures extends StatelessWidget {
                 ),
                 DSCard(
                   padding: const EdgeInsets.symmetric(vertical: DS.spaceXS),
-                  child: Column(children: [for (final row in rows) _PeriodRow(series: series, point: row)]),
+                  child: Column(children: [
+                    // The year under way leads the list of years, named as
+                    // what it is: part of a year.
+                    if (frequency == InflationFrequency.annual && index == 1 && ytd != null)
+                      MoneyRow(
+                        key: const ValueKey('inflationYtdRow'),
+                        title: l10n.inflationYtdRow('${ytd.year}'),
+                        subtitle: l10n.inflationYtdSpan(inflationPeriodLabel(context, ytd.from), inflationPeriodLabel(context, ytd.through)),
+                        trailing: inflationSignedLabel(context, ytd.change),
+                      ),
+                    for (final row in rows) _PeriodRow(series: series, point: row),
+                  ]),
                 ),
               ],
             ),
@@ -350,8 +363,9 @@ class _CountryRow extends StatelessWidget {
 /// The latest yearly rate, what it covers, and how old it is.
 class _LatestCard extends StatelessWidget {
   final InflationPoint point;
+  final InflationYearToDate? ytd;
 
-  const _LatestCard({required this.point});
+  const _LatestCard({required this.point, required this.ytd});
 
   @override
   Widget build(BuildContext context) {
@@ -363,7 +377,7 @@ class _LatestCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(inflationRateCovers(context, point.period), style: TextStyle(color: colors.textTertiary, fontSize: 12)),
+          Text(inflationRateInFull(context, point.period), key: const ValueKey('inflationRateInFull'), style: TextStyle(color: colors.textTertiary, fontSize: 12)),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerStart,
@@ -375,7 +389,21 @@ class _LatestCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: DS.spaceXS),
-          Text(l10n.inflationDataAge(months), key: const ValueKey('inflationAge'), style: TextStyle(color: colors.textSecondary, fontSize: 12)),
+          Text(
+            // A year's figure is as new as the last year that ended; "11
+            // months ago" would read as stale.
+            point.period.frequency == InflationFrequency.annual ? l10n.inflationLatestFullYear : l10n.inflationDataAge(months),
+            key: const ValueKey('inflationAge'),
+            style: TextStyle(color: colors.textSecondary, fontSize: 12),
+          ),
+          if (ytd case final soFar?) ...[
+            const SizedBox(height: DS.spaceXS),
+            Text(
+              inflationYearToDateLine(context, soFar),
+              key: const ValueKey('inflationYtd'),
+              style: TextStyle(color: colors.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
+            ),
+          ],
         ],
       ),
     );
@@ -445,7 +473,14 @@ class _RateChart extends StatelessWidget {
   final ChartRange? range;
   final ValueChanged<ChartRange> onRange;
 
-  const _RateChart({required this.points, required this.frequency, required this.range, required this.onRange});
+  /// The year under way, drawn as a last, lighter bar among the years.
+  final InflationYearToDate? ytd;
+
+  const _RateChart({required this.points, required this.frequency, required this.range, required this.onRange, required this.ytd});
+
+  /// The name under a bar: "Q3" over "2026", or the year alone.
+  static List<String> axisOf(InflationPeriod period) =>
+      period.frequency == InflationFrequency.quarterly ? ['Q${period.part}', '${period.year}'] : ['${period.year}'];
 
   /// Each rate sits on the first day of its period, where the period's own
   /// label begins.
@@ -480,7 +515,22 @@ class _RateChart extends StatelessWidget {
           SizedBox(
             key: const ValueKey('inflationChart'),
             height: 200,
-            child: shown.length >= 2
+            child: shown.isNotEmpty && frequency != InflationFrequency.monthly
+                // Quarters and years are few and whole: bars, so one can be
+                // weighed against another.
+                ? PeriodBars(
+                    key: const ValueKey('inflationBars'),
+                    color: colors.accentGold,
+                    formatValue: label,
+                    semanticsLabel: description,
+                    bars: [
+                      for (final p in points.sublist(all.indexOf(shown.first)))
+                        PeriodBar(label: inflationPeriodLabel(context, p.period), axis: axisOf(p.period), value: p.rate * 100),
+                      if (frequency == InflationFrequency.annual && ytd != null && ytd!.year > points.last.period.year)
+                        PeriodBar(label: l10n.inflationYtdRow('${ytd!.year}'), axis: ['${ytd!.year}'], value: ytd!.change * 100, partial: true),
+                    ],
+                  )
+                : shown.length >= 2
                 ? PriceChartView(
                     points: shown,
                     isTrendingUp: shown.last.value >= shown.first.value,
@@ -493,6 +543,14 @@ class _RateChart extends StatelessWidget {
                   )
                 : Center(child: Text(l10n.detailNoHistoryTitle, style: TextStyle(color: colors.textTertiary, fontSize: 12))),
           ),
+          if (frequency == InflationFrequency.annual && ytd != null && ytd!.year > points.last.period.year && shown.isNotEmpty) ...[
+            const SizedBox(height: DS.spaceXS),
+            Text(
+              l10n.inflationYtdLegend('${ytd!.year}', inflationPeriodLabel(context, ytd!.from), inflationPeriodLabel(context, ytd!.through)),
+              key: const ValueKey('inflationYtdLegend'),
+              style: TextStyle(color: colors.textTertiary, fontSize: 12),
+            ),
+          ],
           const SizedBox(height: DS.spaceSM),
           RangeSelector(ranges: ranges, selected: selected, onSelected: onRange, accent: colors.brand, fill: true),
         ],
@@ -587,7 +645,8 @@ class _PeriodRow extends StatelessWidget {
     return MoneyRow(
       key: ValueKey('inflationRow.${point.period.key}'),
       title: inflationPeriodLabel(context, point.period),
-      subtitle: previous == null
+      // A year's change from the year before is its rate, already on the row.
+      subtitle: previous == null || point.period.frequency == InflationFrequency.annual
           ? null
           : l10n.inflationChangeFrom(inflationSignedLabel(context, previous), inflationPeriodLabel(context, point.period.previous)),
       trailing: inflationRateLabel(context, point.rate),

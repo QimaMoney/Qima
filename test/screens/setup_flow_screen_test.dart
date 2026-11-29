@@ -189,7 +189,8 @@ void main() {
 
     // Nothing has been changed yet.
     expect(find.text(l10n.setupSummaryTitle), findsOneWidget);
-    expect(money.state.settings.features, isEmpty);
+    // Inflation is on from the start; setup adds nothing to it here.
+    expect(money.state.settings.features, {MoneyFeature.inflation});
     expect(blocs.app.state.setup, isNull);
     expect(blocs.watchlist.state.cards, hasLength(3));
 
@@ -197,7 +198,7 @@ void main() {
 
     expect(blocs.app.state.shouldShowOnboarding, isFalse);
     expect(blocs.app.state.tourRequested, isFalse);
-    expect(money.state.settings.features, {MoneyFeature.budget});
+    expect(money.state.settings.features, {MoneyFeature.budget, MoneyFeature.inflation});
     expect(blocs.app.state.setup, const SetupAnswers(uses: {SetupUse.money, SetupUse.portfolio}, products: {SetupProduct.metals}, goals: {SetupGoal.budget}));
     expect(blocs.settings.preferences.onboardingCompleted, isTrue);
     expect(blocs.settings.preferences.setupAnswers, blocs.app.state.setup);
@@ -234,7 +235,8 @@ void main() {
     expect(blocs.app.state.tourRequested, isFalse);
     expect(blocs.app.state.setup, isNull);
     expect(blocs.settings.preferences.onboardingCompleted, isTrue);
-    expect(money.state.settings.features, isEmpty);
+    // Inflation is on from the start; setup adds nothing to it here.
+    expect(money.state.settings.features, {MoneyFeature.inflation});
     expect(blocs.watchlist.state.cards, hasLength(3));
   });
 
@@ -254,7 +256,7 @@ void main() {
     expect(blocs.app.state.shouldShowOnboarding, isFalse);
     expect(blocs.app.state.tourRequested, isFalse);
     expect(blocs.app.state.setup?.uses, {SetupUse.zakat, SetupUse.money});
-    expect(money.state.settings.features, {MoneyFeature.zakat});
+    expect(money.state.settings.features, {MoneyFeature.zakat, MoneyFeature.inflation});
   });
 
   testWidgets('"Not now" on the prices leaves the watchlist alone', (tester) async {
