@@ -85,7 +85,9 @@ ThemeData buildTheme(Brightness brightness, {Locale? locale}) {
         foregroundColor: colors.onBrand,
         disabledBackgroundColor: colors.tileTop,
         disabledForegroundColor: colors.textTertiary,
-        padding: const EdgeInsets.symmetric(vertical: 14),
+        // Side padding too: a button that is not stretched to the width (in a
+        // dialog, an empty state, a card) must not hug its label.
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 22),
         textStyle: text(fontSize: 16, fontWeight: FontWeight.w600),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DS.radiusPill)),
       ),
