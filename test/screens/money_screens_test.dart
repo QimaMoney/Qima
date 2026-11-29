@@ -178,7 +178,7 @@ void main() {
     final wallet = acct('wallet', 'Wallet', AccountType.cash);
     final cib = acct('cib', 'CIB', AccountType.debit, ccy: 'EGP');
     final visa = acct('visa', 'Visa Signature', AccountType.credit, side: AccountSide.owe).copyWith(creditLimit: sar(20000));
-    final loan = acct('loan', 'Car loan', AccountType.loan, side: AccountSide.owe);
+    final loan = acct('loan', 'Car loan', AccountType.loan, side: AccountSide.owe).copyWith(cost: sar(60000));
     final car = acct('car', 'Toyota Camry 2023', AccountType.asset).copyWith(assetKind: AssetKind.vehicle, securedLoanId: 'loan', cost: sar(120000), boughtOn: DateTime(2023, 3, 1));
     final land = acct('land', 'Land in Al Qassim', AccountType.asset).copyWith(assetKind: AssetKind.property, heldForSale: true);
     await money.addAccount(rajhi, opening: sar(22020.35), openedOn: DateTime(today.year, today.month - 2));
@@ -248,6 +248,7 @@ void main() {
       'bank account': () => const AccountDetailScreen(accountId: 'rajhi'),
       'card': () => const AccountDetailScreen(accountId: 'visa'),
       'loan': () => const AccountDetailScreen(accountId: 'loan'),
+      'edit loan': () => AccountEditorScreen(existing: s.book.accounts['loan']),
       'features': () => const FeaturesScreen(),
       'assets': () => const AssetsScreen(),
       'add asset': () => const AssetEditorScreen(),

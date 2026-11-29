@@ -161,10 +161,18 @@ class HomeScreen extends StatelessWidget {
       case HomeCard.needsReview:
         final stale = staleAssets(money, cubit, DateTime.now());
         final questions = AskMeScreen.count(money);
-        if (stale.isEmpty && questions == 0) return null;
+        final loans = money.loansToReview;
+        if (stale.isEmpty && questions == 0 && loans.isEmpty) return null;
         return MoneySection(title: l10n.cardNeedsReview, children: [
           if (questions > 0)
             MoneyRow(key: const ValueKey('homeAskMe'), icon: Icons.help_center_outlined, title: l10n.askMeCount(questions), onTap: () => AskMeScreen.open(context)),
+          for (final c in loans)
+            MoneyRow(
+              key: ValueKey('homeLoan-${c.account.id}'),
+              icon: Icons.request_quote_outlined,
+              title: l10n.loanReview(c.account.name, minorText(c.excess, c.account.currency!, hidden: hidden)),
+              onTap: () => AccountDetailScreen.open(context, c.account.id),
+            ),
           for (final (a, since) in stale)
             MoneyRow(
               icon: Icons.update,

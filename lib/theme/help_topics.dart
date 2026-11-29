@@ -111,6 +111,7 @@ HelpTopic helpTopicFor(BuildContext context, HelpTopicId id) {
           HelpStep(icon: Icons.payments_outlined, title: l10n.helpAccountsStep3Title, body: l10n.helpAccountsStep3Body),
           HelpStep(icon: Icons.credit_card, title: l10n.helpAccountsStep4Title, body: l10n.helpAccountsStep4Body),
           HelpStep(icon: Icons.archive_outlined, title: l10n.helpAccountsStep5Title, body: l10n.helpAccountsStep5Body),
+          HelpStep(icon: Icons.request_quote_outlined, title: l10n.helpAccountsStep6Title, body: l10n.helpAccountsStep6Body),
         ],
       );
     case HelpTopicId.balanceSheet:

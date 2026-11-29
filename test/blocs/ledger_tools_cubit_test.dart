@@ -259,4 +259,43 @@ void main() {
     await again.setBudgetDigest(null);
     expect(again.state.settings.budgetDigestAt, isNull);
   });
+
+  group('loan check', () {
+    Future<MoneyCubit> withLoan({int? financed}) async {
+      final m = cubit();
+      await m.load();
+      await m.addAccount(account('bank', AccountType.debit), opening: sar(50000), openedOn: DateTime(2026, 1, 1));
+      final loan = BookAccount(id: 'loan', name: 'Car loan', side: AccountSide.owe, type: AccountType.loan, currency: 'SAR', cost: financed);
+      await m.addAccount(loan, opening: sar(106000), openedOn: DateTime(2026, 1, 1));
+      await m.saveEntry(m.builder.loanPayment(m.state.book.accounts['bank']!, loan, principal: sar(2000), profit: sar(300), date: DateTime(2026, 2, 1)));
+      return m;
+    }
+
+    test('counting the excess as a cost keeps the loan’s balance and books it as spending', () async {
+      final m = await withLoan(financed: sar(100000));
+      expect(m.state.loansToReview.single.excess, sar(6000));
+      final before = m.state.book.balanceOf('loan');
+      await m.countLoanExcess('loan', 'category.bills');
+      expect(m.state.book.balanceOf('loan'), before);
+      expect(m.state.loansToReview, isEmpty);
+      expect(m.state.loanCheck('loan')!.charges, sar(6000));
+      expect(m.state.book.flow(AccountSide.spending, accountIds: {'category.bills'})['SAR'], sar(6000));
+    });
+
+    test('an excess only the lender shows is added to the loan as a cost, or as more borrowed', () async {
+      final m = await withLoan();
+      await m.saveSnapshot(BalanceSnapshot(id: 's', accountId: 'loan', date: DateTime(2026, 3, 1), amount: sar(104750)));
+      expect(m.state.loanCheck('loan')!.onlyLender, sar(750));
+      await m.excessWasBorrowed('loan');
+      expect(m.state.book.balanceOf('loan', asOf: DateTime(2026, 3, 1, 23, 59)), sar(104750));
+      expect(m.state.loansToReview, isEmpty);
+    });
+
+    test('part of the loan raises the amount financed', () async {
+      final m = await withLoan(financed: sar(100000));
+      await m.excessWasBorrowed('loan');
+      expect(m.state.book.accounts['loan']!.cost, sar(106000));
+      expect(m.state.loansToReview, isEmpty);
+    });
+  });
 }

@@ -6334,4 +6334,72 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpBudgetStep4Body =>
       'Qima tells you once when a category reaches 80% of its budget and once at 100%. A daily summary can come at a time you pick. Amounts are left out when you hide balances.';
+
+  @override
+  String get loanFinanced => 'Amount financed';
+
+  @override
+  String get loanFinancedHelp =>
+      'The price the loan paid for, before profit, insurance or fees';
+
+  @override
+  String get loanCheckTitle => 'Loan check';
+
+  @override
+  String get loanBorrowed => 'Borrowed';
+
+  @override
+  String get loanCharges => 'Charges in Qima';
+
+  @override
+  String get loanPrincipalPaid => 'Paid toward the principal';
+
+  @override
+  String get loanProfitPaid => 'Profit paid';
+
+  @override
+  String get loanShouldBeLeft => 'Should be left';
+
+  @override
+  String loanLenderLeft(String date) {
+    return 'The lender says is left ($date)';
+  }
+
+  @override
+  String get loanBookLeft => 'Left in Qima';
+
+  @override
+  String get loanExcess => 'Unexplained';
+
+  @override
+  String loanExcessBody(String amount) {
+    return 'The loan holds $amount more than the amount financed and your payments explain. It may be insurance or a fee bundled into it.';
+  }
+
+  @override
+  String get loanCountCost => 'Count it as a cost';
+
+  @override
+  String get loanPartOfLoan => 'It was part of the loan';
+
+  @override
+  String get loanAddFinanced => 'Add the amount financed to check this loan';
+
+  @override
+  String get loanCostCategory => 'Which kind of cost?';
+
+  @override
+  String get loanSettled => 'Booked. The loan now adds up.';
+
+  @override
+  String loanReview(String name, String amount) {
+    return '$name: $amount unexplained';
+  }
+
+  @override
+  String get helpAccountsStep6Title => 'Check a loan';
+
+  @override
+  String get helpAccountsStep6Body =>
+      'Give a loan the amount financed. Qima compares it with what you paid toward the principal and what is left, and asks about anything more, such as bundled insurance.';
 }
