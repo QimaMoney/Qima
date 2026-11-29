@@ -477,7 +477,7 @@ class SyncCubit extends Cubit<SyncState> with GuardedEmit<SyncState> {
     return BookHealth(
       migrationFailed: migrationFailed,
       legacyUnreadable: legacyAbsorbProblem != null,
-      newerVersion: [bookStore.accounts, bookStore.entries, bookStore.recurring, bookStore.settings].any((s) => s.cloudValueUnreadable),
+      newerVersion: [bookStore.accounts, bookStore.entries, bookStore.recurring, bookStore.settings, bookStore.snapshots].any((s) => s.cloudValueUnreadable),
       loadFailed: _loadFailed,
     );
   }

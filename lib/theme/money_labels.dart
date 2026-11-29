@@ -9,12 +9,34 @@ import '../models/minor_units.dart';
 import '../models/money.dart';
 import '../models/money_settings.dart';
 import '../models/net_worth.dart';
+import '../models/reconciliation.dart';
 import 'masking.dart';
 import 'strings.dart';
 
 /// Names and icons for the money ledger, in the person's language. The
 /// ledger stores ids and English names; nothing here is stored.
 extension MoneyLabels on AppLocalizations {
+  String reconcileSource(SnapshotSource s) => switch (s) {
+        SnapshotSource.manual => reconcileSourceManual,
+        SnapshotSource.screenshot => reconcileSourceScreenshot,
+        SnapshotSource.statement => reconcileSourceStatement,
+      };
+
+  String reconcileStatus(GapStatus s) => switch (s) {
+        GapStatus.resolved => reconcileStatusResolved,
+        GapStatus.explained => reconcileStatusExplained,
+        GapStatus.open => reconcileStatusOpen,
+      };
+
+  String reconcileReason(GapReason r) => switch (r) {
+        GapReason.pending => reconcileReasonPending,
+        GapReason.notYetPosted => reconcileReasonNotPosted,
+        GapReason.postedEarly => reconcileReasonEarly,
+        GapReason.fee => reconcileReasonFee,
+        GapReason.fxFee => reconcileReasonFxFee,
+        GapReason.refund => reconcileReasonRefund,
+      };
+
   String accountType(AccountType t) => switch (t) {
         AccountType.cash => acctCash,
         AccountType.debit => acctDebit,

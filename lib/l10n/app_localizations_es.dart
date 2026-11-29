@@ -6167,4 +6167,162 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get helpAskMeStep3Body =>
       'Activa Recordar mis respuestas y cada una se convierte en una regla: la próxima importación no vuelve a preguntar.';
+
+  @override
+  String get reconcileTitle => 'Comprobaciones de saldo';
+
+  @override
+  String get reconcileAdd => 'Añadir el saldo del banco';
+
+  @override
+  String get reconcileEmpty => 'Aún no hay saldos comprobados';
+
+  @override
+  String get reconcileEmptyBody =>
+      'Añade el saldo que muestra la app o el extracto de tu banco. Qima calcula lo que esperaba ese día y explica la diferencia.';
+
+  @override
+  String get reconcileSourceManual => 'Escrito';
+
+  @override
+  String get reconcileSourceScreenshot => 'Captura';
+
+  @override
+  String get reconcileSourceStatement => 'Extracto';
+
+  @override
+  String reconcileOn(String date, String source) {
+    return '$date · $source';
+  }
+
+  @override
+  String reconcileStart(String date) {
+    return 'Saldo final del extracto, $date';
+  }
+
+  @override
+  String get reconcileOpening => 'Saldo inicial';
+
+  @override
+  String get reconcileCharges => 'Cargos desde entonces';
+
+  @override
+  String get reconcilePayments => 'Pagos y reembolsos desde entonces';
+
+  @override
+  String get reconcileMoneyIn => 'Entradas desde entonces';
+
+  @override
+  String get reconcileMoneyOut => 'Salidas desde entonces';
+
+  @override
+  String get reconcilePending => 'Retenciones pendientes';
+
+  @override
+  String get reconcileExpected => 'Qima espera';
+
+  @override
+  String get reconcileBankShows => 'El banco muestra';
+
+  @override
+  String get reconcileGap => 'Diferencia';
+
+  @override
+  String get reconcileStatusResolved => 'Resuelto';
+
+  @override
+  String get reconcileStatusExplained => 'Explicado, sin confirmar';
+
+  @override
+  String get reconcileStatusOpen => 'Abierto';
+
+  @override
+  String get reconcileLikely => 'Explicación probable';
+
+  @override
+  String get reconcileSmall => 'Una diferencia pequeña, seguramente redondeo.';
+
+  @override
+  String get reconcileReasonPending =>
+      'Pendiente; puede que el banco aún no la cuente';
+
+  @override
+  String get reconcileReasonNotPosted => 'Se contabiliza después de este día';
+
+  @override
+  String get reconcileReasonEarly =>
+      'Con fecha justo después; puede que el banco ya la muestre';
+
+  @override
+  String get reconcileReasonFee =>
+      'Una comisión que quizá aún no se ha cobrado';
+
+  @override
+  String get reconcileReasonFxFee => 'Comisión por divisa, cobrada aparte';
+
+  @override
+  String get reconcileReasonRefund => 'Reembolso aún no abonado';
+
+  @override
+  String reconcileLeft(String amount) {
+    return '$amount aún sin explicar';
+  }
+
+  @override
+  String get reconcileConfirm => 'Es eso';
+
+  @override
+  String get reconcileBook => 'Registrar la diferencia';
+
+  @override
+  String get reconcileBookedNote =>
+      'La diferencia está registrada: tus cuentas coinciden con el banco.';
+
+  @override
+  String get reconcileBookedEntry => 'Ver lo registrado';
+
+  @override
+  String get reconcileReopen => 'Reabrir';
+
+  @override
+  String get reconcileHistory => 'Historial';
+
+  @override
+  String get reconcileDelete => 'Eliminar esta comprobación';
+
+  @override
+  String get reconcileDeleteMessage =>
+      'Solo se borra el saldo que añadiste; nada registrado cambia.';
+
+  @override
+  String get helpReconcileSummary =>
+      'Compara una cuenta con el saldo que muestra tu banco y mira qué explica la diferencia.';
+
+  @override
+  String get helpReconcileStep1Title => 'Añade el saldo del banco';
+
+  @override
+  String get helpReconcileStep1Body =>
+      'Escríbelo o importa un extracto o una captura: su saldo final se guarda aquí solo.';
+
+  @override
+  String get helpReconcileStep2Title => 'Lo que Qima espera';
+
+  @override
+  String get helpReconcileStep2Body =>
+      'El saldo final del último extracto, más lo contabilizado después, menos pagos y reembolsos, más las retenciones pendientes.';
+
+  @override
+  String get helpReconcileStep3Title => 'La explicación probable';
+
+  @override
+  String get helpReconcileStep3Body =>
+      'Qima busca el menor número de movimientos pendientes o sin contabilizar, comisiones, comisiones por divisa y reembolsos que suman la diferencia.';
+
+  @override
+  String get helpReconcileStep4Title => 'Resolverlo';
+
+  @override
+  String get helpReconcileStep4Body =>
+      'Confirma la explicación o registra la diferencia como movimiento o como saldo inicial cambiado. Cada comprobación queda en el historial.';
 }

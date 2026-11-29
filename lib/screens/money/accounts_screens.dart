@@ -27,6 +27,7 @@ import '../../theme/help_topics.dart';
 import '../../widgets/help_button.dart';
 import 'entry_detail_screen.dart';
 import 'entry_editor_screen.dart';
+import 'reconcile_screen.dart';
 
 /// The account types a person adds from Accounts. Assets have their own
 /// screens (14.x); holdings stay in the holdings ledger.
@@ -365,7 +366,8 @@ class AccountDetailScreen extends StatelessWidget {
 
     final actions = <(IconData, String, VoidCallback)>[
       if (a.type == AccountType.cash) (Icons.calculate_outlined, l10n.accountCountCash, () => _reconcile(context, a, balance)),
-      if (a.type == AccountType.debit || a.type == AccountType.credit) (Icons.fact_check_outlined, l10n.accountCheckBalance, () => _reconcile(context, a, balance)),
+      if (a.type == AccountType.debit || a.type == AccountType.credit || a.type == AccountType.loan)
+        (Icons.fact_check_outlined, l10n.accountCheckBalance, () => ReconcileScreen.open(context, a.id)),
       if (a.type == AccountType.credit) (Icons.credit_score_outlined, l10n.accountPayCard, () => EntryEditorScreen.open(context, EntryKind.cardPayment, to: a.id)),
       if (a.type == AccountType.loan) (Icons.request_quote_outlined, l10n.accountPayLoan, () => EntryEditorScreen.open(context, EntryKind.loanPayment, to: a.id)),
       if (a.type == AccountType.receivable) (Icons.call_received, l10n.tplRepaymentIn, () => EntryEditorScreen.open(context, EntryKind.repaymentIn, from: a.id)),
@@ -450,9 +452,9 @@ class AccountDetailScreen extends StatelessWidget {
     );
   }
 
-  /// A cash count, or checking a bank or card against its statement. The
-  /// person picks how a difference comes in: a transaction (spending or
-  /// income in Other) or a changed opening balance.
+  /// A cash count. The person picks how a difference comes in: a
+  /// transaction (spending or income in Other) or a changed opening
+  /// balance. Banks, cards and loans are checked on [ReconcileScreen].
   static Future<void> _reconcile(BuildContext context, BookAccount a, int tracked) async {
     final l10n = AppLocalizations.of(context)!;
     final money = context.read<MoneyCubit>();

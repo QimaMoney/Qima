@@ -17,6 +17,8 @@ import 'package:qima/models/money.dart';
 import 'package:qima/models/quote.dart';
 import 'package:qima/screens/money/categorize_screen.dart';
 import 'package:qima/screens/money/entry_detail_screen.dart';
+import 'package:qima/screens/money/reconcile_screen.dart';
+import 'package:qima/models/reconciliation.dart';
 import 'package:qima/screens/money/rules_screens.dart';
 import 'package:qima/services/local_file_store.dart';
 import 'package:qima/services/price_repository.dart';
@@ -178,6 +180,53 @@ void main() {
     expect(Categorizer.categoryOf(money.state.entries.firstWhere((e) => e.id == onsa1.id), money.state.book)!.id, 'category.other');
   });
 
+  testWidgets('a balance from the bank is checked, explained by a pending hold, and confirmed', (tester) async {
+    await tester.runAsync(seed);
+    final bank = money.state.book.accounts['bank']!;
+    final hold = money.builder.spend(bank, money.state.book.accounts['category.dining']!, sar(60), DateTime.now(), merchant: 'Cafe hold', status: EntryStatus.pending);
+    await tester.runAsync(() => money.saveEntry(hold));
+    size(tester, const Size(390, 1600));
+    await tester.pumpWidget(wrap(const ReconcileScreen(accountId: 'bank')));
+    await tester.pumpAndSettle();
+    expect(find.byType(HelpButton), findsOneWidget);
+    expect(find.text(l10n.reconcileEmpty), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('reconcileAdd')));
+    await tester.pumpAndSettle();
+    // Book: 5000 − 84.50 − 40 − 60 pending = 4815.50; the bank leaves the hold out.
+    await tester.enterText(find.byKey(const ValueKey('reconcileAmount')), '4875.50');
+    await tester.tap(find.byKey(const ValueKey('reconcileSource-screenshot')));
+    await tester.tap(find.byKey(const ValueKey('reconcileSave')));
+    await settle(tester, () => money.state.snapshots.isNotEmpty);
+
+    final s = money.state.snapshots.single;
+    expect(s.amount, sar(4875.5));
+    expect(s.source, SnapshotSource.screenshot);
+    expect(find.byKey(ValueKey('reconcileItem-${hold.id}')), findsOneWidget);
+    expect(find.text(l10n.reconcileStatusExplained), findsWidgets);
+
+    await tester.tap(find.byKey(const ValueKey('reconcileConfirm')));
+    await settle(tester, () => money.state.snapshots.single.resolution == SnapshotResolution.confirmed);
+    expect(find.text(l10n.reconcileStatusResolved), findsWidgets);
+    expect(find.byKey(const ValueKey('reconcileReopen')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an open gap can be booked as a transaction', (tester) async {
+    await tester.runAsync(seed);
+    await tester.runAsync(() => money.saveSnapshot(BalanceSnapshot(id: 'b', accountId: 'bank', date: DateTime(2026, 11, 10), amount: sar(4800))));
+    size(tester, const Size(390, 1600));
+    await tester.pumpWidget(wrap(const ReconcileScreen(accountId: 'bank')));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.reconcileStatusOpen), findsWidgets);
+    await tester.tap(find.byKey(const ValueKey('reconcileBook')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('reconcileBookDone')));
+    await settle(tester, () => money.state.snapshots.single.resolution == SnapshotResolution.booked);
+    expect(money.state.book.balanceOf('bank', asOf: DateTime(2026, 11, 10, 23, 59)), sar(4800));
+    expect(find.byKey(const ValueKey('reconcileBooked')), findsOneWidget);
+  });
+
   for (final locale in const [Locale('en'), Locale('ar'), Locale('fr'), Locale('es')]) {
     testWidgets('the rule screens build without overflow (${locale.languageCode})', (tester) async {
       await tester.runAsync(seed);
@@ -194,6 +243,10 @@ void main() {
           await money.saveEntry(money.builder.spend(bank, un, sar(40), DateTime(2026, 11, 1 + i), merchant: 'PayeeName Gym Club International'));
         }
       });
+      await tester.runAsync(() async {
+        await money.saveSnapshot(BalanceSnapshot(id: 'st', accountId: 'bank', date: DateTime(2026, 10, 31), amount: sar(5000), source: SnapshotSource.statement));
+        await money.saveSnapshot(BalanceSnapshot(id: 'now', accountId: 'bank', date: DateTime(2026, 11, 8), amount: sar(4300.25)));
+      });
       size(tester, const Size(320, 3000));
       for (final screen in <Widget>[
         const RulesScreen(),
@@ -202,6 +255,7 @@ void main() {
         const RulePreviewScreen(rules: [MerchantRule(id: 'p', field: RuleField.merchant, pattern: 'onsa bour', displayName: 'Byzade restaurant')]),
         EntryDetailScreen(entryId: onsa1.id),
         const AskMeScreen(),
+        const ReconcileScreen(accountId: 'bank'),
       ]) {
         await tester.pumpWidget(wrap(screen, locale));
         await tester.pump(const Duration(milliseconds: 400));

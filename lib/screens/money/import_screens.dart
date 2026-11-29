@@ -16,6 +16,7 @@ import '../../models/categorizer.dart';
 import '../../models/entry_builder.dart';
 import '../../models/import_plan.dart';
 import '../../models/merchant_rule.dart';
+import '../../models/reconciliation.dart';
 import '../../models/message_shape.dart';
 import '../../models/minor_units.dart';
 import '../../models/money_settings.dart';
@@ -794,6 +795,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       final builder = money.builder;
       final groups = _groups(money.state, imports);
       final entries = <BookEntry>[], fixes = <BookEntry>[];
+      final snapshots = <BalanceSnapshot>[];
       final chosen = <ImportCandidate>[];
       for (final g in groups) {
         final ticked = g.candidates.where(_tickedOf).toList();
@@ -801,7 +803,21 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         final added = _entries(g.account, ticked, book, builder, fromPicture: g.items.any((i) => _picture(i.file.name)));
         entries.addAll(added);
         final fix = _balance(g, book, builder, entries: added);
-        if (fix != null && (_fixBalance[g.account.id] ?? fix.suggested)) fixes.add(fix.entry);
+        final booked = fix != null && (_fixBalance[g.account.id] ?? fix.suggested);
+        if (booked) fixes.add(fix.entry);
+        // The balance the files gave, kept to check the book against later.
+        final shown = ImportPlanner.statementBalance([for (final i in g.items) if (i.status == ImportStatus.read) (i.facts, i.rows)], g.account);
+        if (shown != null) {
+          snapshots.add(BalanceSnapshot(
+            id: money.newId(),
+            accountId: g.account.id,
+            date: shown.date,
+            amount: MinorUnits.fromMajor(shown.closing, g.account.currency ?? 'SAR'),
+            source: g.items.every((i) => StatementFiles.images.contains(i.file.name.split('.').last.toLowerCase())) ? SnapshotSource.screenshot : SnapshotSource.statement,
+            resolution: booked ? SnapshotResolution.booked : SnapshotResolution.none,
+            bookedEntryId: booked ? fix.entry.id : null,
+          ));
+        }
       }
       final finished = [for (final i in imports.items) if (i.done) i];
       // Learned before the files leave the inbox: shapes need their text.
@@ -815,6 +831,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       ]);
       for (final g in groups) {
         await _keepRefs(money, g);
+      }
+      for (final s in snapshots) {
+        await money.saveSnapshot(s);
       }
       await money.learnCategories(_picked(chosen.where((c) => _always[c.key] != true).toList(), book));
       for (final rule in _rules(chosen, groups, book, money)) {

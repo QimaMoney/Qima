@@ -6118,4 +6118,160 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpAskMeStep3Body =>
       'Turn on Remember my answers and each one becomes a rule, so the next import doesn’t ask again.';
+
+  @override
+  String get reconcileTitle => 'Balance checks';
+
+  @override
+  String get reconcileAdd => 'Add the bank’s balance';
+
+  @override
+  String get reconcileEmpty => 'No balance checked yet';
+
+  @override
+  String get reconcileEmptyBody =>
+      'Add the balance your bank’s app or statement shows. Qima works out what it expected that day and explains any difference.';
+
+  @override
+  String get reconcileSourceManual => 'Typed in';
+
+  @override
+  String get reconcileSourceScreenshot => 'Screenshot';
+
+  @override
+  String get reconcileSourceStatement => 'Statement';
+
+  @override
+  String reconcileOn(String date, String source) {
+    return '$date · $source';
+  }
+
+  @override
+  String reconcileStart(String date) {
+    return 'Statement closing, $date';
+  }
+
+  @override
+  String get reconcileOpening => 'Opening balance';
+
+  @override
+  String get reconcileCharges => 'Charges since';
+
+  @override
+  String get reconcilePayments => 'Payments and refunds since';
+
+  @override
+  String get reconcileMoneyIn => 'Money in since';
+
+  @override
+  String get reconcileMoneyOut => 'Money out since';
+
+  @override
+  String get reconcilePending => 'Pending holds';
+
+  @override
+  String get reconcileExpected => 'Qima expects';
+
+  @override
+  String get reconcileBankShows => 'The bank shows';
+
+  @override
+  String get reconcileGap => 'Difference';
+
+  @override
+  String get reconcileStatusResolved => 'Resolved';
+
+  @override
+  String get reconcileStatusExplained => 'Explained, not confirmed';
+
+  @override
+  String get reconcileStatusOpen => 'Open';
+
+  @override
+  String get reconcileLikely => 'Likely explanation';
+
+  @override
+  String get reconcileSmall => 'A small difference, likely rounding.';
+
+  @override
+  String get reconcileReasonPending => 'Pending; the bank may not count it yet';
+
+  @override
+  String get reconcileReasonNotPosted => 'Posts after this day';
+
+  @override
+  String get reconcileReasonEarly =>
+      'Dated just after; the bank may already show it';
+
+  @override
+  String get reconcileReasonFee => 'A fee the bank may not have charged yet';
+
+  @override
+  String get reconcileReasonFxFee => 'Foreign currency fee, billed apart';
+
+  @override
+  String get reconcileReasonRefund => 'Money back not credited yet';
+
+  @override
+  String reconcileLeft(String amount) {
+    return '$amount still unexplained';
+  }
+
+  @override
+  String get reconcileConfirm => 'That’s it';
+
+  @override
+  String get reconcileBook => 'Book the difference';
+
+  @override
+  String get reconcileBookedNote =>
+      'The difference is booked, so the book matches the bank.';
+
+  @override
+  String get reconcileBookedEntry => 'See what was booked';
+
+  @override
+  String get reconcileReopen => 'Open again';
+
+  @override
+  String get reconcileHistory => 'History';
+
+  @override
+  String get reconcileDelete => 'Delete this check';
+
+  @override
+  String get reconcileDeleteMessage =>
+      'Only the balance you added goes; nothing booked is changed.';
+
+  @override
+  String get helpReconcileSummary =>
+      'Check an account against the balance your bank shows, and see what explains any difference.';
+
+  @override
+  String get helpReconcileStep1Title => 'Add the bank’s balance';
+
+  @override
+  String get helpReconcileStep1Body =>
+      'Type it in, or import a statement or screenshot: its closing balance is kept here on its own.';
+
+  @override
+  String get helpReconcileStep2Title => 'What Qima expects';
+
+  @override
+  String get helpReconcileStep2Body =>
+      'The last statement’s closing, plus what was posted since, less payments and refunds, plus pending holds.';
+
+  @override
+  String get helpReconcileStep3Title => 'The likely explanation';
+
+  @override
+  String get helpReconcileStep3Body =>
+      'Qima looks for the fewest pending or unposted items, fees, foreign currency fees and refunds that add up to the difference.';
+
+  @override
+  String get helpReconcileStep4Title => 'Settle it';
+
+  @override
+  String get helpReconcileStep4Body =>
+      'Confirm the explanation, or book the difference as a transaction or a changed opening balance. Each check stays in the history.';
 }

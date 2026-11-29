@@ -10330,6 +10330,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn on Remember my answers and each one becomes a rule, so the next import doesn’t ask again.'**
   String get helpAskMeStep3Body;
+
+  /// No description provided for @reconcileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance checks'**
+  String get reconcileTitle;
+
+  /// No description provided for @reconcileAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the bank’s balance'**
+  String get reconcileAdd;
+
+  /// No description provided for @reconcileEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No balance checked yet'**
+  String get reconcileEmpty;
+
+  /// No description provided for @reconcileEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the balance your bank’s app or statement shows. Qima works out what it expected that day and explains any difference.'**
+  String get reconcileEmptyBody;
+
+  /// No description provided for @reconcileSourceManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Typed in'**
+  String get reconcileSourceManual;
+
+  /// No description provided for @reconcileSourceScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot'**
+  String get reconcileSourceScreenshot;
+
+  /// No description provided for @reconcileSourceStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement'**
+  String get reconcileSourceStatement;
+
+  /// No description provided for @reconcileOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · {source}'**
+  String reconcileOn(String date, String source);
+
+  /// No description provided for @reconcileStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement closing, {date}'**
+  String reconcileStart(String date);
+
+  /// No description provided for @reconcileOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balance'**
+  String get reconcileOpening;
+
+  /// No description provided for @reconcileCharges.
+  ///
+  /// In en, this message translates to:
+  /// **'Charges since'**
+  String get reconcileCharges;
+
+  /// No description provided for @reconcilePayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments and refunds since'**
+  String get reconcilePayments;
+
+  /// No description provided for @reconcileMoneyIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Money in since'**
+  String get reconcileMoneyIn;
+
+  /// No description provided for @reconcileMoneyOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Money out since'**
+  String get reconcileMoneyOut;
+
+  /// No description provided for @reconcilePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending holds'**
+  String get reconcilePending;
+
+  /// No description provided for @reconcileExpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Qima expects'**
+  String get reconcileExpected;
+
+  /// No description provided for @reconcileBankShows.
+  ///
+  /// In en, this message translates to:
+  /// **'The bank shows'**
+  String get reconcileBankShows;
+
+  /// No description provided for @reconcileGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Difference'**
+  String get reconcileGap;
+
+  /// No description provided for @reconcileStatusResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get reconcileStatusResolved;
+
+  /// No description provided for @reconcileStatusExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'Explained, not confirmed'**
+  String get reconcileStatusExplained;
+
+  /// No description provided for @reconcileStatusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get reconcileStatusOpen;
+
+  /// No description provided for @reconcileLikely.
+  ///
+  /// In en, this message translates to:
+  /// **'Likely explanation'**
+  String get reconcileLikely;
+
+  /// No description provided for @reconcileSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'A small difference, likely rounding.'**
+  String get reconcileSmall;
+
+  /// No description provided for @reconcileReasonPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending; the bank may not count it yet'**
+  String get reconcileReasonPending;
+
+  /// No description provided for @reconcileReasonNotPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Posts after this day'**
+  String get reconcileReasonNotPosted;
+
+  /// No description provided for @reconcileReasonEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'Dated just after; the bank may already show it'**
+  String get reconcileReasonEarly;
+
+  /// No description provided for @reconcileReasonFee.
+  ///
+  /// In en, this message translates to:
+  /// **'A fee the bank may not have charged yet'**
+  String get reconcileReasonFee;
+
+  /// No description provided for @reconcileReasonFxFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Foreign currency fee, billed apart'**
+  String get reconcileReasonFxFee;
+
+  /// No description provided for @reconcileReasonRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Money back not credited yet'**
+  String get reconcileReasonRefund;
+
+  /// No description provided for @reconcileLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} still unexplained'**
+  String reconcileLeft(String amount);
+
+  /// No description provided for @reconcileConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'That’s it'**
+  String get reconcileConfirm;
+
+  /// No description provided for @reconcileBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book the difference'**
+  String get reconcileBook;
+
+  /// No description provided for @reconcileBookedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The difference is booked, so the book matches the bank.'**
+  String get reconcileBookedNote;
+
+  /// No description provided for @reconcileBookedEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'See what was booked'**
+  String get reconcileBookedEntry;
+
+  /// No description provided for @reconcileReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open again'**
+  String get reconcileReopen;
+
+  /// No description provided for @reconcileHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get reconcileHistory;
+
+  /// No description provided for @reconcileDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this check'**
+  String get reconcileDelete;
+
+  /// No description provided for @reconcileDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the balance you added goes; nothing booked is changed.'**
+  String get reconcileDeleteMessage;
+
+  /// No description provided for @helpReconcileSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Check an account against the balance your bank shows, and see what explains any difference.'**
+  String get helpReconcileSummary;
+
+  /// No description provided for @helpReconcileStep1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the bank’s balance'**
+  String get helpReconcileStep1Title;
+
+  /// No description provided for @helpReconcileStep1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Type it in, or import a statement or screenshot: its closing balance is kept here on its own.'**
+  String get helpReconcileStep1Body;
+
+  /// No description provided for @helpReconcileStep2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'What Qima expects'**
+  String get helpReconcileStep2Title;
+
+  /// No description provided for @helpReconcileStep2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'The last statement’s closing, plus what was posted since, less payments and refunds, plus pending holds.'**
+  String get helpReconcileStep2Body;
+
+  /// No description provided for @helpReconcileStep3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'The likely explanation'**
+  String get helpReconcileStep3Title;
+
+  /// No description provided for @helpReconcileStep3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Qima looks for the fewest pending or unposted items, fees, foreign currency fees and refunds that add up to the difference.'**
+  String get helpReconcileStep3Body;
+
+  /// No description provided for @helpReconcileStep4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Settle it'**
+  String get helpReconcileStep4Title;
+
+  /// No description provided for @helpReconcileStep4Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the explanation, or book the difference as a transaction or a changed opening balance. Each check stays in the history.'**
+  String get helpReconcileStep4Body;
 }
 
 class _AppLocalizationsDelegate

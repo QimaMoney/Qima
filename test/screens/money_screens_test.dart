@@ -36,6 +36,9 @@ import 'package:qima/theme/price_chart.dart';
 import 'package:qima/theme/strings.dart';
 import 'package:qima/screens/money/bank_messages_screen.dart';
 import 'package:qima/screens/money/categorize_screen.dart';
+import 'package:qima/screens/money/reconcile_screen.dart';
+import 'package:qima/screens/money/rules_screens.dart';
+import 'package:qima/models/reconciliation.dart';
 import 'package:qima/screens/money/entry_detail_screen.dart';
 import 'package:qima/screens/money/entry_editor_screen.dart';
 import 'package:qima/screens/money/home_screen.dart';
@@ -198,6 +201,8 @@ void main() {
     await money.saveEntry(b.loanPayment(rajhi, loan, principal: sar(1800), profit: sar(240), date: today));
     await money.saveRecurring(RecurringPayment(id: 'rent', name: 'Rent', amount: sar(3500), fromAccountId: 'rajhi', categoryId: 'category.home', dayOfMonth: 27));
     await money.setBudget('category.dining', sar(1200));
+    await money.saveSnapshot(BalanceSnapshot(id: 'visa-st', accountId: 'visa', date: today.subtract(const Duration(days: 40)), amount: sar(2000), source: SnapshotSource.statement));
+    await money.saveSnapshot(BalanceSnapshot(id: 'visa-now', accountId: 'visa', date: today, amount: sar(1975)));
     await money.setBudget('category.groceries', sar(2500));
     await money.setFeatures(MoneyFeature.values.toSet());
     await importer.addFiles([
@@ -262,6 +267,10 @@ void main() {
       'import review': () => const ImportReviewScreen(),
       for (final k in EntryKind.values) 'editor ${k.name}': () => EntryEditorScreen(kind: k),
       'edit spend': () => EntryEditorScreen(kind: EntryKind.spend, existing: spend),
+      'ask me': () => const AskMeScreen(),
+      'rules': () => const RulesScreen(),
+      'balance checks': () => const ReconcileScreen(accountId: 'visa'),
+      'no balance checks': () => const ReconcileScreen(accountId: 'rajhi'),
       'holding buy': () => TransactionEditorScreen(instrument: InstrumentCatalog.instrument('metal.XAU')!, defaultCurrency: 'SAR'),
     };
   }
