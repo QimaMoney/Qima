@@ -9,10 +9,14 @@ import 'sync_transport.dart';
 class SyncNewerVersion implements Exception {
   final int version;
 
-  const SyncNewerVersion(this.version);
+  /// What of it this build could not take, when the version number alone does
+  /// not say (a collection it does not have).
+  final String? what;
+
+  const SyncNewerVersion(this.version, {this.what});
 
   @override
-  String toString() => 'SyncNewerVersion: written in format $version; this build reads up to ${SyncWire.version}. Update the app.';
+  String toString() => 'SyncNewerVersion: ${what ?? 'written in format $version'}; this build reads up to ${SyncWire.version}. Update the app.';
 }
 
 /// One record as it travels: the collection it belongs to and the whole
@@ -40,8 +44,19 @@ class SyncOp {
 /// time), which is what lets a transport tell a body stored twice from two
 /// different bodies under one name.
 abstract final class SyncWire {
-  /// The format this build reads and writes.
-  static const int version = 1;
+  /// The newest format this build reads. What it writes is the oldest one
+  /// that carries the body, see [versionFor]: format 1 has the four
+  /// collections of the first book, format 2 adds the ones after them, so a
+  /// body that needs only the first four is still read by every earlier build.
+  static const int version = 2;
+
+  /// The collections format 1 carries. A build that reads only format 1 does
+  /// not have any other, and says "update" when it meets one.
+  static const Set<String> firstFormat = {'ledger.accounts', 'ledger.entries', 'ledger.recurring', 'ledger.settings'};
+
+  /// The format [ops] are written in: 1 unless one belongs to a collection
+  /// format 1 did not have.
+  static int versionFor(Iterable<SyncOp> ops) => ops.any((op) => !firstFormat.contains(op.collection)) ? 2 : 1;
 
   /// About how much JSON one body carries. A batch or snapshot larger than
   /// this is stored as several parts, so that a transport with a limit on the
@@ -55,12 +70,15 @@ abstract final class SyncWire {
   static const int maxBodyBytes = 16 * 1024 * 1024;
   static const int maxPayloadBytes = 32 * 1024 * 1024;
 
-  static String encode(Map<String, dynamic> payload) => jsonEncode({'v': version, 'z': 'gzip', 'data': base64Encode(gzip.encode(utf8.encode(jsonEncode(payload))))});
+  static String encode(Map<String, dynamic> payload, {int format = 1}) => jsonEncode({'v': format, 'z': 'gzip', 'data': base64Encode(gzip.encode(utf8.encode(jsonEncode(payload))))});
 
   /// Throws [SyncNewerVersion] for a later format and [FormatException] for
   /// anything that is not a body, is damaged, or is larger than this build
   /// reads.
-  static Map<String, dynamic> decode(String body) {
+  ///
+  /// [reads] is the newest format to accept; only a test of an older build
+  /// passes it.
+  static Map<String, dynamic> decode(String body, {int reads = version}) {
     if (body.length > maxBodyBytes) throw FormatException('a sync body of ${body.length} characters, more than this build reads');
     final Object? envelope;
     try {
@@ -71,7 +89,7 @@ abstract final class SyncWire {
     if (envelope is! Map<String, dynamic>) throw const FormatException('not a sync body');
     final v = envelope['v'];
     if (v is! int || v < 1) throw const FormatException('a sync body without a version');
-    if (v > version) throw SyncNewerVersion(v);
+    if (v > reads) throw SyncNewerVersion(v);
     try {
       if (envelope['z'] != 'gzip') throw const FormatException('unknown compression');
       return jsonDecode(utf8.decode(_unpack(base64Decode(envelope['data'] as String)))) as Map<String, dynamic>;
@@ -153,12 +171,12 @@ class SyncBatch {
         'part': ref.part,
         'parts': ref.parts,
         'ops': [for (final op in ops) op.toJson()],
-      });
+      }, format: SyncWire.versionFor(ops));
 
   /// Reads the body stored under [ref]. A body that says it is another part
   /// or another batch (a file under the wrong name) is damage.
-  static SyncBatch read(SyncBatchRef ref, String body) {
-    final payload = SyncWire.decode(body);
+  static SyncBatch read(SyncBatchRef ref, String body, {int reads = SyncWire.version}) {
+    final payload = SyncWire.decode(body, reads: reads);
     return SyncWire._shaped(() {
       if (payload['device'] != ref.device || payload['prev'] != ref.prev || payload['last'] != ref.last || payload['part'] != ref.part || payload['parts'] != ref.parts) {
         throw FormatException('not the batch $ref');
@@ -186,10 +204,10 @@ class SyncSnapshot {
         'parts': ref.parts,
         'covers': covers,
         'records': [for (final op in records) op.toJson()],
-      });
+      }, format: SyncWire.versionFor(records));
 
-  static SyncSnapshot read(SyncSnapshotRef ref, String body) {
-    final payload = SyncWire.decode(body);
+  static SyncSnapshot read(SyncSnapshotRef ref, String body, {int reads = SyncWire.version}) {
+    final payload = SyncWire.decode(body, reads: reads);
     return SyncWire._shaped(() {
       if (payload['device'] != ref.device || payload['seq'] != ref.seq || payload['part'] != ref.part || payload['parts'] != ref.parts) throw FormatException('not the snapshot $ref');
       final covers = (payload['covers'] as Map<String, dynamic>).map((device, seq) => MapEntry(device, seq as int));
