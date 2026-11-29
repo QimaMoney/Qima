@@ -10612,6 +10612,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm the explanation, or book the difference as a transaction or a changed opening balance. Each check stays in the history.'**
   String get helpReconcileStep4Body;
+
+  /// No description provided for @budgetAlertNearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{category}: {percent}% of the budget used'**
+  String budgetAlertNearTitle(String category, int percent);
+
+  /// No description provided for @budgetAlertOverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{category}: budget reached'**
+  String budgetAlertOverTitle(String category);
+
+  /// No description provided for @budgetAlertBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{spent} of {limit} spent ({percent}%) · {days, plural, =1{last day of the month} other{{days} days left}}'**
+  String budgetAlertBody(String spent, String limit, int percent, int days);
+
+  /// No description provided for @budgetAlertBodyHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% used · {days, plural, =1{last day of the month} other{{days} days left}}'**
+  String budgetAlertBodyHidden(int percent, int days);
+
+  /// No description provided for @budgetDigestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your budget today'**
+  String get budgetDigestTitle;
+
+  /// No description provided for @budgetAlertsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts at 80% and 100%'**
+  String get budgetAlertsTitle;
+
+  /// No description provided for @budgetAlertsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Once per category each month'**
+  String get budgetAlertsHint;
+
+  /// No description provided for @budgetDigestSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily summary'**
+  String get budgetDigestSetting;
+
+  /// No description provided for @budgetDigestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent, limit and days left, at a time you pick'**
+  String get budgetDigestHint;
+
+  /// No description provided for @budgetDigestTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day at {time}'**
+  String budgetDigestTime(String time);
+
+  /// No description provided for @helpBudgetStep4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts and a daily summary'**
+  String get helpBudgetStep4Title;
+
+  /// No description provided for @helpBudgetStep4Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Qima tells you once when a category reaches 80% of its budget and once at 100%. A daily summary can come at a time you pick. Amounts are left out when you hide balances.'**
+  String get helpBudgetStep4Body;
 }
 
 class _AppLocalizationsDelegate

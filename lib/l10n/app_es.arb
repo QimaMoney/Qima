@@ -1782,5 +1782,17 @@
   "helpReconcileStep3Title": "La explicación probable",
   "helpReconcileStep3Body": "Qima busca el menor número de movimientos pendientes o sin contabilizar, comisiones, comisiones por divisa y reembolsos que suman la diferencia.",
   "helpReconcileStep4Title": "Resolverlo",
-  "helpReconcileStep4Body": "Confirma la explicación o registra la diferencia como movimiento o como saldo inicial cambiado. Cada comprobación queda en el historial."
+  "helpReconcileStep4Body": "Confirma la explicación o registra la diferencia como movimiento o como saldo inicial cambiado. Cada comprobación queda en el historial.",
+  "budgetAlertNearTitle": "{category}: {percent} % del presupuesto usado",
+  "budgetAlertOverTitle": "{category}: presupuesto alcanzado",
+  "budgetAlertBody": "{spent} gastados de {limit} ({percent} %) · {days, plural, =1{último día del mes} other{quedan {days} días}}",
+  "budgetAlertBodyHidden": "{percent} % usado · {days, plural, =1{último día del mes} other{quedan {days} días}}",
+  "budgetDigestTitle": "Tu presupuesto hoy",
+  "budgetAlertsTitle": "Avisos al 80 % y al 100 %",
+  "budgetAlertsHint": "Una vez por categoría cada mes",
+  "budgetDigestSetting": "Resumen diario",
+  "budgetDigestHint": "Gastado, límite y días restantes, a la hora que elijas",
+  "budgetDigestTime": "Cada día a las {time}",
+  "helpBudgetStep4Title": "Avisos y resumen diario",
+  "helpBudgetStep4Body": "Qima te avisa una vez cuando una categoría llega al 80 % de su presupuesto y otra al 100 %. Un resumen diario puede llegar a la hora que elijas. Los importes se ocultan si ocultas los saldos."
 }

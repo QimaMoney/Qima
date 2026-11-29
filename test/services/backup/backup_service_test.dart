@@ -351,6 +351,8 @@ void main() {
         budgets: {'category.dining': 60000},
         budgetCurrency: 'USD',
         askMeRemembers: true,
+        budgetAlerts: false,
+        budgetDigestAt: 20 * 60 + 30,
         merchantRules: [MerchantRule(id: 'rule1', field: RuleField.merchant, pattern: 'gym', displayName: 'Gym', categoryId: 'category.health', business: true)],
       ));
       // A flag and a doubt of the import review ride in the entry's own record.
@@ -448,6 +450,7 @@ void main() {
         expect(settings.merchantRules.single.displayName, 'Gym');
         expect(settings.merchantRules.single.business, isTrue);
         expect(settings.askMeRemembers, isTrue);
+        expect((settings.budgetAlerts, settings.budgetDigestAt), (false, 20 * 60 + 30));
         expect(entries['coffee']!.item.business, isTrue);
         expect(entries['coffee']!.item.doubts, {EntryDoubt.payee});
         final snapshots = {for (final r in restored.$1['snapshots']!) r.item.id: r as Record<BalanceSnapshot>};

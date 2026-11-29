@@ -113,6 +113,14 @@ class MoneySettings extends Equatable implements Syncable {
   /// Ask me keeps each answer as a rule for next time.
   final bool askMeRemembers;
 
+  /// A notification when a budgeted category first reaches 80% and 100%
+  /// of its month's budget.
+  final bool budgetAlerts;
+
+  /// When the daily budget summary arrives, in minutes after midnight;
+  /// null when it is off.
+  final int? budgetDigestAt;
+
   const MoneySettings({
     this.features = const {},
     this.homeOrder = const [],
@@ -129,6 +137,8 @@ class MoneySettings extends Equatable implements Syncable {
     this.autoAddMessages = false,
     this.askedBankMessages = false,
     this.askMeRemembers = false,
+    this.budgetAlerts = true,
+    this.budgetDigestAt,
   });
 
   @override
@@ -179,6 +189,9 @@ class MoneySettings extends Equatable implements Syncable {
     bool? autoAddMessages,
     bool? askedBankMessages,
     bool? askMeRemembers,
+    bool? budgetAlerts,
+    int? budgetDigestAt,
+    bool clearBudgetDigest = false,
   }) =>
       MoneySettings(
         features: features ?? this.features,
@@ -196,6 +209,8 @@ class MoneySettings extends Equatable implements Syncable {
         autoAddMessages: autoAddMessages ?? this.autoAddMessages,
         askedBankMessages: askedBankMessages ?? this.askedBankMessages,
         askMeRemembers: askMeRemembers ?? this.askMeRemembers,
+        budgetAlerts: budgetAlerts ?? this.budgetAlerts,
+        budgetDigestAt: clearBudgetDigest ? null : budgetDigestAt ?? this.budgetDigestAt,
       );
 
   @override
@@ -216,6 +231,8 @@ class MoneySettings extends Equatable implements Syncable {
         if (autoAddMessages) 'autoAddMessages': true,
         if (askedBankMessages) 'askedBankMessages': true,
         if (askMeRemembers) 'askMeRemembers': true,
+        if (!budgetAlerts) 'budgetAlerts': false,
+        if (budgetDigestAt != null) 'budgetDigestAt': budgetDigestAt,
       };
 
   factory MoneySettings.fromJson(Map<String, dynamic> json) {
@@ -236,12 +253,14 @@ class MoneySettings extends Equatable implements Syncable {
       autoAddMessages: json['autoAddMessages'] as bool? ?? false,
       askedBankMessages: json['askedBankMessages'] as bool? ?? false,
       askMeRemembers: json['askMeRemembers'] as bool? ?? false,
+      budgetAlerts: json['budgetAlerts'] as bool? ?? true,
+      budgetDigestAt: (json['budgetDigestAt'] as num?)?.toInt(),
     );
   }
 
   @override
   List<Object?> get props => [features, homeOrder, hiddenCards, budgets, budgetCurrency, seenWhatsNew, valueReviewMonths, importedHashes, categoryRules,
-        merchantRules, messageSenders, messageShapes, autoAddMessages, askedBankMessages, askMeRemembers];
+        merchantRules, messageSenders, messageShapes, autoAddMessages, askedBankMessages, askMeRemembers, budgetAlerts, budgetDigestAt];
 }
 
 /// How often a planned payment comes back.

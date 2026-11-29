@@ -3705,5 +3705,22 @@
   "helpReconcileStep3Title": "The likely explanation",
   "helpReconcileStep3Body": "Qima looks for the fewest pending or unposted items, fees, foreign currency fees and refunds that add up to the difference.",
   "helpReconcileStep4Title": "Settle it",
-  "helpReconcileStep4Body": "Confirm the explanation, or book the difference as a transaction or a changed opening balance. Each check stays in the history."
+  "helpReconcileStep4Body": "Confirm the explanation, or book the difference as a transaction or a changed opening balance. Each check stays in the history.",
+  "budgetAlertNearTitle": "{category}: {percent}% of the budget used",
+  "@budgetAlertNearTitle": {"placeholders": {"category": {"type": "String"}, "percent": {"type": "int"}}},
+  "budgetAlertOverTitle": "{category}: budget reached",
+  "@budgetAlertOverTitle": {"placeholders": {"category": {"type": "String"}}},
+  "budgetAlertBody": "{spent} of {limit} spent ({percent}%) · {days, plural, =1{last day of the month} other{{days} days left}}",
+  "@budgetAlertBody": {"placeholders": {"spent": {"type": "String"}, "limit": {"type": "String"}, "percent": {"type": "int"}, "days": {"type": "int"}}},
+  "budgetAlertBodyHidden": "{percent}% used · {days, plural, =1{last day of the month} other{{days} days left}}",
+  "@budgetAlertBodyHidden": {"placeholders": {"percent": {"type": "int"}, "days": {"type": "int"}}},
+  "budgetDigestTitle": "Your budget today",
+  "budgetAlertsTitle": "Alerts at 80% and 100%",
+  "budgetAlertsHint": "Once per category each month",
+  "budgetDigestSetting": "Daily summary",
+  "budgetDigestHint": "Spent, limit and days left, at a time you pick",
+  "budgetDigestTime": "Every day at {time}",
+  "@budgetDigestTime": {"placeholders": {"time": {"type": "String"}}},
+  "helpBudgetStep4Title": "Alerts and a daily summary",
+  "helpBudgetStep4Body": "Qima tells you once when a category reaches 80% of its budget and once at 100%. A daily summary can come at a time you pick. Amounts are left out when you hide balances."
 }

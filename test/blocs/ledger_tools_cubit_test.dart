@@ -244,4 +244,19 @@ void main() {
       expect({for (final s in m.state.snapshots) s.id}, {'b', 'c', 'd'});
     });
   });
+
+  test('budget alerts are on by default; the summary time and the switch survive a reload', () async {
+    final m = cubit();
+    await m.load();
+    expect(m.state.settings.budgetAlerts, isTrue);
+    expect(m.state.settings.budgetDigestAt, isNull);
+    await m.setBudgetAlerts(false);
+    await m.setBudgetDigest(20 * 60 + 30);
+    final again = cubit();
+    await again.load();
+    expect(again.state.settings.budgetAlerts, isFalse);
+    expect(again.state.settings.budgetDigestAt, 20 * 60 + 30);
+    await again.setBudgetDigest(null);
+    expect(again.state.settings.budgetDigestAt, isNull);
+  });
 }

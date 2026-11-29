@@ -1782,5 +1782,17 @@
   "helpReconcileStep3Title": "التفسير الأرجح",
   "helpReconcileStep3Body": "تبحث قيمة عن أقل عدد من المبالغ المعلّقة أو غير المقيدة والرسوم ورسوم العملة والمستردات التي يساوي مجموعها الفرق.",
   "helpReconcileStep4Title": "سوِّ الفرق",
-  "helpReconcileStep4Body": "أكّد التفسير، أو سجّل الفرق كعملية أو كتعديل للرصيد الافتتاحي. تبقى كل مطابقة في السجل."
+  "helpReconcileStep4Body": "أكّد التفسير، أو سجّل الفرق كعملية أو كتعديل للرصيد الافتتاحي. تبقى كل مطابقة في السجل.",
+  "budgetAlertNearTitle": "{category}: استُخدم {percent}٪ من الميزانية",
+  "budgetAlertOverTitle": "{category}: بلغت الميزانية حدّها",
+  "budgetAlertBody": "صُرف {spent} من {limit} ({percent}٪) · {days, plural, =1{آخر يوم في الشهر} =2{بقي يومان} few{بقي {days} أيام} other{بقي {days} يومًا}}",
+  "budgetAlertBodyHidden": "استُخدم {percent}٪ · {days, plural, =1{آخر يوم في الشهر} =2{بقي يومان} few{بقي {days} أيام} other{بقي {days} يومًا}}",
+  "budgetDigestTitle": "ميزانيتك اليوم",
+  "budgetAlertsTitle": "تنبيه عند ٨٠٪ و١٠٠٪",
+  "budgetAlertsHint": "مرة واحدة لكل فئة في الشهر",
+  "budgetDigestSetting": "ملخص يومي",
+  "budgetDigestHint": "المصروف والحد والأيام المتبقية، في وقت تختاره",
+  "budgetDigestTime": "كل يوم الساعة {time}",
+  "helpBudgetStep4Title": "تنبيهات وملخص يومي",
+  "helpBudgetStep4Body": "تنبّهك قيمة مرة عندما تبلغ فئة ٨٠٪ من ميزانيتها ومرة عند ١٠٠٪. ويمكن أن يصلك ملخص يومي في وقت تختاره. تُخفى المبالغ عند إخفاء الأرصدة."
 }
