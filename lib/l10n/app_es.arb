@@ -1891,7 +1891,6 @@
   "inflationChained": "Calculado encadenando las tasas anuales.",
   "featInflation": "Inflación",
   "featInflationDetail": "Qué tan rápido suben los precios en tu país, en Inicio",
-  "inflationCardRate": "{country} · {covers}",
   "netWorthRealTerms": "Valor real",
   "realTermsDataThrough": "Datos de inflación hasta {period}",
   "realTermsFrom": "Valor real desde {date}, donde empiezan los datos de inflación.",
