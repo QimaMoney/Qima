@@ -420,6 +420,10 @@ mixin _Rows on _ReaderCore, _Dates, _Amounts, _Layout, _Reconcile {
         // Nor is a figure under its own label of what is left ("Available
         // balance" over the figure).
         if (_summaryWords.hasMatch(text) || (ownDates.isEmpty && text.isEmpty) || (header == null && _leftSure.hasMatch('$text '))) continue;
+        // What a line above lent as the name is held to the same rule as the
+        // row's own words: figures alone (the clock or the battery level
+        // at the top of a screenshot) name nothing.
+        if (!_Facts._hasWord.hasMatch(text)) text = '';
 
         var signGuessed = false;
         if (sign == 0) {

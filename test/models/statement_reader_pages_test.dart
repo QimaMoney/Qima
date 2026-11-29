@@ -147,5 +147,27 @@ void main() {
       ]);
       expect(rows.map((r) => r.amount), [-37, -24.75]);
     });
+
+    test('a cut-off message that still shows its amount is kept, and never named by the clock or the battery level', () {
+      final (rows, _) = reader.read([
+        DocPage([
+          ...line(0.025, [('6:04', 0.14, 0.09), ('58', 0.84, 0.07)]),
+          ...line(0.070, [('SAR 38.00', 0.09, 0.2)]),
+          ...line(0.095, [('In: RIVERSIDE*', 0.09, 0.3)]),
+          ...line(0.120, [('Remaining limit SAR 2,490.40', 0.09, 0.5)]),
+          ...line(0.145, [('On: 2026-11-03 20:36:46', 0.09, 0.45)]),
+          ...line(0.21, [('Wed, 4 Nov at 2:54 PM', 0.36, 0.28)], h: 0.013),
+          ...line(0.25, [('POS Purchase (Apple Pay)', 0.09, 0.45)]),
+          ...line(0.275, [('Card: Visa card XX1234', 0.09, 0.4)]),
+          ...line(0.30, [('Amount: SAR 45.90', 0.09, 0.35)]),
+          ...line(0.325, [('Merchant: Corner Bakery', 0.09, 0.45)]),
+          ...line(0.35, [('Remaining limit SAR 2,444.50', 0.09, 0.5)]),
+          ...line(0.375, [('On: 2026-11-04 14:54:05', 0.09, 0.45)]),
+        ]),
+      ]);
+      expect(rows.map((r) => r.amount.abs()), [38, 45.9]);
+      expect(rows.first.description, isNot(contains('58')));
+      expect(rows.last.description, 'Corner Bakery');
+    });
   });
 }
