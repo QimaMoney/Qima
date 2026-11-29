@@ -92,4 +92,14 @@ void main() {
     expect(arDot > 180, isTrue);
     expect(enLow < 180 && arLow > 180, isTrue);
   });
+
+  test('a per-share amount shows two to four fraction digits, never a price\'s six', () {
+    expect(DividendsCard.decimalsFor(0.27), 2);
+    expect(DividendsCard.decimalsFor(1.07), 2);
+    expect(DividendsCard.decimalsFor(1), 2);
+    expect(DividendsCard.decimalsFor(0.265), 3);
+    expect(DividendsCard.decimalsFor(0.2625), 4);
+    expect(DividendsCard.decimalsFor(0.26251), 4);
+    expect(DividendsCard.decimalsFor(0.1), 2);
+  });
 }

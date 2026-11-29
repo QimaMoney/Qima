@@ -469,7 +469,7 @@ class _InstrumentDetailScreenState extends State<InstrumentDetailScreen> {
                     DividendsCard(
                       facts: facts,
                       now: now,
-                      money: (v) => presentation.exchangeMoney(v, facts.currency).formatted(),
+                      money: (v) => presentation.exchangeMoney(v, facts.currency).formatted(decimals: DividendsCard.decimalsFor(v)),
                     ),
                   ],
                   if (instrument.assetClass == AssetClass.metal) ...[

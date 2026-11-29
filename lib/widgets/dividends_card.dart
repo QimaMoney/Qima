@@ -25,6 +25,18 @@ class DividendsCard extends StatelessWidget {
 
   const DividendsCard({super.key, required this.facts, required this.now, required this.money});
 
+  /// The fraction digits a per-share amount is shown with: two, or up to
+  /// four when it has them (0.27 as 0.27, 0.2625 as 0.2625). A price's own
+  /// precision would show a small dividend with six.
+  static int decimalsFor(double perShare) {
+    final text = perShare.abs().toStringAsFixed(4);
+    var digits = 4;
+    while (digits > 2 && text.endsWith('0' * (5 - digits))) {
+      digits--;
+    }
+    return digits;
+  }
+
   /// Whether [facts] has any dividend to show.
   static bool hasData(InstrumentFacts facts, DateTime now) => facts.paidDividends(now).isNotEmpty;
 
