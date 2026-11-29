@@ -77,6 +77,10 @@ class MoneySettings extends Equatable implements Syncable {
   /// The What's new sheet (O.3) has been shown.
   final bool seenWhatsNew;
 
+  /// Whether Inflation has been switched on for this person once, see
+  /// [withInflationDefault].
+  final bool inflationDefaulted;
+
   /// How often to remind the person to review the values of assets they
   /// value themselves, in months; 0 is off.
   final int valueReviewMonths;
@@ -130,6 +134,7 @@ class MoneySettings extends Equatable implements Syncable {
     this.budgets = const {},
     this.budgetCurrency,
     this.seenWhatsNew = false,
+    this.inflationDefaulted = false,
     this.valueReviewMonths = 6,
     this.importedHashes = const [],
     this.categoryRules = const {},
@@ -147,6 +152,13 @@ class MoneySettings extends Equatable implements Syncable {
   String get id => recordId;
 
   bool has(MoneyFeature f) => features.contains(f);
+
+  /// Inflation is on unless the person switches it off. Settings kept before
+  /// it existed do not have it, so it is switched on for them once, as they
+  /// are read; the mark that it was done is saved with the next change the
+  /// person makes, so switching it off afterwards holds on every device.
+  MoneySettings get withInflationDefault =>
+      inflationDefaulted ? this : copyWith(features: {...features, MoneyFeature.inflation}, inflationDefaulted: true);
 
   /// Home's cards to show, in order: the person's order first, then any card
   /// they never placed in its default position. Hidden cards and cards whose
@@ -182,6 +194,7 @@ class MoneySettings extends Equatable implements Syncable {
     Map<String, int>? budgets,
     String? budgetCurrency,
     bool? seenWhatsNew,
+    bool? inflationDefaulted,
     int? valueReviewMonths,
     List<String>? importedHashes,
     Map<String, String>? categoryRules,
@@ -202,6 +215,7 @@ class MoneySettings extends Equatable implements Syncable {
         budgets: budgets ?? this.budgets,
         budgetCurrency: budgetCurrency ?? this.budgetCurrency,
         seenWhatsNew: seenWhatsNew ?? this.seenWhatsNew,
+        inflationDefaulted: inflationDefaulted ?? this.inflationDefaulted,
         valueReviewMonths: valueReviewMonths ?? this.valueReviewMonths,
         importedHashes: importedHashes ?? this.importedHashes,
         categoryRules: categoryRules ?? this.categoryRules,
@@ -224,6 +238,7 @@ class MoneySettings extends Equatable implements Syncable {
         'budgets': budgets,
         if (budgetCurrency != null) 'budgetCurrency': budgetCurrency,
         if (seenWhatsNew) 'seenWhatsNew': true,
+        if (inflationDefaulted) 'inflationDefaulted': true,
         'valueReviewMonths': valueReviewMonths,
         if (importedHashes.isNotEmpty) 'imported': importedHashes,
         if (categoryRules.isNotEmpty) 'categoryRules': categoryRules,
@@ -246,6 +261,7 @@ class MoneySettings extends Equatable implements Syncable {
       budgets: {for (final e in ((json['budgets'] as Map?) ?? const {}).entries) e.key as String: (e.value as num).toInt()},
       budgetCurrency: json['budgetCurrency'] as String?,
       seenWhatsNew: json['seenWhatsNew'] as bool? ?? false,
+      inflationDefaulted: json['inflationDefaulted'] as bool? ?? false,
       valueReviewMonths: (json['valueReviewMonths'] as num?)?.toInt() ?? 6,
       importedHashes: names('imported'),
       categoryRules: {for (final e in ((json['categoryRules'] as Map?) ?? const {}).entries) e.key as String: e.value as String},
@@ -261,7 +277,7 @@ class MoneySettings extends Equatable implements Syncable {
   }
 
   @override
-  List<Object?> get props => [features, homeOrder, hiddenCards, budgets, budgetCurrency, seenWhatsNew, valueReviewMonths, importedHashes, categoryRules,
+  List<Object?> get props => [features, homeOrder, hiddenCards, budgets, budgetCurrency, seenWhatsNew, inflationDefaulted, valueReviewMonths, importedHashes, categoryRules,
         merchantRules, messageSenders, messageShapes, autoAddMessages, askedBankMessages, askMeRemembers, budgetAlerts, budgetDigestAt];
 }
 

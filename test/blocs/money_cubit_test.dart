@@ -660,13 +660,43 @@ void main() {
       expect(again.state.settings.hiddenCards, {HomeCard.holdings});
     });
 
+    test('Inflation is on for settings kept before it existed, and nothing is saved for it', () async {
+      final m = cubit();
+      await m.load();
+      expect(m.state.settings.has(MoneyFeature.inflation), isTrue);
+      expect(m.state.settings.visibleCards, contains(HomeCard.inflation));
+      // A device just set up must not write settings over the ones in iCloud.
+      expect(await store.settings.load(), isEmpty);
+    });
+
+    test('Inflation switched off stays off, on this device and the next', () async {
+      final m = cubit();
+      await m.load();
+      await m.setFeature(MoneyFeature.inflation, false);
+      expect(m.state.settings.has(MoneyFeature.inflation), isFalse);
+      final again = cubit();
+      await again.load();
+      expect(again.state.settings.has(MoneyFeature.inflation), isFalse);
+      expect(again.state.settings.inflationDefaulted, isTrue);
+      expect(MoneySettings.fromJson(again.state.settings.toJson()).withInflationDefault.has(MoneyFeature.inflation), isFalse);
+    });
+
+    test('a change to anything else keeps Inflation on and marks it done', () async {
+      final m = cubit();
+      await m.load();
+      await m.setFeature(MoneyFeature.budget, true);
+      final saved = (await store.settings.load()).single;
+      expect(saved.features, {MoneyFeature.budget, MoneyFeature.inflation});
+      expect(saved.inflationDefaulted, isTrue);
+    });
+
     test('moving a card past a hidden one keeps the hidden one where it was', () async {
       final m = cubit();
       await m.load();
       await m.setCardHidden(HomeCard.holdings, true);
-      // Visible: needsReview, comingUp, accounts, assets. Move assets to 2.
+      // Visible: needsReview, comingUp, accounts, assets, inflation. Move assets to 2.
       await m.moveCard(HomeCard.assets, 2);
-      expect(m.state.settings.visibleCards, [HomeCard.needsReview, HomeCard.comingUp, HomeCard.assets, HomeCard.accounts]);
+      expect(m.state.settings.visibleCards, [HomeCard.needsReview, HomeCard.comingUp, HomeCard.assets, HomeCard.accounts, HomeCard.inflation]);
       await m.setCardHidden(HomeCard.holdings, false);
       expect(m.state.settings.visibleCards.indexOf(HomeCard.holdings), lessThan(m.state.settings.visibleCards.indexOf(HomeCard.accounts)));
     });
