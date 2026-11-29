@@ -1659,5 +1659,13 @@
   "statMedian": "الوسيط",
   "chartStyleLine": "مخطط خطي",
   "chartStyleCandles": "مخطط الشموع",
-  "chartCandleFigures": "الافتتاح {open} · الأعلى {high} · الأدنى {low}"
+  "chartCandleFigures": "الافتتاح {open} · الأعلى {high} · الأدنى {low}",
+  "dividendsTitle": "التوزيعات",
+  "dividendsTrailing": "آخر 12 شهرًا",
+  "dividendsLastPayment": "آخر توزيع",
+  "dividendsExDate": "تاريخ الاستحقاق",
+  "dividendsRecent": "التوزيعات الأخيرة، للسهم",
+  "dividendsNote": "التواريخ هي تواريخ الاستحقاق. العائد هو توزيعات آخر 12 شهرًا مقابل سعر اليوم.",
+  "helpAssetDetailStep7Title": "التوزيعات ونطاق 52 أسبوعًا",
+  "helpAssetDetailStep7Body": "يعرض السهم موضع سعره بين أدنى وأعلى سعر خلال 52 أسبوعًا، وبطاقة التوزيعات بما دُفع في آخر 12 شهرًا والعائد وآخر التوزيعات."
 }

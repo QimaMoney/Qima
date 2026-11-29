@@ -229,6 +229,7 @@ HelpTopic helpTopicFor(BuildContext context, HelpTopicId id) {
           HelpStep(icon: Icons.add_alert_outlined, title: l10n.helpAssetDetailStep4Title, body: l10n.helpAssetDetailStep4Body),
           HelpStep(icon: Icons.account_balance_wallet_outlined, title: l10n.helpAssetDetailStep5Title, body: l10n.helpAssetDetailStep5Body),
           HelpStep(icon: Icons.ios_share, title: l10n.helpAssetDetailStep6Title, body: l10n.helpAssetDetailStep6Body),
+          HelpStep(icon: Icons.payments_outlined, title: l10n.helpAssetDetailStep7Title, body: l10n.helpAssetDetailStep7Body),
         ],
       );
     case HelpTopicId.portfolio:

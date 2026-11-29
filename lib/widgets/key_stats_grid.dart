@@ -153,51 +153,44 @@ class _SpanBar extends StatelessWidget {
         children: [
           Text(title, style: TextStyle(color: colors.textSecondary, fontSize: 12)),
           const SizedBox(height: 6),
-          // Low to high reads left to right in every language, like the chart.
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  height: 10,
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final x = span.position * (constraints.maxWidth - 10);
-                      return Stack(
-                        children: [
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            top: 4,
-                            child: Container(
-                              height: 2,
-                              decoration: BoxDecoration(color: colors.hairlineStrong, borderRadius: BorderRadius.circular(1)),
-                            ),
-                          ),
-                          Positioned(
-                            left: x,
-                            top: 0,
-                            child: Container(
-                              width: 10,
-                              height: 10,
-                              decoration: BoxDecoration(color: colors.brand, shape: BoxShape.circle),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Row(
+          // Low to high follows the reading direction: the low end is at the
+          // start of the line, so in Arabic it sits on the right.
+          SizedBox(
+            height: 10,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final x = span.position * (constraints.maxWidth - 10);
+                return Stack(
                   children: [
-                    Expanded(child: Text(format(span.low), style: small)),
-                    Text(format(span.high), style: small),
+                    PositionedDirectional(
+                      start: 0,
+                      end: 0,
+                      top: 4,
+                      child: Container(
+                        height: 2,
+                        decoration: BoxDecoration(color: colors.hairlineStrong, borderRadius: BorderRadius.circular(1)),
+                      ),
+                    ),
+                    PositionedDirectional(
+                      start: x,
+                      top: 0,
+                      child: Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(color: colors.brand, shape: BoxShape.circle),
+                      ),
+                    ),
                   ],
-                ),
-              ],
+                );
+              },
             ),
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Expanded(child: Text(format(span.low), style: small)),
+              Text(format(span.high), style: small),
+            ],
           ),
         ],
       ),

@@ -5815,4 +5815,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String chartCandleFigures(String open, String high, String low) {
     return 'Open $open · High $high · Low $low';
   }
+
+  @override
+  String get dividendsTitle => 'Dividends';
+
+  @override
+  String get dividendsTrailing => 'Last 12 months';
+
+  @override
+  String get dividendsLastPayment => 'Last payment';
+
+  @override
+  String get dividendsExDate => 'Ex-dividend date';
+
+  @override
+  String get dividendsRecent => 'Recent payments, per share';
+
+  @override
+  String get dividendsNote =>
+      'Dates are ex-dividend dates. The yield is the last 12 months against today\'s price.';
+
+  @override
+  String get helpAssetDetailStep7Title => 'Dividends and 52-week range';
+
+  @override
+  String get helpAssetDetailStep7Body =>
+      'A stock shows where its price sits between its 52-week low and high, and a Dividends card with the last 12 months, the yield and recent payments.';
 }

@@ -1659,5 +1659,13 @@
   "statMedian": "Mediana",
   "chartStyleLine": "Gráfico de línea",
   "chartStyleCandles": "Gráfico de velas",
-  "chartCandleFigures": "Apertura {open} · Máximo {high} · Mínimo {low}"
+  "chartCandleFigures": "Apertura {open} · Máximo {high} · Mínimo {low}",
+  "dividendsTitle": "Dividendos",
+  "dividendsTrailing": "Últimos 12 meses",
+  "dividendsLastPayment": "Último pago",
+  "dividendsExDate": "Fecha ex-dividendo",
+  "dividendsRecent": "Pagos recientes, por acción",
+  "dividendsNote": "Las fechas son las de ex-dividendo. El rendimiento compara los últimos 12 meses con el precio de hoy.",
+  "helpAssetDetailStep7Title": "Dividendos y rango de 52 semanas",
+  "helpAssetDetailStep7Body": "Una acción muestra dónde está su precio entre el mínimo y el máximo de 52 semanas, y una tarjeta de Dividendos con los últimos 12 meses, el rendimiento y los pagos recientes."
 }

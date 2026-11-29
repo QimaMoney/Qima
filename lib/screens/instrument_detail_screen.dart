@@ -28,6 +28,7 @@ import '../widgets/alerts_card.dart';
 import '../widgets/chart_style_switch.dart';
 import '../widgets/fundamentals_cards.dart';
 import '../widgets/help_button.dart';
+import '../widgets/dividends_card.dart';
 import '../widgets/instrument_facts_widgets.dart';
 import '../widgets/instrument_icon.dart';
 import '../widgets/key_stats_grid.dart';
@@ -461,6 +462,14 @@ class _InstrumentDetailScreenState extends State<InstrumentDetailScreen> {
                   if (facts?.fundamentals case final f? when f.hasFinancials) ...[
                     const SizedBox(height: DS.spaceMD),
                     FinancialsCard(fundamentals: f),
+                  ],
+                  if (instrument.assetClass == AssetClass.stock && facts != null && DividendsCard.hasData(facts, now)) ...[
+                    const SizedBox(height: DS.spaceMD),
+                    DividendsCard(
+                      facts: facts,
+                      now: now,
+                      money: (v) => presentation.exchangeMoney(v, facts.currency).formatted(),
+                    ),
                   ],
                   if (instrument.assetClass == AssetClass.metal) ...[
                     const SizedBox(height: DS.spaceMD),

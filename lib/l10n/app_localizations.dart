@@ -9874,6 +9874,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open {open} · High {high} · Low {low}'**
   String chartCandleFigures(String open, String high, String low);
+
+  /// Title of the card listing what a stock has paid its shareholders.
+  ///
+  /// In en, this message translates to:
+  /// **'Dividends'**
+  String get dividendsTitle;
+
+  /// Dividends paid per share over the past year.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 12 months'**
+  String get dividendsTrailing;
+
+  /// The amount per share of the latest dividend.
+  ///
+  /// In en, this message translates to:
+  /// **'Last payment'**
+  String get dividendsLastPayment;
+
+  /// The day a stock began trading without its latest dividend.
+  ///
+  /// In en, this message translates to:
+  /// **'Ex-dividend date'**
+  String get dividendsExDate;
+
+  /// Heading over the list of recent dividends.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent payments, per share'**
+  String get dividendsRecent;
+
+  /// Small print under the Dividends card.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates are ex-dividend dates. The yield is the last 12 months against today\'s price.'**
+  String get dividendsNote;
+
+  /// Help step on the asset page.
+  ///
+  /// In en, this message translates to:
+  /// **'Dividends and 52-week range'**
+  String get helpAssetDetailStep7Title;
+
+  /// Help step body on the asset page.
+  ///
+  /// In en, this message translates to:
+  /// **'A stock shows where its price sits between its 52-week low and high, and a Dividends card with the last 12 months, the yield and recent payments.'**
+  String get helpAssetDetailStep7Body;
 }
 
 class _AppLocalizationsDelegate

@@ -5838,4 +5838,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String chartCandleFigures(String open, String high, String low) {
     return 'الافتتاح $open · الأعلى $high · الأدنى $low';
   }
+
+  @override
+  String get dividendsTitle => 'التوزيعات';
+
+  @override
+  String get dividendsTrailing => 'آخر 12 شهرًا';
+
+  @override
+  String get dividendsLastPayment => 'آخر توزيع';
+
+  @override
+  String get dividendsExDate => 'تاريخ الاستحقاق';
+
+  @override
+  String get dividendsRecent => 'التوزيعات الأخيرة، للسهم';
+
+  @override
+  String get dividendsNote =>
+      'التواريخ هي تواريخ الاستحقاق. العائد هو توزيعات آخر 12 شهرًا مقابل سعر اليوم.';
+
+  @override
+  String get helpAssetDetailStep7Title => 'التوزيعات ونطاق 52 أسبوعًا';
+
+  @override
+  String get helpAssetDetailStep7Body =>
+      'يعرض السهم موضع سعره بين أدنى وأعلى سعر خلال 52 أسبوعًا، وبطاقة التوزيعات بما دُفع في آخر 12 شهرًا والعائد وآخر التوزيعات.';
 }

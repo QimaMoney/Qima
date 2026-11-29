@@ -3569,5 +3569,21 @@
   "chartStyleCandles": "Candle chart",
   "@chartStyleCandles": {"description": "Chart type switch: draw the price as candles."},
   "chartCandleFigures": "Open {open} · High {high} · Low {low}",
-  "@chartCandleFigures": {"description": "Scrub callout line under a candle’s closing price.", "placeholders": {"open": {"type": "String"}, "high": {"type": "String"}, "low": {"type": "String"}}}
+  "@chartCandleFigures": {"description": "Scrub callout line under a candle’s closing price.", "placeholders": {"open": {"type": "String"}, "high": {"type": "String"}, "low": {"type": "String"}}},
+  "dividendsTitle": "Dividends",
+  "@dividendsTitle": {"description": "Title of the card listing what a stock has paid its shareholders."},
+  "dividendsTrailing": "Last 12 months",
+  "@dividendsTrailing": {"description": "Dividends paid per share over the past year."},
+  "dividendsLastPayment": "Last payment",
+  "@dividendsLastPayment": {"description": "The amount per share of the latest dividend."},
+  "dividendsExDate": "Ex-dividend date",
+  "@dividendsExDate": {"description": "The day a stock began trading without its latest dividend."},
+  "dividendsRecent": "Recent payments, per share",
+  "@dividendsRecent": {"description": "Heading over the list of recent dividends."},
+  "dividendsNote": "Dates are ex-dividend dates. The yield is the last 12 months against today's price.",
+  "@dividendsNote": {"description": "Small print under the Dividends card."},
+  "helpAssetDetailStep7Title": "Dividends and 52-week range",
+  "@helpAssetDetailStep7Title": {"description": "Help step on the asset page."},
+  "helpAssetDetailStep7Body": "A stock shows where its price sits between its 52-week low and high, and a Dividends card with the last 12 months, the yield and recent payments.",
+  "@helpAssetDetailStep7Body": {"description": "Help step body on the asset page."}
 }
