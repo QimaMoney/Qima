@@ -5878,4 +5878,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpAssetDetailStep8Body =>
       'Open Show all history and tap the share icon to send the table you are looking at, by day, month or year, as a CSV file.';
+
+  @override
+  String get marketMayBeClosed => 'May be closed (holiday)';
+
+  @override
+  String get helpAssetDetailStep9Title => 'Market holidays';
+
+  @override
+  String get helpAssetDetailStep9Body =>
+      'Saudi and Egyptian holidays follow the moon and are announced late. On a day that may be one, Qima says \"May be closed (holiday)\" and switches to \"open\" as soon as the market is seen trading.';
 }

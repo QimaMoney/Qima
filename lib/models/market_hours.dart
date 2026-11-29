@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'asset.dart';
+import 'market_holidays.dart';
 
 /// Where an instrument trades, for its opening hours.
 enum Market {
@@ -34,16 +35,25 @@ class MarketStatus extends Equatable {
   /// that never closes.
   final DateTime? next;
 
-  const MarketStatus({required this.open, this.next});
+  /// The hours say open, but today is a day the exchange may be shut for a
+  /// holiday that follows the moon or a decree (see [MarketHolidays]). Never
+  /// true together with [open]; [next] is then the next session on a day
+  /// that is not itself such a day.
+  final bool mayBeHoliday;
+
+  const MarketStatus({required this.open, this.next, this.mayBeHoliday = false});
 
   @override
-  List<Object?> get props => [open, next];
+  List<Object?> get props => [open, next, mayBeHoliday];
 }
 
 /// Opening hours from each exchange's published regular session. Gulf and
-/// Egyptian public holidays follow the moon and are announced late, so on
-/// those days a market can read open while it is shut; the price's own time
-/// still shows when it last traded.
+/// Egyptian public holidays follow the moon and are announced late, so the
+/// hours alone cannot know them. For the Saudi and Egyptian exchanges,
+/// [MarketHolidays] works out the days that may be holidays from the Hijri
+/// calendar, and [status] says "may be closed" on them rather than open or
+/// closed, until the price's own trade time shows the market open. The
+/// other Gulf exchanges still read open on their holidays.
 class MarketHours {
   const MarketHours._();
 
@@ -83,17 +93,36 @@ class MarketHours {
 
   /// Whether [instrument]'s market is open at [now]; null when its market is
   /// unknown.
-  static MarketStatus? statusOf(Instrument instrument, DateTime now) {
+  static MarketStatus? statusOf(Instrument instrument, DateTime now, {DateTime? lastTraded}) {
     final market = marketOf(instrument);
-    return market == null ? null : status(market, now);
+    return market == null ? null : status(market, now, lastTraded: lastTraded);
   }
 
-  static MarketStatus status(Market market, DateTime now) {
+  /// [market]'s status at [now]. On a day the Saudi or Egyptian exchange may
+  /// be shut for a holiday computed from the calendar, within its hours, the
+  /// answer is [MarketStatus.mayBeHoliday] rather than open, unless
+  /// [lastTraded], the feed's own time of its last trade, shows it trading
+  /// since the session began: what the market does wins over the calendar.
+  /// Opening hours themselves, and so the weekend and every chart and
+  /// history drawn from [openSpans], never change for these days.
+  static MarketStatus status(Market market, DateTime now, {DateTime? lastTraded}) {
     if (market == Market.always) return const MarketStatus(open: true);
     final at = now.toUtc();
-    for (final (start, end) in _spans(market, at, at.add(const Duration(days: 14)))) {
+    final spans = _spans(market, at, at.add(const Duration(days: 14)));
+    for (final (start, end) in spans) {
       if (at.isBefore(start)) return MarketStatus(open: false, next: start);
-      if (at.isBefore(end)) return MarketStatus(open: true, next: end);
+      if (at.isBefore(end)) {
+        final day = (start.add(_offset(market, start)));
+        final tradedToday = lastTraded != null && !lastTraded.toUtc().isBefore(start) && !lastTraded.toUtc().isAfter(at);
+        if (!MarketHolidays.mayBeClosed(market, DateTime.utc(day.year, day.month, day.day)) || tradedToday) {
+          return MarketStatus(open: true, next: end);
+        }
+        final after = spans.where((s) {
+          final d = s.$1.add(_offset(market, s.$1));
+          return s.$1.isAfter(at) && !MarketHolidays.mayBeClosed(market, DateTime.utc(d.year, d.month, d.day));
+        });
+        return MarketStatus(open: false, mayBeHoliday: true, next: after.firstOrNull?.$1);
+      }
     }
     return const MarketStatus(open: false);
   }

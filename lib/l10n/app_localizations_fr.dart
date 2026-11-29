@@ -5926,4 +5926,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get helpAssetDetailStep8Body =>
       'Ouvrez Voir tout l’historique et touchez l\'icône de partage pour envoyer le tableau affiché, par jour, mois ou année, en fichier CSV.';
+
+  @override
+  String get marketMayBeClosed => 'Peut être fermé (jour férié)';
+
+  @override
+  String get helpAssetDetailStep9Title => 'Jours fériés des marchés';
+
+  @override
+  String get helpAssetDetailStep9Body =>
+      'Les jours fériés des bourses saoudienne et égyptienne suivent la lune et sont annoncés tard. Un jour qui pourrait en être un, Qima affiche « Peut être fermé (jour férié) » et passe à « ouvert » dès que le marché se met à échanger.';
 }

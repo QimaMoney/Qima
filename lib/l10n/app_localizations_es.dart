@@ -5926,4 +5926,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get helpAssetDetailStep8Body =>
       'Abre Ver todo el historial y toca el icono de compartir para enviar la tabla que ves, por día, mes o año, como archivo CSV.';
+
+  @override
+  String get marketMayBeClosed => 'Puede estar cerrado (festivo)';
+
+  @override
+  String get helpAssetDetailStep9Title => 'Festivos del mercado';
+
+  @override
+  String get helpAssetDetailStep9Body =>
+      'Los festivos de las bolsas saudí y egipcia siguen la luna y se anuncian tarde. En un día que podría serlo, Qima indica «Puede estar cerrado (festivo)» y pasa a «abierto» en cuanto se ve operar al mercado.';
 }

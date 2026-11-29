@@ -20,7 +20,12 @@ class InstrumentRow extends StatelessWidget {
   final InstrumentPresentation presentation;
   final VoidCallback? onTap;
 
-  const InstrumentRow({super.key, required this.presentation, this.onTap});
+  /// When the exchange last traded this instrument, if known: a market the
+  /// calendar says may be on holiday reads as trading once it has traded
+  /// today.
+  final DateTime? lastTraded;
+
+  const InstrumentRow({super.key, required this.presentation, this.onTap, this.lastTraded});
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +61,8 @@ class InstrumentRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   InstrumentDetailLine(
                     text: '${presentation.symbol} · ${presentation.displayCurrency}$unitSuffix$karat',
-                    closed: MarketClosedMark.closed(presentation.instrument, now),
+                    closed: MarketClosedMark.closed(presentation.instrument, now, lastTraded: lastTraded),
+                    mayBeClosed: MarketClosedMark.mayBeClosed(presentation.instrument, now, lastTraded: lastTraded),
                     style: TextStyle(color: colors.textTertiary, fontSize: 12),
                   ),
                 ],
@@ -120,25 +126,30 @@ class InstrumentRow extends StatelessWidget {
 class InstrumentDetailLine extends StatelessWidget {
   final String text;
   final bool closed;
+
+  /// The market may be on a holiday the calendar only suggests: the moon
+  /// mark with "May be closed (holiday)" instead of a firm "Closed".
+  final bool mayBeClosed;
   final TextStyle style;
 
-  const InstrumentDetailLine({super.key, required this.text, required this.closed, required this.style});
+  const InstrumentDetailLine({super.key, required this.text, required this.closed, required this.style, this.mayBeClosed = false});
 
   @override
   Widget build(BuildContext context) {
     Widget line({required bool label}) => Text.rich(
           TextSpan(children: [
             TextSpan(text: text),
-            if (closed) ...MarketClosedMark.spans(context, label: label),
+            if (closed || mayBeClosed) ...MarketClosedMark.spans(context, label: label, mayBe: !closed && mayBeClosed),
           ]),
           style: style,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         );
-    if (!closed) return line(label: false);
+    if (!closed && !mayBeClosed) return line(label: false);
     return LayoutBuilder(builder: (context, constraints) {
+      final l10n = AppLocalizations.of(context)!;
       final painter = TextPainter(
-        text: TextSpan(text: '$text ·    ${AppLocalizations.of(context)!.marketClosed}', style: style),
+        text: TextSpan(text: '$text ·    ${closed ? l10n.marketClosed : l10n.marketMayBeClosed}', style: style),
         textDirection: Directionality.of(context),
         textScaler: MediaQuery.textScalerOf(context),
         maxLines: 1,

@@ -3607,5 +3607,11 @@
   "helpAssetDetailStep8Title": "Export the history",
   "@helpAssetDetailStep8Title": {"description": "Help step on the asset page."},
   "helpAssetDetailStep8Body": "Open Show all history and tap the share icon to send the table you are looking at, by day, month or year, as a CSV file.",
-  "@helpAssetDetailStep8Body": {"description": "Help step body on the asset page."}
+  "@helpAssetDetailStep8Body": {"description": "Help step body on the asset page."},
+  "marketMayBeClosed": "May be closed (holiday)",
+  "@marketMayBeClosed": {"description": "Shown for a market on a day that may be a public holiday worked out from the calendar, which the exchange has not been seen to confirm."},
+  "helpAssetDetailStep9Title": "Market holidays",
+  "@helpAssetDetailStep9Title": {"description": "Help step on the asset page."},
+  "helpAssetDetailStep9Body": "Saudi and Egyptian holidays follow the moon and are announced late. On a day that may be one, Qima says \"May be closed (holiday)\" and switches to \"open\" as soon as the market is seen trading.",
+  "@helpAssetDetailStep9Body": {"description": "Help step body on the asset page."}
 }

@@ -5902,4 +5902,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get helpAssetDetailStep8Body =>
       'افتح عرض السجل كاملًا واضغط أيقونة المشاركة لإرسال الجدول الذي تراه، حسب اليوم أو الشهر أو السنة، كملف CSV.';
+
+  @override
+  String get marketMayBeClosed => 'قد يكون مغلقًا (إجازة)';
+
+  @override
+  String get helpAssetDetailStep9Title => 'إجازات الأسواق';
+
+  @override
+  String get helpAssetDetailStep9Body =>
+      'تتبع إجازات السوق السعودي والمصري الهلال وتُعلن متأخرة. في يوم قد يكون إجازة يعرض Qima «قد يكون مغلقًا (إجازة)» ويتحول إلى «مفتوح» بمجرد أن يظهر تداول السوق.';
 }

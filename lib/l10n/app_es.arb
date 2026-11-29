@@ -1678,5 +1678,8 @@
   "historyExportFailed": "No se pudo exportar el historial. Inténtalo de nuevo.",
   "historyCsvCurrency": "Moneda",
   "helpAssetDetailStep8Title": "Exportar el historial",
-  "helpAssetDetailStep8Body": "Abre Ver todo el historial y toca el icono de compartir para enviar la tabla que ves, por día, mes o año, como archivo CSV."
+  "helpAssetDetailStep8Body": "Abre Ver todo el historial y toca el icono de compartir para enviar la tabla que ves, por día, mes o año, como archivo CSV.",
+  "marketMayBeClosed": "Puede estar cerrado (festivo)",
+  "helpAssetDetailStep9Title": "Festivos del mercado",
+  "helpAssetDetailStep9Body": "Los festivos de las bolsas saudí y egipcia siguen la luna y se anuncian tarde. En un día que podría serlo, Qima indica «Puede estar cerrado (festivo)» y pasa a «abierto» en cuanto se ve operar al mercado."
 }

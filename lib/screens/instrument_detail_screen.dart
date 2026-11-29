@@ -389,6 +389,7 @@ class _InstrumentDetailScreenState extends State<InstrumentDetailScreen> {
                   MarketStatusLine(
                     instrument: instrument,
                     now: now,
+                    lastTraded: facts?.lastTraded,
                     session: facts?.sessionStart != null && facts?.sessionEnd != null
                         ? (facts!.sessionStart!, facts.sessionEnd!)
                         : null,

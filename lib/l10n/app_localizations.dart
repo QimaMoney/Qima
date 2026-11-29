@@ -9988,6 +9988,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open Show all history and tap the share icon to send the table you are looking at, by day, month or year, as a CSV file.'**
   String get helpAssetDetailStep8Body;
+
+  /// Shown for a market on a day that may be a public holiday worked out from the calendar, which the exchange has not been seen to confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'May be closed (holiday)'**
+  String get marketMayBeClosed;
+
+  /// Help step on the asset page.
+  ///
+  /// In en, this message translates to:
+  /// **'Market holidays'**
+  String get helpAssetDetailStep9Title;
+
+  /// Help step body on the asset page.
+  ///
+  /// In en, this message translates to:
+  /// **'Saudi and Egyptian holidays follow the moon and are announced late. On a day that may be one, Qima says \"May be closed (holiday)\" and switches to \"open\" as soon as the market is seen trading.'**
+  String get helpAssetDetailStep9Body;
 }
 
 class _AppLocalizationsDelegate
