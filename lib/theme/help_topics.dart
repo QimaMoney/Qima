@@ -61,6 +61,7 @@ HelpTopic helpTopicFor(BuildContext context, HelpTopicId id) {
           HelpStep(icon: Icons.swap_vert, title: l10n.helpHomeStep3Title, body: l10n.helpHomeStep3Body),
           HelpStep(icon: Icons.visibility_off_outlined, title: l10n.helpHomeStep4Title, body: l10n.helpHomeStep4Body),
           HelpStep(icon: Icons.add_circle_outline, title: l10n.helpHomeStep5Title, body: l10n.helpHomeStep5Body),
+          HelpStep(icon: Icons.system_update_alt, title: l10n.helpHomeStep6Title, body: l10n.helpHomeStep6Body),
           if (assistantSupportedOnThisPlatform)
             HelpStep(icon: Icons.record_voice_over_outlined, title: l10n.helpPortfolioStep7Title, body: l10n.helpPortfolioStep7Body),
         ],

@@ -9922,6 +9922,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A stock shows where its price sits between its 52-week low and high, and a Dividends card with the last 12 months, the yield and recent payments.'**
   String get helpAssetDetailStep7Body;
+
+  /// Home card: a newer version of the app exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Qima {version} is on the App Store'**
+  String updateAvailableTitle(String version);
+
+  /// Home card body under the update title.
+  ///
+  /// In en, this message translates to:
+  /// **'Update to get the latest version of Qima.'**
+  String get updateAvailableBody;
+
+  /// Button that opens the app's App Store page.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateAvailableOpen;
+
+  /// Button that hides the update card for this version.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get updateAvailableLater;
+
+  /// Help step on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get helpHomeStep6Title;
+
+  /// Help step body on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'On iPhone, iPad and Mac, a card tells you when the App Store has a newer version. Tap Update to open it, or Not now to hide it until the next version. Qima asks the App Store at most once a day and sends nothing about you.'**
+  String get helpHomeStep6Body;
 }
 
 class _AppLocalizationsDelegate

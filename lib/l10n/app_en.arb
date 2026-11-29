@@ -3585,5 +3585,17 @@
   "helpAssetDetailStep7Title": "Dividends and 52-week range",
   "@helpAssetDetailStep7Title": {"description": "Help step on the asset page."},
   "helpAssetDetailStep7Body": "A stock shows where its price sits between its 52-week low and high, and a Dividends card with the last 12 months, the yield and recent payments.",
-  "@helpAssetDetailStep7Body": {"description": "Help step body on the asset page."}
+  "@helpAssetDetailStep7Body": {"description": "Help step body on the asset page."},
+  "updateAvailableTitle": "Qima {version} is on the App Store",
+  "@updateAvailableTitle": {"description": "Home card: a newer version of the app exists.", "placeholders": {"version": {"type": "String"}}},
+  "updateAvailableBody": "Update to get the latest version of Qima.",
+  "@updateAvailableBody": {"description": "Home card body under the update title."},
+  "updateAvailableOpen": "Update",
+  "@updateAvailableOpen": {"description": "Button that opens the app's App Store page."},
+  "updateAvailableLater": "Not now",
+  "@updateAvailableLater": {"description": "Button that hides the update card for this version."},
+  "helpHomeStep6Title": "Updates",
+  "@helpHomeStep6Title": {"description": "Help step on Home."},
+  "helpHomeStep6Body": "On iPhone, iPad and Mac, a card tells you when the App Store has a newer version. Tap Update to open it, or Not now to hide it until the next version. Qima asks the App Store at most once a day and sends nothing about you.",
+  "@helpHomeStep6Body": {"description": "Help step body on Home."}
 }

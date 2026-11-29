@@ -5887,4 +5887,26 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get helpAssetDetailStep7Body =>
       'Une action montre où se situe son cours entre son plus bas et son plus haut sur 52 semaines, et une carte Dividendes avec les 12 derniers mois, le rendement et les versements récents.';
+
+  @override
+  String updateAvailableTitle(String version) {
+    return 'Qima $version est sur l\'App Store';
+  }
+
+  @override
+  String get updateAvailableBody =>
+      'Mettez à jour pour avoir la dernière version de Qima.';
+
+  @override
+  String get updateAvailableOpen => 'Mettre à jour';
+
+  @override
+  String get updateAvailableLater => 'Plus tard';
+
+  @override
+  String get helpHomeStep6Title => 'Mises à jour';
+
+  @override
+  String get helpHomeStep6Body =>
+      'Sur iPhone, iPad et Mac, une carte signale qu\'une version plus récente est sur l\'App Store. Touchez Mettre à jour pour l\'ouvrir, ou Plus tard pour la masquer jusqu\'à la version suivante. Qima interroge l\'App Store au plus une fois par jour et n\'envoie rien sur vous.';
 }

@@ -5864,4 +5864,26 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get helpAssetDetailStep7Body =>
       'يعرض السهم موضع سعره بين أدنى وأعلى سعر خلال 52 أسبوعًا، وبطاقة التوزيعات بما دُفع في آخر 12 شهرًا والعائد وآخر التوزيعات.';
+
+  @override
+  String updateAvailableTitle(String version) {
+    return 'إصدار Qima $version متاح في App Store';
+  }
+
+  @override
+  String get updateAvailableBody =>
+      'حدّث التطبيق للحصول على أحدث إصدار من Qima.';
+
+  @override
+  String get updateAvailableOpen => 'تحديث';
+
+  @override
+  String get updateAvailableLater => 'ليس الآن';
+
+  @override
+  String get helpHomeStep6Title => 'التحديثات';
+
+  @override
+  String get helpHomeStep6Body =>
+      'على آيفون وآيباد وماك تظهر بطاقة حين يتوفر إصدار أحدث في App Store. اضغط تحديث لفتحه، أو ليس الآن لإخفائها حتى الإصدار التالي. يسأل التطبيق App Store مرة واحدة في اليوم على الأكثر ولا يرسل أي شيء عنك.';
 }

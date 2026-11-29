@@ -39,6 +39,7 @@ import '../../widgets/money_widgets.dart';
 import '../../widgets/portfolio_hero.dart';
 import '../../widgets/range_selector.dart';
 import '../../widgets/split_donut.dart';
+import '../../widgets/update_available_card.dart';
 import '../add_instrument_screen.dart';
 import '../portfolio_detail_screen.dart';
 import '../zakat_screen.dart';
@@ -74,7 +75,7 @@ class HomeScreen extends StatelessWidget {
         final hasHoldings = valuation != null;
         final started = showsGetStarted(context.watch<AppCubit>().state, holdings.state, context.watch<AlertsCubit>().state, money);
 
-        final children = <Widget>[const ImportBanner(), const BankMessagesOffer()];
+        final children = <Widget>[const UpdateAvailableCard(), const ImportBanner(), const BankMessagesOffer()];
         // The total. Until the first account or asset, it is the Portfolio,
         // with its chart and ranges, as current users know it.
         final Widget? total;

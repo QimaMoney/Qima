@@ -1667,5 +1667,11 @@
   "dividendsRecent": "Versements récents, par action",
   "dividendsNote": "Les dates sont celles de l'ex-dividende. Le rendement compare les 12 derniers mois au cours du jour.",
   "helpAssetDetailStep7Title": "Dividendes et fourchette 52 semaines",
-  "helpAssetDetailStep7Body": "Une action montre où se situe son cours entre son plus bas et son plus haut sur 52 semaines, et une carte Dividendes avec les 12 derniers mois, le rendement et les versements récents."
+  "helpAssetDetailStep7Body": "Une action montre où se situe son cours entre son plus bas et son plus haut sur 52 semaines, et une carte Dividendes avec les 12 derniers mois, le rendement et les versements récents.",
+  "updateAvailableTitle": "Qima {version} est sur l'App Store",
+  "updateAvailableBody": "Mettez à jour pour avoir la dernière version de Qima.",
+  "updateAvailableOpen": "Mettre à jour",
+  "updateAvailableLater": "Plus tard",
+  "helpHomeStep6Title": "Mises à jour",
+  "helpHomeStep6Body": "Sur iPhone, iPad et Mac, une carte signale qu'une version plus récente est sur l'App Store. Touchez Mettre à jour pour l'ouvrir, ou Plus tard pour la masquer jusqu'à la version suivante. Qima interroge l'App Store au plus une fois par jour et n'envoie rien sur vous."
 }

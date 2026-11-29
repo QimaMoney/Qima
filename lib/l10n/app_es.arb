@@ -1667,5 +1667,11 @@
   "dividendsRecent": "Pagos recientes, por acción",
   "dividendsNote": "Las fechas son las de ex-dividendo. El rendimiento compara los últimos 12 meses con el precio de hoy.",
   "helpAssetDetailStep7Title": "Dividendos y rango de 52 semanas",
-  "helpAssetDetailStep7Body": "Una acción muestra dónde está su precio entre el mínimo y el máximo de 52 semanas, y una tarjeta de Dividendos con los últimos 12 meses, el rendimiento y los pagos recientes."
+  "helpAssetDetailStep7Body": "Una acción muestra dónde está su precio entre el mínimo y el máximo de 52 semanas, y una tarjeta de Dividendos con los últimos 12 meses, el rendimiento y los pagos recientes.",
+  "updateAvailableTitle": "Qima {version} ya está en la App Store",
+  "updateAvailableBody": "Actualiza para tener la última versión de Qima.",
+  "updateAvailableOpen": "Actualizar",
+  "updateAvailableLater": "Ahora no",
+  "helpHomeStep6Title": "Actualizaciones",
+  "helpHomeStep6Body": "En iPhone, iPad y Mac, una tarjeta avisa cuando la App Store tiene una versión más reciente. Toca Actualizar para abrirla, o Ahora no para ocultarla hasta la siguiente versión. Qima consulta la App Store como máximo una vez al día y no envía nada sobre ti."
 }
