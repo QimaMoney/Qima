@@ -13,7 +13,8 @@ enum MoneyFeature {
   people,
   loans,
   billSplit,
-  zakat;
+  zakat,
+  inflation;
 
   static MoneyFeature? fromName(String name) {
     for (final f in MoneyFeature.values) {
@@ -33,7 +34,8 @@ enum HomeCard {
   accounts,
   assets,
   people(feature: MoneyFeature.people),
-  zakat(feature: MoneyFeature.zakat);
+  zakat(feature: MoneyFeature.zakat),
+  inflation(feature: MoneyFeature.inflation);
 
   /// Needs review and Coming up can move but can't be hidden: they show
   /// only when something needs the person.

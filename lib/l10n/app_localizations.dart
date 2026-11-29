@@ -10175,6 +10175,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Worked out by chaining the yearly rates.'**
   String get inflationChained;
+
+  /// Settings > Features: name of the inflation feature and its Home card.
+  ///
+  /// In en, this message translates to:
+  /// **'Inflation'**
+  String get featInflation;
+
+  /// Settings > Features: one line under the inflation switch.
+  ///
+  /// In en, this message translates to:
+  /// **'How fast prices are rising in your country, on Home'**
+  String get featInflationDetail;
 }
 
 class _AppLocalizationsDelegate

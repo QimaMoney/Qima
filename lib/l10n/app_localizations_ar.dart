@@ -6039,4 +6039,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get inflationChained => 'محسوبة بتسلسل المعدلات السنوية.';
+
+  @override
+  String get featInflation => 'التضخم';
+
+  @override
+  String get featInflationDetail =>
+      'مدى سرعة ارتفاع الأسعار في بلدك، في الرئيسية';
 }

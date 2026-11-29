@@ -6059,4 +6059,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get inflationChained => 'Calculé en enchaînant les taux annuels.';
+
+  @override
+  String get featInflation => 'Inflation';
+
+  @override
+  String get featInflationDetail =>
+      'La vitesse de hausse des prix dans votre pays, sur l’accueil';
 }

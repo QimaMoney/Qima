@@ -537,3 +537,56 @@ class _PeriodRow extends StatelessWidget {
     );
   }
 }
+
+/// The Home card: the latest rate for the chosen country, opening the
+/// screen. It asks for the figures when it first shows.
+class InflationCard extends StatefulWidget {
+  const InflationCard({super.key});
+
+  @override
+  State<InflationCard> createState() => _InflationCardState();
+}
+
+class _InflationCardState extends State<InflationCard> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<InflationCubit>().ensure();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final language = Localizations.localeOf(context).languageCode;
+    final state = context.watch<InflationCubit>().state;
+    final country = InflationCountries.byCode(state.country);
+    final countryName = country?.name(language) ?? state.country;
+    final series = state.series;
+    final frequency = series?.finestFrequency;
+    final latest = frequency == null ? null : series!.latest(frequency);
+
+    final (String title, String? subtitle) = switch (state) {
+      InflationState(country: null) => (l10n.inflationCountryNotChosen, l10n.inflationNoCountryMessage),
+      _ when latest != null => (inflationRateLabel(context, latest.rate), '$countryName · ${inflationRateCovers(context, latest.period)}'),
+      InflationState(status: InflationStatus.failed) => ('—', '$countryName · ${l10n.inflationErrorTitle}'),
+      InflationState(series: final s?) when s.isEmpty => ('—', l10n.inflationEmptyTitle(countryName!)),
+      _ => ('—', countryName),
+    };
+    return MoneySection(
+      key: const ValueKey('inflationCard'),
+      title: l10n.inflationTitle,
+      onTitleTap: () => InflationScreen.open(context),
+      children: [
+        MoneyRow(
+          key: const ValueKey('inflationCardRow'),
+          icon: Icons.trending_up,
+          title: title,
+          subtitle: subtitle,
+          onTap: () => InflationScreen.open(context),
+        ),
+      ],
+    );
+  }
+}

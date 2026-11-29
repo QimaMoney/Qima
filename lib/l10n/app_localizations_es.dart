@@ -6061,4 +6061,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inflationChained => 'Calculado encadenando las tasas anuales.';
+
+  @override
+  String get featInflation => 'Inflación';
+
+  @override
+  String get featInflationDetail =>
+      'Qué tan rápido suben los precios en tu país, en Inicio';
 }

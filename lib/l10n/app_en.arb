@@ -3667,5 +3667,9 @@
   "inflationPickEarlier": "Pick a start that is earlier than the end.",
   "@inflationPickEarlier": {"description": "Inflation screen: shown when the start is not before the end."},
   "inflationChained": "Worked out by chaining the yearly rates.",
-  "@inflationChained": {"description": "Inflation screen: note when the comparison comes from yearly rates, not a price index."}
+  "@inflationChained": {"description": "Inflation screen: note when the comparison comes from yearly rates, not a price index."},
+  "featInflation": "Inflation",
+  "@featInflation": {"description": "Settings > Features: name of the inflation feature and its Home card."},
+  "featInflationDetail": "How fast prices are rising in your country, on Home",
+  "@featInflationDetail": {"description": "Settings > Features: one line under the inflation switch."}
 }

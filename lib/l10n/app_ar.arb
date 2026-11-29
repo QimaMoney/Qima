@@ -1708,5 +1708,8 @@
   "inflationRoseBetween": "ارتفعت الأسعار {change} من {from} إلى {to}.",
   "inflationFellBetween": "انخفضت الأسعار {change} من {from} إلى {to}.",
   "inflationPickEarlier": "اختر بداية أسبق من النهاية.",
-  "inflationChained": "محسوبة بتسلسل المعدلات السنوية."
+  "inflationChained": "محسوبة بتسلسل المعدلات السنوية.",
+  "featInflation": "التضخم",
+  "featInflationDetail": "مدى سرعة ارتفاع الأسعار في بلدك، في الرئيسية",
+  "inflationCardRate": "{country} · {covers}"
 }

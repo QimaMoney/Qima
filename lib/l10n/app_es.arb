@@ -1708,5 +1708,8 @@
   "inflationRoseBetween": "Los precios subieron un {change} de {from} a {to}.",
   "inflationFellBetween": "Los precios bajaron un {change} de {from} a {to}.",
   "inflationPickEarlier": "Elige un inicio anterior al final.",
-  "inflationChained": "Calculado encadenando las tasas anuales."
+  "inflationChained": "Calculado encadenando las tasas anuales.",
+  "featInflation": "Inflación",
+  "featInflationDetail": "Qué tan rápido suben los precios en tu país, en Inicio",
+  "inflationCardRate": "{country} · {covers}"
 }

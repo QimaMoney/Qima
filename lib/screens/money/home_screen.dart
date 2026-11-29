@@ -40,6 +40,7 @@ import '../../widgets/portfolio_hero.dart';
 import '../../widgets/range_selector.dart';
 import '../../widgets/split_donut.dart';
 import '../add_instrument_screen.dart';
+import '../inflation_screen.dart';
 import '../portfolio_detail_screen.dart';
 import '../zakat_screen.dart';
 import 'accounts_screens.dart';
@@ -293,6 +294,8 @@ class HomeScreen extends StatelessWidget {
             ),
           ],
         );
+      case HomeCard.inflation:
+        return const InflationCard();
     }
   }
 }

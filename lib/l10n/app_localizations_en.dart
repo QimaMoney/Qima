@@ -6014,4 +6014,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inflationChained => 'Worked out by chaining the yearly rates.';
+
+  @override
+  String get featInflation => 'Inflation';
+
+  @override
+  String get featInflationDetail =>
+      'How fast prices are rising in your country, on Home';
 }
