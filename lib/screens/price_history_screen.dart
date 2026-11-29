@@ -1,13 +1,17 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../blocs/market_cubit.dart';
 import '../blocs/market_state.dart';
+import '../blocs/sync_cubit.dart';
 import '../l10n/app_localizations.dart';
 import '../models/market_hours.dart';
 import '../models/price_bar.dart';
 import '../models/watch_card.dart';
+import '../services/backup/price_history_csv.dart';
 import '../theme/design_system.dart';
 import '../theme/qima_colors.dart';
 import '../theme/strings.dart';
@@ -69,6 +73,25 @@ class _PriceHistoryScreenState extends State<PriceHistoryScreen> {
     return groups;
   }
 
+  /// Shares the table as it is shown: this period's rows, in the card's
+  /// currency and unit.
+  Future<void> _export(BuildContext buttonContext, List<PriceBar> bars, String currency, String symbol) async {
+    final l10n = AppLocalizations.of(buttonContext)!;
+    final backup = buttonContext.read<SyncCubit>().backupService;
+    final box = buttonContext.findRenderObject() as RenderBox?;
+    final messenger = ScaffoldMessenger.of(buttonContext);
+    try {
+      await backup.exportFile(
+        bytes: Uint8List.fromList(PriceHistoryCsv.bytes(bars, currency: currency, l10n: l10n)),
+        filename: PriceHistoryCsv.filename(symbol, _period),
+        mimeType: 'text/csv',
+        sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+      );
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.historyExportFailed)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -81,10 +104,8 @@ class _PriceHistoryScreenState extends State<PriceHistoryScreen> {
         final instrument = presentation.instrument;
         final now = DateTime.now();
         final currency = presentation.displayCurrency;
-        final groups = _groups(
-          context,
-          PriceBars.build(presentation.points, _period, now: now, market: MarketHours.marketOf(instrument)),
-        );
+        final bars = PriceBars.build(presentation.points, _period, now: now, market: MarketHours.marketOf(instrument));
+        final groups = _groups(context, bars);
         final unit = presentation.unitSuffix;
         final subtitle = '${displayLabel(context, instrument.nameKey)} · $currency'
             '${unit != null ? ' / ${displayLabel(context, unit)}' : ''}';
@@ -95,6 +116,18 @@ class _PriceHistoryScreenState extends State<PriceHistoryScreen> {
             appBar: AppBar(
               backgroundColor: Colors.transparent,
               title: Text(l10n.historyTitle),
+              actions: [
+                // Builds as its own context so the share sheet anchors on
+                // the button on iPad.
+                Builder(
+                  builder: (buttonContext) => IconButton(
+                    key: const ValueKey('historyExport'),
+                    icon: const Icon(Icons.ios_share),
+                    tooltip: l10n.historyExportCsv,
+                    onPressed: bars.isEmpty ? null : () => _export(buttonContext, bars, currency, instrument.symbol),
+                  ),
+                ),
+              ],
               bottom: state.isLoadingHistory
                   ? PreferredSize(
                       preferredSize: const Size.fromHeight(2),

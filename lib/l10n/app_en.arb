@@ -3597,5 +3597,15 @@
   "helpHomeStep6Title": "Updates",
   "@helpHomeStep6Title": {"description": "Help step on Home."},
   "helpHomeStep6Body": "On iPhone, iPad and Mac, a card tells you when the App Store has a newer version. Tap Update to open it, or Not now to hide it until the next version. Qima asks the App Store at most once a day and sends nothing about you.",
-  "@helpHomeStep6Body": {"description": "Help step body on Home."}
+  "@helpHomeStep6Body": {"description": "Help step body on Home."},
+  "historyExportCsv": "Export as CSV",
+  "@historyExportCsv": {"description": "Tooltip of the button on the History screen that shares the table as a CSV file."},
+  "historyExportFailed": "Couldn't export the history. Try again.",
+  "@historyExportFailed": {"description": "Shown when sharing the History CSV fails."},
+  "historyCsvCurrency": "Currency",
+  "@historyCsvCurrency": {"description": "CSV column header: the currency the History prices are in."},
+  "helpAssetDetailStep8Title": "Export the history",
+  "@helpAssetDetailStep8Title": {"description": "Help step on the asset page."},
+  "helpAssetDetailStep8Body": "Open Show all history and tap the share icon to send the table you are looking at, by day, month or year, as a CSV file.",
+  "@helpAssetDetailStep8Body": {"description": "Help step body on the asset page."}
 }

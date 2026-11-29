@@ -19,7 +19,7 @@ class HoldingsCsv {
   /// UTF-8 BOM (`EF BB BF`) so Excel — which otherwise guesses the system
   /// codepage rather than UTF-8 — renders Arabic instrument names correctly
   /// instead of mojibake.
-  static const List<int> _utf8Bom = [0xEF, 0xBB, 0xBF];
+  static const List<int> utf8Bom = [0xEF, 0xBB, 0xBF];
 
   /// Builds the CSV text (without the BOM — see [bytes] for the full file
   /// contents to write/share).
@@ -43,19 +43,19 @@ class HoldingsCsv {
         _kindLabel(l10n, t.kind),
         name,
         symbol,
-        isFee ? '' : _formatNumber(t.quantity),
+        isFee ? '' : formatNumber(t.quantity),
         isFee ? '' : displayLabelFor(l10n, t.unit.labelKey),
         // Empty for non-gold rows and for 24K/fine gold — a karat column is
         // only meaningful for physical gold at less than fine purity.
         t.karat == null ? '' : displayLabelFor(l10n, t.karat!.shortLabelKey),
-        isFee || t.unitPrice == 0 ? '' : _formatNumber(t.unitPrice),
-        t.fee == 0 ? '' : _formatNumber(t.fee),
+        isFee || t.unitPrice == 0 ? '' : formatNumber(t.unitPrice),
+        t.fee == 0 ? '' : formatNumber(t.fee),
         t.currency,
-        total == 0 ? '' : _formatNumber(total),
+        total == 0 ? '' : formatNumber(total),
         dateFormat.format(t.date),
         t.note,
       ];
-      buffer.write(row.map(_escapeCell).join(','));
+      buffer.write(row.map(escapeCell).join(','));
       buffer.write('\r\n');
     }
     return buffer.toString();
@@ -76,7 +76,7 @@ class HoldingsCsv {
       l10n.backupCsvHeaderDate,
       l10n.backupCsvHeaderNote,
     ];
-    return headers.map(_escapeCell).join(',');
+    return headers.map(escapeCell).join(',');
   }
 
   static String _kindLabel(AppLocalizations l10n, TransactionKind kind) => switch (kind) {
@@ -87,7 +87,7 @@ class HoldingsCsv {
         TransactionKind.fee => l10n.transactionKindFee,
       };
 
-  static String _formatNumber(double value) {
+  static String formatNumber(double value) {
     // Fixed, locale-independent decimal formatting (not `toString()`, which
     // can emit scientific notation for very small/large doubles, and not
     // `NumberFormat`, which would localize the decimal separator and break
@@ -108,7 +108,7 @@ class HoldingsCsv {
   /// custom-ticker name or symbol is the realistic attack surface here,
   /// since those are the only user-editable free-text fields that flow into
   /// this CSV).
-  static String _escapeCell(String value) {
+  static String escapeCell(String value) {
     var cell = value;
     if (cell.isNotEmpty && const ['=', '+', '-', '@'].contains(cell[0])) {
       cell = "'$cell";
@@ -123,6 +123,6 @@ class HoldingsCsv {
   /// Full file bytes — UTF-8 BOM followed by the UTF-8-encoded CSV text —
   /// ready to write to disk or share.
   static List<int> bytes(List<HoldingTransaction> transactions, AppLocalizations l10n) {
-    return [..._utf8Bom, ...utf8.encode(build(transactions, l10n))];
+    return [...utf8Bom, ...utf8.encode(build(transactions, l10n))];
   }
 }

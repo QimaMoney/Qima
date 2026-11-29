@@ -9958,6 +9958,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On iPhone, iPad and Mac, a card tells you when the App Store has a newer version. Tap Update to open it, or Not now to hide it until the next version. Qima asks the App Store at most once a day and sends nothing about you.'**
   String get helpHomeStep6Body;
+
+  /// Tooltip of the button on the History screen that shares the table as a CSV file.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as CSV'**
+  String get historyExportCsv;
+
+  /// Shown when sharing the History CSV fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t export the history. Try again.'**
+  String get historyExportFailed;
+
+  /// CSV column header: the currency the History prices are in.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get historyCsvCurrency;
+
+  /// Help step on the asset page.
+  ///
+  /// In en, this message translates to:
+  /// **'Export the history'**
+  String get helpAssetDetailStep8Title;
+
+  /// Help step body on the asset page.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Show all history and tap the share icon to send the table you are looking at, by day, month or year, as a CSV file.'**
+  String get helpAssetDetailStep8Body;
 }
 
 class _AppLocalizationsDelegate

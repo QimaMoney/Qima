@@ -5909,4 +5909,21 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get helpHomeStep6Body =>
       'Sur iPhone, iPad et Mac, une carte signale qu\'une version plus récente est sur l\'App Store. Touchez Mettre à jour pour l\'ouvrir, ou Plus tard pour la masquer jusqu\'à la version suivante. Qima interroge l\'App Store au plus une fois par jour et n\'envoie rien sur vous.';
+
+  @override
+  String get historyExportCsv => 'Exporter en CSV';
+
+  @override
+  String get historyExportFailed =>
+      'Impossible d\'exporter l\'historique. Réessayez.';
+
+  @override
+  String get historyCsvCurrency => 'Devise';
+
+  @override
+  String get helpAssetDetailStep8Title => 'Exporter l\'historique';
+
+  @override
+  String get helpAssetDetailStep8Body =>
+      'Ouvrez Voir tout l’historique et touchez l\'icône de partage pour envoyer le tableau affiché, par jour, mois ou année, en fichier CSV.';
 }

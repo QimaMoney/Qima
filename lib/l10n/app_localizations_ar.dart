@@ -5886,4 +5886,20 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get helpHomeStep6Body =>
       'على آيفون وآيباد وماك تظهر بطاقة حين يتوفر إصدار أحدث في App Store. اضغط تحديث لفتحه، أو ليس الآن لإخفائها حتى الإصدار التالي. يسأل التطبيق App Store مرة واحدة في اليوم على الأكثر ولا يرسل أي شيء عنك.';
+
+  @override
+  String get historyExportCsv => 'تصدير بصيغة CSV';
+
+  @override
+  String get historyExportFailed => 'تعذّر تصدير السجل. حاول مجددًا.';
+
+  @override
+  String get historyCsvCurrency => 'العملة';
+
+  @override
+  String get helpAssetDetailStep8Title => 'تصدير السجل';
+
+  @override
+  String get helpAssetDetailStep8Body =>
+      'افتح عرض السجل كاملًا واضغط أيقونة المشاركة لإرسال الجدول الذي تراه، حسب اليوم أو الشهر أو السنة، كملف CSV.';
 }
