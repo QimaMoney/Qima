@@ -1711,5 +1711,11 @@
   "inflationChained": "Calculé en enchaînant les taux annuels.",
   "featInflation": "Inflation",
   "featInflationDetail": "La vitesse de hausse des prix dans votre pays, sur l’accueil",
-  "inflationCardRate": "{country} · {covers}"
+  "inflationCardRate": "{country} · {covers}",
+  "netWorthRealTerms": "Valeur réelle",
+  "realTermsDataThrough": "Données d’inflation jusqu’à {period}",
+  "realTermsFrom": "Valeur réelle à partir de {date}, début des données d’inflation.",
+  "realTermsNoCountry": "Choisissez un pays d’inflation dans les Réglages pour la valeur réelle.",
+  "realTermsNoData": "La valeur réelle exige des chiffres d’inflation, et il n’y en a pas pour {country}.",
+  "realTermsAfterRange": "Les données d’inflation de {country} commencent en {date}, après le début de cette période."
 }

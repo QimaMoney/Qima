@@ -6021,4 +6021,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get featInflationDetail =>
       'How fast prices are rising in your country, on Home';
+
+  @override
+  String get netWorthRealTerms => 'Real terms';
+
+  @override
+  String realTermsDataThrough(String period) {
+    return 'Inflation data through $period';
+  }
+
+  @override
+  String realTermsFrom(String date) {
+    return 'Real terms from $date, where inflation data starts.';
+  }
+
+  @override
+  String get realTermsNoCountry =>
+      'Choose an inflation country in Settings to use real terms.';
+
+  @override
+  String realTermsNoData(String country) {
+    return 'Real terms needs inflation figures, and there are none for $country.';
+  }
+
+  @override
+  String realTermsAfterRange(String country, String date) {
+    return 'Inflation data for $country starts in $date, after the start of this range.';
+  }
 }

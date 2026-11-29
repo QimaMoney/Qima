@@ -1711,5 +1711,11 @@
   "inflationChained": "محسوبة بتسلسل المعدلات السنوية.",
   "featInflation": "التضخم",
   "featInflationDetail": "مدى سرعة ارتفاع الأسعار في بلدك، في الرئيسية",
-  "inflationCardRate": "{country} · {covers}"
+  "inflationCardRate": "{country} · {covers}",
+  "netWorthRealTerms": "القيمة الحقيقية",
+  "realTermsDataThrough": "بيانات التضخم حتى {period}",
+  "realTermsFrom": "القيمة الحقيقية من {date}، حيث تبدأ بيانات التضخم.",
+  "realTermsNoCountry": "اختر دولة للتضخم في الإعدادات لاستخدام القيمة الحقيقية.",
+  "realTermsNoData": "تحتاج القيمة الحقيقية إلى أرقام التضخم، ولا توجد أرقام لـ{country}.",
+  "realTermsAfterRange": "تبدأ بيانات التضخم لـ{country} في {date}، بعد بداية هذه الفترة."
 }

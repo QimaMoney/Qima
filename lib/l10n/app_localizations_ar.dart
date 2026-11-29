@@ -6046,4 +6046,31 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get featInflationDetail =>
       'مدى سرعة ارتفاع الأسعار في بلدك، في الرئيسية';
+
+  @override
+  String get netWorthRealTerms => 'القيمة الحقيقية';
+
+  @override
+  String realTermsDataThrough(String period) {
+    return 'بيانات التضخم حتى $period';
+  }
+
+  @override
+  String realTermsFrom(String date) {
+    return 'القيمة الحقيقية من $date، حيث تبدأ بيانات التضخم.';
+  }
+
+  @override
+  String get realTermsNoCountry =>
+      'اختر دولة للتضخم في الإعدادات لاستخدام القيمة الحقيقية.';
+
+  @override
+  String realTermsNoData(String country) {
+    return 'تحتاج القيمة الحقيقية إلى أرقام التضخم، ولا توجد أرقام لـ$country.';
+  }
+
+  @override
+  String realTermsAfterRange(String country, String date) {
+    return 'تبدأ بيانات التضخم لـ$country في $date، بعد بداية هذه الفترة.';
+  }
 }

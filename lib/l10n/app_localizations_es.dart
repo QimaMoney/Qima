@@ -6068,4 +6068,31 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get featInflationDetail =>
       'Qué tan rápido suben los precios en tu país, en Inicio';
+
+  @override
+  String get netWorthRealTerms => 'Valor real';
+
+  @override
+  String realTermsDataThrough(String period) {
+    return 'Datos de inflación hasta $period';
+  }
+
+  @override
+  String realTermsFrom(String date) {
+    return 'Valor real desde $date, donde empiezan los datos de inflación.';
+  }
+
+  @override
+  String get realTermsNoCountry =>
+      'Elige un país de inflación en Ajustes para usar el valor real.';
+
+  @override
+  String realTermsNoData(String country) {
+    return 'El valor real necesita cifras de inflación y no hay para $country.';
+  }
+
+  @override
+  String realTermsAfterRange(String country, String date) {
+    return 'Los datos de inflación de $country empiezan en $date, después del inicio de este periodo.';
+  }
 }

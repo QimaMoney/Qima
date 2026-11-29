@@ -6,6 +6,8 @@ import 'package:intl/intl.dart' hide TextDirection;
 import '../../blocs/alerts_cubit.dart';
 import '../../blocs/app_cubit.dart';
 import '../../blocs/holdings_cubit.dart';
+import '../../blocs/inflation_cubit.dart';
+import '../../blocs/inflation_state.dart';
 import '../../blocs/market_cubit.dart';
 import '../../blocs/market_state.dart';
 import '../../blocs/money_cubit.dart';
@@ -19,6 +21,8 @@ import '../../models/book_figures.dart';
 import '../../models/chart_range.dart';
 import '../../models/display_point.dart';
 import '../../models/holding.dart';
+import '../../models/inflation_country.dart';
+import '../../models/price_levels.dart';
 import '../../models/net_worth_history.dart';
 import '../../models/portfolio_history.dart';
 import '../../models/minor_units.dart';
@@ -28,6 +32,7 @@ import '../../models/net_worth.dart';
 import '../../models/zakat_book.dart';
 import '../../theme/design_system.dart';
 import '../../theme/help_topics.dart';
+import '../../theme/inflation_labels.dart';
 import '../../theme/instrument_theme.dart';
 import '../../theme/price_chart.dart';
 import '../../theme/money_labels.dart';
@@ -339,6 +344,11 @@ class _NetWorthCard extends StatefulWidget {
 }
 
 class _NetWorthCardState extends State<_NetWorthCard> {
+  /// Whether the line is drawn in today's purchasing power. A choice for
+  /// this visit, like the range: the ranges on Home don't outlast the app
+  /// either (see `SettingsCubit.setPreferredPortfolioRange`).
+  bool _real = false;
+
   /// A signed amount that never breaks across lines, sign included.
   static String _signed(double v, String ccy, bool hidden) =>
       signedFigure(moneyText(v, ccy, hidden: hidden), isUp: v >= 0).replaceAll(' ', '\u00A0').replaceFirst('+', '+\u2060');
@@ -399,6 +409,43 @@ class _NetWorthCardState extends State<_NetWorthCard> {
     );
   }
 
+  /// What the real-terms switch can do with the inflation figures of the
+  /// chosen country: whether it can be switched, the line when it is on and
+  /// can be drawn, and the note under it.
+  _RealTerms _realTermsFor(BuildContext context, List<DisplayPoint> nominal) {
+    final l10n = AppLocalizations.of(context)!;
+    final inflation = context.watch<InflationCubit>().state;
+    final language = Localizations.localeOf(context).languageCode;
+    final countryName = InflationCountries.byCode(inflation.country)?.name(language) ?? inflation.country ?? '';
+    if (inflation.country == null) return _RealTerms(canSwitch: false, note: l10n.realTermsNoCountry);
+    final series = inflation.series;
+    // Nothing is downloaded until the person asks for real terms.
+    if (series == null) {
+      if (inflation.status == InflationStatus.failed) return _RealTerms(canSwitch: true, note: _real ? l10n.inflationErrorTitle : null);
+      return _RealTerms(canSwitch: true, note: _real ? l10n.inflationLoading : null);
+    }
+    final levels = PriceLevels.finest(series);
+    if (levels == null) return _RealTerms(canSwitch: false, note: l10n.realTermsNoData(countryName));
+    if (!_real) return const _RealTerms(canSwitch: true);
+    final line = RealTerms.deflate(nominal, levels);
+    if (line.points.length < 2) {
+      return _RealTerms(
+        canSwitch: false,
+        note: l10n.realTermsAfterRange(countryName, DateFormat.yMMM(Localizations.localeOf(context).toString()).format(levels.coveredFrom)),
+      );
+    }
+    final through = l10n.realTermsDataThrough(inflationPeriodLabel(context, line.through));
+    final from = line.coveredFrom;
+    return _RealTerms(
+      canSwitch: true,
+      line: line,
+      note: [
+        if (from != null) l10n.realTermsFrom(DateFormat.yMMM(Localizations.localeOf(context).toString()).format(from)),
+        through,
+      ].join('\n'),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -406,8 +453,11 @@ class _NetWorthCardState extends State<_NetWorthCard> {
     final summary = widget.summary;
     final hidden = widget.hidden;
     final ccy = summary.currency;
-    final points = this.points;
-    final up = points.length < 2 || points.last.value >= points.first.value;
+    final nominal = points;
+    final realTerms = _realTermsFor(context, nominal);
+    final usable = _real && realTerms.line != null;
+    final shown = usable ? realTerms.line!.points : nominal;
+    final up = shown.length < 2 || shown.last.value >= shown.first.value;
     return Semantics(
       button: true,
       child: GestureDetector(
@@ -451,9 +501,9 @@ class _NetWorthCardState extends State<_NetWorthCard> {
               SizedBox(
                 key: const ValueKey('netWorthChart'),
                 height: 100,
-                child: points.length >= 2
+                child: shown.length >= 2
                     ? PriceChartView(
-                        points: points,
+                        points: shown,
                         isTrendingUp: up,
                         accent: colors.brand,
                         lineColor: colors.accentGold,
@@ -464,7 +514,20 @@ class _NetWorthCardState extends State<_NetWorthCard> {
                     : Center(child: Text(l10n.portfolioNoHistory, style: TextStyle(color: colors.textTertiary, fontSize: 12))),
               ),
               const SizedBox(height: DS.spaceSM),
-              // Keeps a tap on the ranges from opening the balance sheet.
+              // Keeps a tap on the switch and the ranges from opening the
+              // balance sheet.
+              GestureDetector(
+                onTap: () {},
+                child: _RealTermsSwitch(
+                  on: _real && realTerms.canSwitch,
+                  enabled: realTerms.canSwitch,
+                  note: realTerms.note,
+                  onChanged: (on) {
+                    setState(() => _real = on);
+                    if (on) context.read<InflationCubit>().ensure();
+                  },
+                ),
+              ),
               GestureDetector(
                 onTap: () {},
                 child: RangeSelector(
@@ -479,6 +542,55 @@ class _NetWorthCardState extends State<_NetWorthCard> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The real-terms switch under the net worth line: a chip, and a note
+/// saying what the line is (or why the chip is off).
+class _RealTerms {
+  final bool canSwitch;
+  final RealTerms? line;
+  final String? note;
+
+  const _RealTerms({required this.canSwitch, this.line, this.note});
+}
+
+class _RealTermsSwitch extends StatelessWidget {
+  final bool on;
+  final bool enabled;
+  final String? note;
+  final ValueChanged<bool> onChanged;
+
+  const _RealTermsSwitch({required this.on, required this.enabled, required this.note, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Opacity(
+            opacity: enabled ? 1 : 0.5,
+            child: DSChoiceChip(
+              key: const ValueKey('realTermsSwitch'),
+              label: l10n.netWorthRealTerms,
+              selected: on,
+              onSelected: (v) {
+                if (enabled) onChanged(v);
+              },
+            ),
+          ),
+        ),
+        if (note != null)
+          Padding(
+            padding: const EdgeInsets.only(top: DS.space2XS, bottom: DS.spaceXS),
+            child: Text(note!, key: const ValueKey('realTermsNote'), style: TextStyle(color: colors.textTertiary, fontSize: 12)),
+          ),
+      ],
     );
   }
 }

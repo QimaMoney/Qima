@@ -10187,6 +10187,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How fast prices are rising in your country, on Home'**
   String get featInflationDetail;
+
+  /// Home net worth chart: switch that shows the line in today’s purchasing power.
+  ///
+  /// In en, this message translates to:
+  /// **'Real terms'**
+  String get netWorthRealTerms;
+
+  /// Home net worth chart in real terms: the last period prices are known for; after it prices are held flat.
+  ///
+  /// In en, this message translates to:
+  /// **'Inflation data through {period}'**
+  String realTermsDataThrough(String period);
+
+  /// Home net worth chart in real terms: shown when the inflation data starts after the start of the range, so the earlier part is left out.
+  ///
+  /// In en, this message translates to:
+  /// **'Real terms from {date}, where inflation data starts.'**
+  String realTermsFrom(String date);
+
+  /// Home net worth chart: why the real terms switch is off when there is no inflation country.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an inflation country in Settings to use real terms.'**
+  String get realTermsNoCountry;
+
+  /// Home net worth chart: why the real terms switch is off when the country has no figures.
+  ///
+  /// In en, this message translates to:
+  /// **'Real terms needs inflation figures, and there are none for {country}.'**
+  String realTermsNoData(String country);
+
+  /// Home net worth chart: why the real terms switch is off when no part of the range is covered.
+  ///
+  /// In en, this message translates to:
+  /// **'Inflation data for {country} starts in {date}, after the start of this range.'**
+  String realTermsAfterRange(String country, String date);
 }
 
 class _AppLocalizationsDelegate
