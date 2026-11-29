@@ -355,6 +355,36 @@ void main() {
       expect(guess('Carrefour Express', rules: {'out:carrefour express': 'category.groceries'}).categoryId, 'category.groceries');
     });
 
+    test('the bank\'s own charges go to Interest & fees, in four languages; fees of other kinds do not', () async {
+      await money.addAccount(bank, opening: sar(100), openedOn: DateTime(2026, 10, 1));
+      CategoryGuess guess(String text, {bool isIn = false}) => ImportPlanner.guessCategory(text, isIn: isIn, categorizer: Categorizer(money.state.book));
+      final fees = SystemAccount.interestAndFees.id;
+      for (final text in [
+        'INTERNATIONAL TRANSACTION FEE',
+        'ATM Withdrawal Fee',
+        'Account maintenance fee',
+        'Annual fee - credit card',
+        'VAT on fee',
+        'رسوم تحويل دولي',
+        'عمولة سحب نقدي',
+        'Frais bancaires novembre',
+        'Comisión de mantenimiento',
+      ]) {
+        expect(guess(text).categoryId, fees, reason: text);
+        expect(guess(text).source, CategorySource.keyword, reason: text);
+      }
+      // A fee that is not the bank's, a word that only contains "fee", and
+      // maintenance of the home.
+      expect(guess('SCHOOL FEES TERM 2').categoryId, SystemAccount.uncategorized.id);
+      expect(guess('Coffee Corner').categoryId, 'category.dining');
+      expect(guess('Home maintenance').categoryId, 'category.home');
+      // Money in is never a fee paid.
+      expect(guess('Commission received', isIn: true).categoryId, SystemAccount.uncategorizedIncome.id);
+      // What the person usually picks still wins.
+      await money.saveEntry(money.builder.spend(bank, money.state.book.accounts['category.bills']!, sar(5), DateTime(2026, 11, 1), merchant: 'Annual fee'));
+      expect(guess('ANNUAL FEE').categoryId, 'category.bills');
+    });
+
     test('their usual choice wins over one odd entry, and reference codes don\'t split a payee', () async {
       await money.addAccount(bank, opening: sar(1000), openedOn: DateTime(2026, 10, 1));
       final cats = money.state.book.accounts;

@@ -533,6 +533,21 @@ void main() {
     expect(find.byKey(const ValueKey('entryKindTabs')), findsNothing);
   });
 
+  testWidgets('a bank fee an import read opens in the editor with its category and amount', (tester) async {
+    await tester.runAsync(seed);
+    size(tester, const Size(390, 1200));
+    final book = money.state.book;
+    final bankAccount = book.accounts.values.firstWhere((a) => a.onMoneySheet && a.currency == 'SAR');
+    final fee = money.builder.spend(bankAccount, SystemAccount.interestAndFees.account, MinorUnits.fromMajor(9.38, 'SAR'), DateTime(2026, 11, 23), merchant: 'International transaction fee');
+    await tester.runAsync(() => money.saveEntry(fee));
+    await tester.pumpWidget(wrap(EntryEditorScreen(kind: EntryKind.spend, existing: fee), const Locale('en')));
+    await tester.pump();
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    expect(find.text('9.38'), findsOneWidget);
+    expect(find.text(l10n.catInterestFees), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the import review: rows ticked where sure, flags, and adding them', (tester) async {
     await tester.runAsync(seed);
     size(tester, const Size(390, 2400));

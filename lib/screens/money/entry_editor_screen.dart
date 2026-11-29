@@ -162,7 +162,9 @@ class _EntryEditorScreenState extends State<EntryEditorScreen> {
     switch (kind) {
       case EntryKind.spend:
         _from = acct(own);
-        _category = acct(cat);
+        // A bank fee on its own is a spend in Interest & fees; beside another
+        // category it is that spend's fee line.
+        _category = acct(cat) ?? acct((a) => a.type == AccountType.category);
         _amount.text = minorFieldText(lineOf(_category), _from?.currency ?? 'USD');
       case EntryKind.income || EntryKind.refund:
         _to = acct(own);
@@ -304,7 +306,9 @@ class _EntryEditorScreenState extends State<EntryEditorScreen> {
   List<BookAccount> get _categoryChoices => switch (kind) {
         EntryKind.spend || EntryKind.refund => [
             for (final a in _money.state.categories(AccountSide.spending))
-              if (a.id != SystemAccount.interestAndFees.id) a,
+              // Not picked by hand, but shown when the entry is already there
+              // (a fee an import read), so the choice has its value.
+              if (a.id != SystemAccount.interestAndFees.id || a.id == _category?.id) a,
           ],
         EntryKind.income => _money.state.categories(AccountSide.income),
         _ => const [],

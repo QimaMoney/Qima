@@ -420,7 +420,21 @@ class ImportPlanner {
   static String _day(DateTime d) => '${d.year}-${d.month}-${d.day}';
 
 
+  /// The bank's own charges go to Interest & fees. Whole phrases only, and
+  /// first: a lone "fee" is also school fees and a word inside "coffee",
+  /// and "maintenance" alone is the home.
+  static const _bankFees = [
+    'transaction fee', 'transfer fee', 'withdrawal fee', 'atm fee', 'annual fee', 'late fee', 'late payment', 'card fee', 'account fee',
+    'maintenance fee', 'issuance fee', 'replacement fee', 'statement fee', 'bank fee', 'bank charge', 'service charge', 'finance charge',
+    'interest charge', 'fx fee', 'currency fee', 'conversion fee', 'markup fee', 'overdraft', 'vat on fee', 'fee vat', 'commission',
+    'رسوم تحويل', 'رسوم التحويل', 'رسوم سحب', 'رسوم السحب', 'رسوم عملية', 'رسوم العملية', 'رسوم دولية', 'رسوم سنوية', 'الرسوم السنوية',
+    'رسوم البطاقة', 'رسوم بطاقة', 'رسوم إصدار', 'رسوم اصدار', 'رسوم الحساب', 'رسوم تأخير', 'رسوم خدمة', 'رسوم الخدمة', 'ضريبة الرسوم', 'عمولة', 'عموله',
+    'frais bancaires', 'frais de tenue', 'frais de virement', 'frais de retrait', 'frais de change', 'frais de carte', 'agios', 'cotisation carte',
+    'comisión', 'comision', 'comisiones', 'gastos bancarios', 'cuota anual', 'intereses de demora',
+  ];
+
   static const Map<String, List<String>> _keywords = {
+    'category.interest_and_fees': _bankFees,
     'category.groceries': ['panda', 'danube', 'tamimi', 'carrefour', 'lulu', 'othaim', 'farm superstore', 'nesto', 'spinneys', 'grocery', 'supermarket', 'hypermarket', 'بنده', 'الدانوب', 'التميمي', 'كارفور', 'العثيم', 'لولو', 'سوبرماركت', 'تموينات', 'بقالة'],
     'category.dining': ['albaik', 'al baik', 'starbucks', 'mcdonald', 'kfc', 'burger', 'pizza', 'cafe', 'café', 'coffee', 'restaurant', 'hungerstation', 'jahez', 'talabat', 'mrsool', 'careem food', 'dunkin', 'shawarma', 'البيك', 'مطعم', 'مطاعم', 'كوفي', 'كافيه', 'قهوة', 'مقهى', 'ستاربكس', 'ماكدونالدز', 'كنتاكي', 'دانكن', 'بيتزا', 'برجر', 'شاورما', 'هنقرستيشن', 'جاهز', 'طلبات', 'مرسول'],
     'category.transport': ['uber', 'careem', 'aldrees', 'sasco', 'petrol', 'fuel', 'gas station', 'parking', 'saptco', 'metro', 'taxi', 'بنزين', 'محطة', 'وقود', 'الدريس', 'ساسكو', 'مواقف', 'أوبر', 'اوبر', 'كريم', 'تاكسي', 'سابتكو'],
