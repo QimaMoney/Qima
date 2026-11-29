@@ -290,7 +290,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsDataSource =>
-      'finance.yahoo.com · gold-api.com · er-api.com';
+      'finance.yahoo.com · gold-api.com · er-api.com · imf.org · worldbank.org';
 
   @override
   String get settingsPrivacy => 'الخصوصية والأمان';
@@ -6532,4 +6532,261 @@ class AppLocalizationsAr extends AppLocalizations {
   ) {
     return 'دُفع $amount · ١ $currency = $rate $billedIn';
   }
+
+  @override
+  String get inflationCountryTitle => 'دولة التضخم';
+
+  @override
+  String get inflationCountryFooter =>
+      'الدولة التي تتابع قيمة أسعارها في شاشة التضخم وفي «القيمة الحقيقية». قبل أن تختار، تكون دولة عملتك الأساسية.';
+
+  @override
+  String get inflationCountryFollowBase => 'مثل العملة الأساسية';
+
+  @override
+  String inflationCountryFollowBaseDetail(String country) {
+    return 'يتبع عملتك الأساسية · $country';
+  }
+
+  @override
+  String get inflationCountryNoneForBase =>
+      'ليست لعملتك الأساسية دولة واحدة. اختر دولة.';
+
+  @override
+  String get inflationCountryNotChosen => 'اختر دولة';
+
+  @override
+  String get inflationCountrySearchHint => 'ابحث عن دولة';
+
+  @override
+  String get helpInflationTitle => 'التضخم';
+
+  @override
+  String get helpInflationSummary =>
+      'التضخم هو سرعة ارتفاع الأسعار. تعرضه قيمة لدولة واحدة في كل مرة، من صندوق النقد الدولي والبنك الدولي، ويمكنها أن تعرض ثروتك بما تشتريه فعلاً.';
+
+  @override
+  String get helpInflationStep1Title => 'اختر الدولة';
+
+  @override
+  String get helpInflationStep1Body =>
+      'الإعدادات › دولة التضخم. تبدأ بدولة عملتك الأساسية. اليورو يتبع منطقة اليورو، وليس لها إلا أرقام سنوية.';
+
+  @override
+  String get helpInflationStep2Title => 'المعدل';
+
+  @override
+  String get helpInflationStep2Body =>
+      'المعدل هو مقدار ارتفاع الأسعار خلال الاثني عشر شهراً حتى شهر أو ربع أو سنة. بدّل بينها حيث تنشرها الدولة، وقارن بين أي فترتين.';
+
+  @override
+  String get helpInflationStep3Title => 'القيمة الحقيقية';
+
+  @override
+  String get helpInflationStep3Body =>
+      'في الرئيسية تعرض «القيمة الحقيقية» ثروتك بقوتها الشرائية اليوم. تعتمد على تضخم الدولة المختارة، حتى لو كانت عملتك الأساسية لدولة أخرى.';
+
+  @override
+  String get helpInflationStep4Title => 'متأخرة، وغير مُخمَّنة';
+
+  @override
+  String get helpInflationStep4Body =>
+      'تصل الأرقام بعد أسابيع أو أشهر من الفترة. لا تملأ قيمة الفراغ بتخمين: بعد آخر رقم تُثبَّت الأسعار، ويذكر الرسم تاريخ آخر بيانات.';
+
+  @override
+  String get helpInflationStep5Title => 'المصادر';
+
+  @override
+  String get helpInflationStep5Body =>
+      'الأسعار من صندوق النقد الدولي والبنك الدولي. اضغط «المصدر» في الشاشة لقراءة الإسنادات.';
+
+  @override
+  String get inflationTitle => 'التضخم';
+
+  @override
+  String inflationRateTo(String period) {
+    return 'خلال الأشهر الاثني عشر حتى $period';
+  }
+
+  @override
+  String inflationRateYear(String period) {
+    return 'خلال $period';
+  }
+
+  @override
+  String inflationDataAge(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: 'نُشر قبل $months شهر',
+      many: 'نُشر قبل $months شهرًا',
+      few: 'نُشر قبل $months أشهر',
+      two: 'نُشر قبل شهرين',
+      one: 'نُشر قبل شهر واحد',
+      zero: 'نُشر قبل أقل من شهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String inflationOffline(String date) {
+    return 'تعذّر الوصول إلى مصادر البيانات. تُعرض أرقام محفوظة بتاريخ $date.';
+  }
+
+  @override
+  String get inflationOfflineNoDate =>
+      'تعذّر الوصول إلى مصادر البيانات. تُعرض الأرقام المحفوظة حتى الآن.';
+
+  @override
+  String get inflationLoading => 'جارٍ تحميل أرقام التضخم';
+
+  @override
+  String inflationEmptyTitle(String country) {
+    return 'لا أرقام لـ$country';
+  }
+
+  @override
+  String get inflationEmptyMessage =>
+      'لم ينشر صندوق النقد الدولي والبنك الدولي أرقام أسعار المستهلك لهذه الدولة. يمكنك اختيار دولة أخرى.';
+
+  @override
+  String get inflationErrorTitle => 'تعذّر تحميل أرقام التضخم';
+
+  @override
+  String get inflationErrorMessage => 'تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get inflationRetry => 'حاول مرة أخرى';
+
+  @override
+  String get inflationNoCountryMessage =>
+      'ليست لعملتك الأساسية دولة واحدة. اختر الدولة التي تتابع تضخمها.';
+
+  @override
+  String get inflationMonthly => 'شهري';
+
+  @override
+  String get inflationQuarterly => 'ربع سنوي';
+
+  @override
+  String get inflationYearly => 'سنوي';
+
+  @override
+  String inflationQuarter(String quarter, String year) {
+    return 'الربع $quarter $year';
+  }
+
+  @override
+  String get inflationRateOverTime => 'المعدل عبر الزمن';
+
+  @override
+  String inflationChartDescription(
+    String from,
+    String to,
+    String first,
+    String last,
+    String high,
+    String low,
+  ) {
+    return 'التضخم من $from إلى $to: $first، ثم $last. الأعلى $high والأدنى $low.';
+  }
+
+  @override
+  String get inflationPeriodsHeader => 'حسب الفترة';
+
+  @override
+  String inflationChangeFrom(String change, String period) {
+    return '$change عن $period';
+  }
+
+  @override
+  String get inflationPricesHeader => 'الأسعار بين فترتين';
+
+  @override
+  String get inflationFrom => 'من';
+
+  @override
+  String get inflationTo => 'إلى';
+
+  @override
+  String inflationRoseSince(String change, String from) {
+    return 'ارتفعت الأسعار $change منذ $from.';
+  }
+
+  @override
+  String inflationFellSince(String change, String from) {
+    return 'انخفضت الأسعار $change منذ $from.';
+  }
+
+  @override
+  String inflationRoseBetween(String change, String from, String to) {
+    return 'ارتفعت الأسعار $change من $from إلى $to.';
+  }
+
+  @override
+  String inflationFellBetween(String change, String from, String to) {
+    return 'انخفضت الأسعار $change من $from إلى $to.';
+  }
+
+  @override
+  String get inflationPickEarlier => 'اختر بداية أسبق من النهاية.';
+
+  @override
+  String get inflationChained => 'محسوبة بتسلسل المعدلات السنوية.';
+
+  @override
+  String get featInflation => 'التضخم';
+
+  @override
+  String get featInflationDetail =>
+      'مدى سرعة ارتفاع الأسعار في بلدك، في الرئيسية';
+
+  @override
+  String get netWorthRealTerms => 'القيمة الحقيقية';
+
+  @override
+  String realTermsDataThrough(String period) {
+    return 'بيانات التضخم حتى $period';
+  }
+
+  @override
+  String realTermsFrom(String date) {
+    return 'القيمة الحقيقية من $date، حيث تبدأ بيانات التضخم.';
+  }
+
+  @override
+  String get realTermsNoCountry =>
+      'اختر دولة للتضخم في الإعدادات لاستخدام القيمة الحقيقية.';
+
+  @override
+  String realTermsNoData(String country) {
+    return 'تحتاج القيمة الحقيقية إلى أرقام التضخم، ولا توجد أرقام لـ$country.';
+  }
+
+  @override
+  String realTermsAfterRange(String country, String date) {
+    return 'تبدأ بيانات التضخم لـ$country في $date، بعد بداية هذه الفترة.';
+  }
+
+  @override
+  String get inflationSourceLine => 'المصدر: صندوق النقد الدولي، البنك الدولي';
+
+  @override
+  String get inflationCreditsTitle => 'المصادر والإسنادات';
+
+  @override
+  String get inflationCreditsImf =>
+      'المصدر: صندوق النقد الدولي، الرقم القياسي لأسعار المستهلك (CPI)، imf.org/data. أرقام قياسية شهرية وربع سنوية وسنوية للأسعار.';
+
+  @override
+  String get inflationCreditsWorldBank =>
+      'المصدر: البنك الدولي، مؤشرات التنمية العالمية، «التضخم، أسعار المستهلك (% سنوياً)» (FP.CPI.TOTL.ZG)، data.worldbank.org. مرخّص بموجب CC BY 4.0.';
+
+  @override
+  String get inflationCreditsChanges =>
+      'عدّلت قيمة هذه الأرقام: تحسب المعدلات على الأشهر والأرباع والسنوات والتغيّر بين أي فترتين، وتسلسل المعدلات السنوية حيث لا يوجد غيرها. هذه الأرقام من حسابات قيمة نفسها.';
+
+  @override
+  String get inflationCreditsNoEndorsement =>
+      'لم يراجع صندوق النقد الدولي والبنك الدولي قيمة ولم يؤيداها.';
 }

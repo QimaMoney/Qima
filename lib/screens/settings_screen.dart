@@ -20,6 +20,7 @@ import '../blocs/sync_cubit.dart';
 import '../blocs/sync_state.dart';
 import '../l10n/app_localizations.dart';
 import '../models/chart_range.dart';
+import '../models/inflation_country.dart';
 import '../services/app_lock_service.dart';
 import '../services/cloud_kv_store.dart';
 import '../services/preferences.dart';
@@ -38,6 +39,8 @@ import 'money/home_screen.dart';
 import 'money/more_money_screens.dart';
 import 'backup_screen.dart';
 import 'currency_picker.dart';
+import 'inflation_country_picker.dart';
+import 'inflation_screen.dart';
 import 'help_index_sheet.dart';
 import 'help_sheet.dart';
 import '../widgets/guided_tour.dart';
@@ -173,6 +176,24 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: DS.spaceLG),
+                SectionHeader(l10n.inflationCountryTitle),
+                DSCard(
+                  child: ListTile(
+                    key: const ValueKey('settingsInflationCountry'),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      _inflationCountryName(state, Localizations.localeOf(context).languageCode) ?? l10n.inflationCountryNotChosen,
+                      style: TextStyle(color: colors.textPrimary),
+                    ),
+                    subtitle: Text(l10n.inflationCountryFooter, style: TextStyle(color: colors.textTertiary)),
+                    trailing: Icon(Icons.chevron_right, color: colors.textTertiary),
+                    onTap: () async {
+                      final choice = await InflationCountryPicker.show(context, selected: state.inflationCountry, baseCurrency: state.baseCurrency);
+                      if (choice != null) await cubit.setInflationCountry(choice.code);
+                    },
+                  ),
+                ),
+                const SizedBox(height: DS.spaceLG),
                 SectionHeader(l10n.settingsDefaultRange),
                 DSCard(
                   child: Column(
@@ -276,6 +297,13 @@ class SettingsScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The name of the country whose inflation is followed, or null when there
+/// is none.
+String? _inflationCountryName(SettingsState state, String language) {
+  final code = state.inflationCountryCode;
+  return code == null ? null : InflationCountries.byCode(code)?.name(language);
 }
 
 /// "Version 3.1.0 (4)" under Help, read from the installed bundle so it
@@ -1102,6 +1130,7 @@ class _MoneySection extends StatelessWidget {
           tile(l10n.featuresTitle, l10n.featuresSubtitle, const FeaturesScreen()),
           tile(l10n.editHome, null, const EditHomeScreen()),
           tile(l10n.categoriesTitle, null, const CategoriesScreen()),
+          tile(l10n.inflationTitle, null, const InflationScreen()),
           ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: DS.spaceMD, vertical: DS.space2XS),
             title: Text(l10n.valueReview, style: TextStyle(color: colors.textPrimary)),

@@ -597,7 +597,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDataSource.
   ///
   /// In en, this message translates to:
-  /// **'finance.yahoo.com · gold-api.com · er-api.com'**
+  /// **'finance.yahoo.com · gold-api.com · er-api.com · imf.org · worldbank.org'**
   String get settingsDataSource;
 
   /// No description provided for @settingsPrivacy.
@@ -10959,6 +10959,391 @@ abstract class AppLocalizations {
     String rate,
     String billedIn,
   );
+
+  /// Settings: title of the row and screen that pick whose inflation Qima follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Inflation country'**
+  String get inflationCountryTitle;
+
+  /// Settings: footer under the inflation country row.
+  ///
+  /// In en, this message translates to:
+  /// **'Whose prices Qima follows on the Inflation screen and in Real terms. Until you choose, it is the country of your base currency.'**
+  String get inflationCountryFooter;
+
+  /// Inflation country picker: the first row, which follows the base currency.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as base currency'**
+  String get inflationCountryFollowBase;
+
+  /// Inflation country picker: detail of the first row, naming the country the base currency gives.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows your base currency · {country}'**
+  String inflationCountryFollowBaseDetail(String country);
+
+  /// Inflation country picker: detail of the first row when the base currency maps to no country.
+  ///
+  /// In en, this message translates to:
+  /// **'Your base currency has no single country. Choose one.'**
+  String get inflationCountryNoneForBase;
+
+  /// Settings: value of the inflation country row when there is none.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a country'**
+  String get inflationCountryNotChosen;
+
+  /// Inflation country picker: search field hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search countries'**
+  String get inflationCountrySearchHint;
+
+  /// Help topic title for the Inflation screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Inflation'**
+  String get helpInflationTitle;
+
+  /// Help topic summary for the Inflation screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Inflation is how fast prices rise. Qima shows it for one country at a time, from the IMF and the World Bank, and can show your net worth in what it could buy.'**
+  String get helpInflationSummary;
+
+  /// Inflation help step 1 title.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the country'**
+  String get helpInflationStep1Title;
+
+  /// Inflation help step 1 body.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings › Inflation country. It starts as the country of your base currency. The euro follows the euro area, which has yearly figures only.'**
+  String get helpInflationStep1Body;
+
+  /// Inflation help step 2 title.
+  ///
+  /// In en, this message translates to:
+  /// **'The rate'**
+  String get helpInflationStep2Title;
+
+  /// Inflation help step 2 body.
+  ///
+  /// In en, this message translates to:
+  /// **'The rate is how much prices rose over the 12 months to a month, quarter or year. Switch between those where the country publishes them, and compare any two periods.'**
+  String get helpInflationStep2Body;
+
+  /// Inflation help step 3 title.
+  ///
+  /// In en, this message translates to:
+  /// **'Real terms'**
+  String get helpInflationStep3Title;
+
+  /// Inflation help step 3 body.
+  ///
+  /// In en, this message translates to:
+  /// **'On Home, Real terms shows your net worth in today’s purchasing power. It uses the chosen country’s inflation, even when your base currency is another country’s money.'**
+  String get helpInflationStep3Body;
+
+  /// Inflation help step 4 title.
+  ///
+  /// In en, this message translates to:
+  /// **'Late, never guessed'**
+  String get helpInflationStep4Title;
+
+  /// Inflation help step 4 body.
+  ///
+  /// In en, this message translates to:
+  /// **'Figures arrive weeks or months after the period. Qima never fills the gap with a guess: after the latest figure prices are held flat, and the chart says the date the data runs to.'**
+  String get helpInflationStep4Body;
+
+  /// Inflation help step 5 title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources'**
+  String get helpInflationStep5Title;
+
+  /// Inflation help step 5 body.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices come from the IMF and the World Bank. Tap Source on the screen to read the credits.'**
+  String get helpInflationStep5Body;
+
+  /// Title of the Inflation screen, Home card and feature.
+  ///
+  /// In en, this message translates to:
+  /// **'Inflation'**
+  String get inflationTitle;
+
+  /// Inflation screen: what the big rate covers, for a month or quarter. {period} is like 'Oct 2026'.
+  ///
+  /// In en, this message translates to:
+  /// **'Over the 12 months to {period}'**
+  String inflationRateTo(String period);
+
+  /// Inflation screen: what the big rate covers, for a whole year. {period} is like '2025'.
+  ///
+  /// In en, this message translates to:
+  /// **'Over {period}'**
+  String inflationRateYear(String period);
+
+  /// Inflation screen: how old the latest figure is, counted from the end of its period.
+  ///
+  /// In en, this message translates to:
+  /// **'{months, plural, =0{Published less than a month ago} =1{Published 1 month ago} other{Published {months} months ago}}'**
+  String inflationDataAge(int months);
+
+  /// Inflation screen: shown above saved figures when the sources could not be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Can’t reach the data sources. Showing figures saved on {date}.'**
+  String inflationOffline(String date);
+
+  /// Inflation screen: offline note when the date the figures were saved is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'Can’t reach the data sources. Showing the figures saved so far.'**
+  String get inflationOfflineNoDate;
+
+  /// Screen reader label of the spinner on the Inflation screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading inflation figures'**
+  String get inflationLoading;
+
+  /// Inflation screen: title when neither source has the country.
+  ///
+  /// In en, this message translates to:
+  /// **'No figures for {country}'**
+  String inflationEmptyTitle(String country);
+
+  /// Inflation screen: message when neither source has the country.
+  ///
+  /// In en, this message translates to:
+  /// **'The IMF and the World Bank have not published consumer price figures for this country. You can choose another one.'**
+  String get inflationEmptyMessage;
+
+  /// Inflation screen: title when nothing could be loaded and nothing is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load inflation figures'**
+  String get inflationErrorTitle;
+
+  /// Inflation screen: message when nothing could be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get inflationErrorMessage;
+
+  /// Inflation screen: button that asks the sources again.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get inflationRetry;
+
+  /// Inflation screen: message when there is no country to show.
+  ///
+  /// In en, this message translates to:
+  /// **'Your base currency has no single country. Choose whose inflation to follow.'**
+  String get inflationNoCountryMessage;
+
+  /// Inflation screen: switch to monthly figures.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get inflationMonthly;
+
+  /// Inflation screen: switch to quarterly figures.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarterly'**
+  String get inflationQuarterly;
+
+  /// Inflation screen: switch to yearly figures.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get inflationYearly;
+
+  /// A quarter, like Q3 2026.
+  ///
+  /// In en, this message translates to:
+  /// **'Q{quarter} {year}'**
+  String inflationQuarter(String quarter, String year);
+
+  /// Inflation screen: heading over the chart.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate over time'**
+  String get inflationRateOverTime;
+
+  /// Screen reader description of the inflation chart.
+  ///
+  /// In en, this message translates to:
+  /// **'Inflation from {from} to {to}: {first}, then {last}. Highest {high}, lowest {low}.'**
+  String inflationChartDescription(
+    String from,
+    String to,
+    String first,
+    String last,
+    String high,
+    String low,
+  );
+
+  /// Inflation screen: heading over the list of periods.
+  ///
+  /// In en, this message translates to:
+  /// **'By period'**
+  String get inflationPeriodsHeader;
+
+  /// Inflation screen: under a period, how prices moved from the one before. {change} is like +0.8%.
+  ///
+  /// In en, this message translates to:
+  /// **'{change} from {period}'**
+  String inflationChangeFrom(String change, String period);
+
+  /// Inflation screen: heading over the card that compares two periods.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices between two periods'**
+  String get inflationPricesHeader;
+
+  /// Inflation screen: the start period of the comparison.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get inflationFrom;
+
+  /// Inflation screen: the end period of the comparison.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get inflationTo;
+
+  /// Inflation screen: the comparison when it ends at the latest period.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices rose {change} since {from}.'**
+  String inflationRoseSince(String change, String from);
+
+  /// Inflation screen: the comparison when prices fell and it ends at the latest period.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices fell {change} since {from}.'**
+  String inflationFellSince(String change, String from);
+
+  /// Inflation screen: the comparison between two chosen periods.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices rose {change} from {from} to {to}.'**
+  String inflationRoseBetween(String change, String from, String to);
+
+  /// Inflation screen: the comparison between two chosen periods when prices fell.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices fell {change} from {from} to {to}.'**
+  String inflationFellBetween(String change, String from, String to);
+
+  /// Inflation screen: shown when the start is not before the end.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a start that is earlier than the end.'**
+  String get inflationPickEarlier;
+
+  /// Inflation screen: note when the comparison comes from yearly rates, not a price index.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked out by chaining the yearly rates.'**
+  String get inflationChained;
+
+  /// Settings > Features: name of the inflation feature and its Home card.
+  ///
+  /// In en, this message translates to:
+  /// **'Inflation'**
+  String get featInflation;
+
+  /// Settings > Features: one line under the inflation switch.
+  ///
+  /// In en, this message translates to:
+  /// **'How fast prices are rising in your country, on Home'**
+  String get featInflationDetail;
+
+  /// Home net worth chart: switch that shows the line in today’s purchasing power.
+  ///
+  /// In en, this message translates to:
+  /// **'Real terms'**
+  String get netWorthRealTerms;
+
+  /// Home net worth chart in real terms: the last period prices are known for; after it prices are held flat.
+  ///
+  /// In en, this message translates to:
+  /// **'Inflation data through {period}'**
+  String realTermsDataThrough(String period);
+
+  /// Home net worth chart in real terms: shown when the inflation data starts after the start of the range, so the earlier part is left out.
+  ///
+  /// In en, this message translates to:
+  /// **'Real terms from {date}, where inflation data starts.'**
+  String realTermsFrom(String date);
+
+  /// Home net worth chart: why the real terms switch is off when there is no inflation country.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an inflation country in Settings to use real terms.'**
+  String get realTermsNoCountry;
+
+  /// Home net worth chart: why the real terms switch is off when the country has no figures.
+  ///
+  /// In en, this message translates to:
+  /// **'Real terms needs inflation figures, and there are none for {country}.'**
+  String realTermsNoData(String country);
+
+  /// Home net worth chart: why the real terms switch is off when no part of the range is covered.
+  ///
+  /// In en, this message translates to:
+  /// **'Inflation data for {country} starts in {date}, after the start of this range.'**
+  String realTermsAfterRange(String country, String date);
+
+  /// Inflation screen: the credit line under the latest rate; opens the credits.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: IMF, World Bank'**
+  String get inflationSourceLine;
+
+  /// Inflation credits sheet: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources and credits'**
+  String get inflationCreditsTitle;
+
+  /// Inflation credits sheet: the IMF credit.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: International Monetary Fund, Consumer Price Index (CPI), imf.org/data. Monthly, quarterly and yearly price indexes.'**
+  String get inflationCreditsImf;
+
+  /// Inflation credits sheet: the World Bank credit.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: World Bank, World Development Indicators, “Inflation, consumer prices (annual %)” (FP.CPI.TOTL.ZG), data.worldbank.org. Licensed under CC BY 4.0.'**
+  String get inflationCreditsWorldBank;
+
+  /// Inflation credits sheet: notice that the figures were changed, as the World Bank licence and the IMF terms require.
+  ///
+  /// In en, this message translates to:
+  /// **'Qima has changed these figures: it works out rates over months, quarters and years, and the change between any two periods, and where only yearly rates exist it chains them. Those figures are Qima’s own calculations.'**
+  String get inflationCreditsChanges;
+
+  /// Inflation credits sheet: no endorsement.
+  ///
+  /// In en, this message translates to:
+  /// **'The IMF and the World Bank have not reviewed or endorsed Qima.'**
+  String get inflationCreditsNoEndorsement;
 }
 
 class _AppLocalizationsDelegate

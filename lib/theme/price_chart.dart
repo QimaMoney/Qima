@@ -104,6 +104,21 @@ class PriceChartView extends StatefulWidget {
 
   final ChartStyle style;
 
+  /// Writes a value as the chart shows it, in place of an amount in
+  /// [currencyCode]: for a line of something that is not money, such as a
+  /// yearly rate.
+  final String Function(double value)? formatValue;
+
+  /// Whether the callout says how much a value changed since the start of
+  /// the view, as a percentage of it. Off for a line of rates, where "a
+  /// rate that rose 20%" is not what a rate going from 10% to 12% means.
+  final bool showsRelativeChange;
+
+  /// What a screen reader says for the whole chart, in place of the
+  /// standard description (which speaks of prices and their percentage
+  /// change).
+  final String? semanticsLabel;
+
   const PriceChartView({
     super.key,
     required this.points,
@@ -119,6 +134,9 @@ class PriceChartView extends StatefulWidget {
     this.marks = const [],
     this.compare,
     this.style = ChartStyle.line,
+    this.formatValue,
+    this.showsRelativeChange = true,
+    this.semanticsLabel,
   });
 
   @override
@@ -376,7 +394,7 @@ class _PriceChartViewState extends State<PriceChartView> {
     return Semantics(
       label: facts == null
           ? null
-          : chartDescription(context, facts, currencyCode: widget.currencyCode, hidden: widget.maskValues),
+          : widget.semanticsLabel ?? chartDescription(context, facts, currencyCode: widget.currencyCode, hidden: widget.maskValues),
       value: scrubbed ? stop(_scrub!) : null,
       increasedValue: scrubbed ? stop(_stepTarget(1)) : null,
       decreasedValue: scrubbed ? stop(_stepTarget(-1)) : null,
@@ -389,9 +407,11 @@ class _PriceChartViewState extends State<PriceChartView> {
   String _pointLabel(BuildContext context, DisplayPoint point) {
     final date = dateWithYear(context, point.date);
     if (widget.maskValues) return date;
-    return '$date, ${_valueLabel(point.value, widget.currencyCode)}';
+    return '$date, ${_label(widget, point.value)}';
   }
 }
+
+String _label(PriceChartView chart, double value) => chart.formatValue?.call(value) ?? _valueLabel(value, chart.currencyCode);
 
 String _valueLabel(double value, String? currencyCode) =>
     currencyCode != null ? Money(value, currencyCode).formatted() : value.toStringAsFixed(2);
@@ -583,8 +603,8 @@ class _Scene {
       ticks: ticks,
       extremes: showExtremes
           ? [
-              (Offset(at(high).dx, y(top(points[high]))), _valueLabel(top(points[high]), widget.currencyCode), true),
-              (Offset(at(low).dx, y(bottom(points[low]))), _valueLabel(bottom(points[low]), widget.currencyCode), false),
+              (Offset(at(high).dx, y(top(points[high]))), _label(widget, top(points[high])), true),
+              (Offset(at(low).dx, y(bottom(points[low]))), _label(widget, bottom(points[low])), false),
             ]
           : const [],
       marks: markDots,
@@ -606,7 +626,9 @@ class _Scene {
         return _Callout(
           color: trend,
           title: '${dateFormat.format(a.date)} – ${dateFormat.format(b.date)}',
-          headline: amount == null ? _signedPercent(context, change) : '$amount (${_signedPercent(context, change)})',
+          headline: !widget.showsRelativeChange
+              ? '${delta >= 0 ? '+' : '−'}${_label(widget, delta.abs())}'
+              : amount == null ? _signedPercent(context, change) : '$amount (${_signedPercent(context, change)})',
           headlineColor: trend,
         );
       }
@@ -617,15 +639,15 @@ class _Scene {
       return _Callout(
         color: color,
         title: dateFormat.format(p.date),
-        headline: widget.maskValues ? Masking.mask : _valueLabel(p.value, widget.currencyCode),
+        headline: widget.maskValues ? Masking.mask : _label(widget, p.value),
         lines: [
           if (candles && !widget.maskValues)
             l10n.chartCandleFigures(
-              _valueLabel(openOf(scrubIndex), widget.currencyCode),
-              _valueLabel(p.peak, widget.currencyCode),
-              _valueLabel(p.trough, widget.currencyCode),
+              _label(widget, openOf(scrubIndex)),
+              _label(widget, p.peak),
+              _label(widget, p.trough),
             ),
-          if (since != null) l10n.chartSince(_signedPercent(context, since), dateFormat.format(base.date)),
+          if (since != null && widget.showsRelativeChange) l10n.chartSince(_signedPercent(context, since), dateFormat.format(base.date)),
           if (compareChange != null) '${source!.label} ${_signedPercent(context, compareChange)}',
           for (final mark in marksAt[scrubIndex] ?? const <ChartMark>[]) mark.label,
         ],

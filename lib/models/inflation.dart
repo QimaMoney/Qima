@@ -75,6 +75,9 @@ class InflationPeriod extends Equatable implements Comparable<InflationPeriod> {
   /// The month, quarter or year just before this one.
   InflationPeriod get previous => _shifted(-1);
 
+  /// The month, quarter or year just after this one.
+  InflationPeriod get next => _shifted(1);
+
   /// The same month or quarter a year earlier; the year before, for a year.
   InflationPeriod get yearBefore => _shifted(-frequency.perYear);
 

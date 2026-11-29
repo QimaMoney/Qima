@@ -98,6 +98,7 @@ extension MoneyLabels on AppLocalizations {
         MoneyFeature.loans => featLoans,
         MoneyFeature.billSplit => featBillSplit,
         MoneyFeature.zakat => featZakat,
+        MoneyFeature.inflation => featInflation,
       };
 
   String featureDetail(MoneyFeature f) => switch (f) {
@@ -107,6 +108,7 @@ extension MoneyLabels on AppLocalizations {
         MoneyFeature.loans => featLoansDetail,
         MoneyFeature.billSplit => featBillSplitDetail,
         MoneyFeature.zakat => featZakatDetail,
+        MoneyFeature.inflation => featInflationDetail,
       };
 
   String homeCard(HomeCard c) => switch (c) {
@@ -118,6 +120,7 @@ extension MoneyLabels on AppLocalizations {
         HomeCard.assets => sheetAssets,
         HomeCard.people => featPeople,
         HomeCard.zakat => featZakat,
+        HomeCard.inflation => inflationTitle,
       };
 
   /// An account's name as shown: a default category or system account the

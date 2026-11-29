@@ -256,6 +256,32 @@ void main() {
       expect(await source.preferences.zakatSettings, zakat);
     });
 
+    test('carries the inflation country, and "follow the base currency", and restores them on replace', () async {
+      final source = await makeService();
+      await source.preferences.setInflationCountry('DEU');
+      final picked = await source.buildPayload();
+      expect(picked.settings.inflationCountry, 'DEU');
+      await source.preferences.setInflationCountry(null);
+      final followed = await source.buildPayload();
+      expect(followed.settings.inflationCountry, '');
+
+      await source.import(picked, mode: BackupImportMode.replace);
+      expect(await source.preferences.inflationCountry, 'DEU');
+      await source.import(followed, mode: BackupImportMode.replace);
+      expect(await source.preferences.inflationCountry, isNull);
+    });
+
+    test('a backup from before the inflation country leaves the current choice alone', () async {
+      final service = await makeService();
+      await service.preferences.setInflationCountry('EGY');
+      final payload = await service.buildPayload();
+      final legacy = payload.settings.copyWithBaseCurrency('USD'); // drops `inflationCountry`
+      expect(legacy.inflationCountry, isNull);
+
+      await service.import(BackupPayloadBuilder.fromRecords(settings: legacy), mode: BackupImportMode.replace);
+      expect(await service.preferences.inflationCountry, 'EGY');
+    });
+
     test('a backup from before zakat leaves current zakat settings alone', () async {
       final service = await makeService();
       final mine = ZakatSettings(hawlStart: DateTime(2024, 1, 1));

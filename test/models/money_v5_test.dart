@@ -260,6 +260,22 @@ void main() {
       expect(const MoneySettings().visibleCards, isNot(contains(HomeCard.zakat)));
     });
 
+    test('the Inflation card shows only with its feature on, after the others, and can be moved and hidden', () {
+      expect(const MoneySettings().visibleCards, isNot(contains(HomeCard.inflation)));
+      const on = MoneySettings(features: {MoneyFeature.inflation});
+      expect(on.visibleCards.last, HomeCard.inflation);
+      expect(on.copyWith(homeOrder: [HomeCard.inflation, ...HomeCard.values.where((c) => c != HomeCard.inflation)]).visibleCards.first, HomeCard.inflation);
+      expect(on.copyWith(hiddenCards: {HomeCard.inflation}).visibleCards, isNot(contains(HomeCard.inflation)));
+      expect(HomeCard.inflation.canHide, isTrue);
+      expect(HomeCard.inflation.feature, MoneyFeature.inflation);
+    });
+
+    test('the Inflation feature and card survive a JSON round trip', () {
+      const s = MoneySettings(features: {MoneyFeature.inflation}, homeOrder: [HomeCard.inflation, HomeCard.assets], hiddenCards: {HomeCard.zakat});
+      expect(MoneySettings.fromJson(s.toJson()), s);
+      expect(MoneySettings.fromJson(s.toJson()).features, {MoneyFeature.inflation});
+    });
+
     test('Needs review and Coming up can’t be hidden', () {
       expect(HomeCard.needsReview.canHide, isFalse);
       expect(HomeCard.comingUp.canHide, isFalse);

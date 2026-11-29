@@ -15,6 +15,7 @@ import 'settings_state.dart';
 /// The choices a backup restores; see [SettingsCubit.readRestored].
 typedef RestoredSettings = ({
   String baseCurrency,
+  String? inflationCountry,
   AppLanguage appLanguage,
   Appearance appearance,
   ChartRange preferredChartRange,
@@ -56,8 +57,10 @@ class SettingsCubit extends Cubit<SettingsState> with GuardedEmit<SettingsState>
     final widgetRefreshInterval = await preferences.widgetRefreshInterval;
     final appLanguage = await preferences.appLanguage;
     final appearance = await preferences.appearance;
+    final inflationCountry = await preferences.inflationCountry;
     emit(SettingsState(
       baseCurrency: baseCurrency,
+      inflationCountry: inflationCountry,
       widgetRefreshInterval: widgetRefreshInterval,
       appLanguage: appLanguage,
       appearance: appearance,
@@ -81,8 +84,10 @@ class SettingsCubit extends Cubit<SettingsState> with GuardedEmit<SettingsState>
     final appearance = await preferences.appearance;
     final preferredChartRange = preferences.preferredChartRange;
     final widgetRefreshInterval = await preferences.widgetRefreshInterval;
+    final inflationCountry = await preferences.inflationCountry;
     return (
       baseCurrency: baseCurrency,
+      inflationCountry: inflationCountry,
       appLanguage: appLanguage,
       appearance: appearance,
       preferredChartRange: preferredChartRange,
@@ -95,6 +100,8 @@ class SettingsCubit extends Cubit<SettingsState> with GuardedEmit<SettingsState>
   /// anything else changed since the read stays as it is.
   void adopt(RestoredSettings restored) => emit(state.copyWith(
         baseCurrency: restored.baseCurrency,
+        inflationCountry: restored.inflationCountry,
+        clearInflationCountry: restored.inflationCountry == null,
         appLanguage: restored.appLanguage,
         appearance: restored.appearance,
         preferredChartRange: restored.preferredChartRange,
@@ -106,6 +113,14 @@ class SettingsCubit extends Cubit<SettingsState> with GuardedEmit<SettingsState>
     if (value == state.baseCurrency) return;
     await preferences.setBaseCurrency(value);
     emit(state.copyWith(baseCurrency: value));
+  }
+
+  /// [code] (ISO 3166-1 alpha-3) is the country whose inflation to follow;
+  /// null follows the base currency's country again.
+  Future<void> setInflationCountry(String? code) async {
+    if (code == state.inflationCountry) return;
+    await preferences.setInflationCountry(code);
+    emit(code == null ? state.copyWith(clearInflationCountry: true) : state.copyWith(inflationCountry: code));
   }
 
   Future<void> setAppLanguage(AppLanguage value) async {

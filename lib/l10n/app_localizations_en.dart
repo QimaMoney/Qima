@@ -290,7 +290,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDataSource =>
-      'finance.yahoo.com · gold-api.com · er-api.com';
+      'finance.yahoo.com · gold-api.com · er-api.com · imf.org · worldbank.org';
 
   @override
   String get settingsPrivacy => 'Privacy & security';
@@ -6492,4 +6492,259 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return 'Paid $amount · 1 $currency = $rate $billedIn';
   }
+
+  @override
+  String get inflationCountryTitle => 'Inflation country';
+
+  @override
+  String get inflationCountryFooter =>
+      'Whose prices Qima follows on the Inflation screen and in Real terms. Until you choose, it is the country of your base currency.';
+
+  @override
+  String get inflationCountryFollowBase => 'Same as base currency';
+
+  @override
+  String inflationCountryFollowBaseDetail(String country) {
+    return 'Follows your base currency · $country';
+  }
+
+  @override
+  String get inflationCountryNoneForBase =>
+      'Your base currency has no single country. Choose one.';
+
+  @override
+  String get inflationCountryNotChosen => 'Choose a country';
+
+  @override
+  String get inflationCountrySearchHint => 'Search countries';
+
+  @override
+  String get helpInflationTitle => 'Inflation';
+
+  @override
+  String get helpInflationSummary =>
+      'Inflation is how fast prices rise. Qima shows it for one country at a time, from the IMF and the World Bank, and can show your net worth in what it could buy.';
+
+  @override
+  String get helpInflationStep1Title => 'Pick the country';
+
+  @override
+  String get helpInflationStep1Body =>
+      'Settings › Inflation country. It starts as the country of your base currency. The euro follows the euro area, which has yearly figures only.';
+
+  @override
+  String get helpInflationStep2Title => 'The rate';
+
+  @override
+  String get helpInflationStep2Body =>
+      'The rate is how much prices rose over the 12 months to a month, quarter or year. Switch between those where the country publishes them, and compare any two periods.';
+
+  @override
+  String get helpInflationStep3Title => 'Real terms';
+
+  @override
+  String get helpInflationStep3Body =>
+      'On Home, Real terms shows your net worth in today’s purchasing power. It uses the chosen country’s inflation, even when your base currency is another country’s money.';
+
+  @override
+  String get helpInflationStep4Title => 'Late, never guessed';
+
+  @override
+  String get helpInflationStep4Body =>
+      'Figures arrive weeks or months after the period. Qima never fills the gap with a guess: after the latest figure prices are held flat, and the chart says the date the data runs to.';
+
+  @override
+  String get helpInflationStep5Title => 'Sources';
+
+  @override
+  String get helpInflationStep5Body =>
+      'Prices come from the IMF and the World Bank. Tap Source on the screen to read the credits.';
+
+  @override
+  String get inflationTitle => 'Inflation';
+
+  @override
+  String inflationRateTo(String period) {
+    return 'Over the 12 months to $period';
+  }
+
+  @override
+  String inflationRateYear(String period) {
+    return 'Over $period';
+  }
+
+  @override
+  String inflationDataAge(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: 'Published $months months ago',
+      one: 'Published 1 month ago',
+      zero: 'Published less than a month ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String inflationOffline(String date) {
+    return 'Can’t reach the data sources. Showing figures saved on $date.';
+  }
+
+  @override
+  String get inflationOfflineNoDate =>
+      'Can’t reach the data sources. Showing the figures saved so far.';
+
+  @override
+  String get inflationLoading => 'Loading inflation figures';
+
+  @override
+  String inflationEmptyTitle(String country) {
+    return 'No figures for $country';
+  }
+
+  @override
+  String get inflationEmptyMessage =>
+      'The IMF and the World Bank have not published consumer price figures for this country. You can choose another one.';
+
+  @override
+  String get inflationErrorTitle => 'Couldn’t load inflation figures';
+
+  @override
+  String get inflationErrorMessage => 'Check your connection and try again.';
+
+  @override
+  String get inflationRetry => 'Try again';
+
+  @override
+  String get inflationNoCountryMessage =>
+      'Your base currency has no single country. Choose whose inflation to follow.';
+
+  @override
+  String get inflationMonthly => 'Monthly';
+
+  @override
+  String get inflationQuarterly => 'Quarterly';
+
+  @override
+  String get inflationYearly => 'Yearly';
+
+  @override
+  String inflationQuarter(String quarter, String year) {
+    return 'Q$quarter $year';
+  }
+
+  @override
+  String get inflationRateOverTime => 'Rate over time';
+
+  @override
+  String inflationChartDescription(
+    String from,
+    String to,
+    String first,
+    String last,
+    String high,
+    String low,
+  ) {
+    return 'Inflation from $from to $to: $first, then $last. Highest $high, lowest $low.';
+  }
+
+  @override
+  String get inflationPeriodsHeader => 'By period';
+
+  @override
+  String inflationChangeFrom(String change, String period) {
+    return '$change from $period';
+  }
+
+  @override
+  String get inflationPricesHeader => 'Prices between two periods';
+
+  @override
+  String get inflationFrom => 'From';
+
+  @override
+  String get inflationTo => 'To';
+
+  @override
+  String inflationRoseSince(String change, String from) {
+    return 'Prices rose $change since $from.';
+  }
+
+  @override
+  String inflationFellSince(String change, String from) {
+    return 'Prices fell $change since $from.';
+  }
+
+  @override
+  String inflationRoseBetween(String change, String from, String to) {
+    return 'Prices rose $change from $from to $to.';
+  }
+
+  @override
+  String inflationFellBetween(String change, String from, String to) {
+    return 'Prices fell $change from $from to $to.';
+  }
+
+  @override
+  String get inflationPickEarlier =>
+      'Pick a start that is earlier than the end.';
+
+  @override
+  String get inflationChained => 'Worked out by chaining the yearly rates.';
+
+  @override
+  String get featInflation => 'Inflation';
+
+  @override
+  String get featInflationDetail =>
+      'How fast prices are rising in your country, on Home';
+
+  @override
+  String get netWorthRealTerms => 'Real terms';
+
+  @override
+  String realTermsDataThrough(String period) {
+    return 'Inflation data through $period';
+  }
+
+  @override
+  String realTermsFrom(String date) {
+    return 'Real terms from $date, where inflation data starts.';
+  }
+
+  @override
+  String get realTermsNoCountry =>
+      'Choose an inflation country in Settings to use real terms.';
+
+  @override
+  String realTermsNoData(String country) {
+    return 'Real terms needs inflation figures, and there are none for $country.';
+  }
+
+  @override
+  String realTermsAfterRange(String country, String date) {
+    return 'Inflation data for $country starts in $date, after the start of this range.';
+  }
+
+  @override
+  String get inflationSourceLine => 'Source: IMF, World Bank';
+
+  @override
+  String get inflationCreditsTitle => 'Sources and credits';
+
+  @override
+  String get inflationCreditsImf =>
+      'Source: International Monetary Fund, Consumer Price Index (CPI), imf.org/data. Monthly, quarterly and yearly price indexes.';
+
+  @override
+  String get inflationCreditsWorldBank =>
+      'Source: World Bank, World Development Indicators, “Inflation, consumer prices (annual %)” (FP.CPI.TOTL.ZG), data.worldbank.org. Licensed under CC BY 4.0.';
+
+  @override
+  String get inflationCreditsChanges =>
+      'Qima has changed these figures: it works out rates over months, quarters and years, and the change between any two periods, and where only yearly rates exist it chains them. Those figures are Qima’s own calculations.';
+
+  @override
+  String get inflationCreditsNoEndorsement =>
+      'The IMF and the World Bank have not reviewed or endorsed Qima.';
 }

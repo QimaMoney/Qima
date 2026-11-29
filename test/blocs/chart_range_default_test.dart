@@ -51,4 +51,47 @@ void main() {
       expect(blocs.settings.state.preferredPortfolioRange, ChartRange.day1);
     });
   });
+
+  group('the inflation country', () {
+    Future<AppBlocs> started() async {
+      final blocs = AppBlocs();
+      await blocs.settings.load(await Preferences.create());
+      return blocs;
+    }
+
+    test('defaults to the base currency\'s country and follows it when that changes', () async {
+      SharedPreferences.setMockInitialValues({});
+      final blocs = await started();
+      await blocs.settings.setBaseCurrency('EGP');
+      expect(blocs.settings.state.inflationCountry, isNull);
+      expect(blocs.settings.state.inflationCountryCode, 'EGY');
+      await blocs.settings.setBaseCurrency('SAR');
+      expect(blocs.settings.state.inflationCountryCode, 'SAU');
+    });
+
+    test('a pick survives a restart and no longer follows the base currency', () async {
+      SharedPreferences.setMockInitialValues({});
+      final blocs = await started();
+      await blocs.settings.setBaseCurrency('EGP');
+      await blocs.settings.setInflationCountry('DEU');
+      await blocs.settings.setBaseCurrency('SAR');
+      expect(blocs.settings.state.inflationCountryCode, 'DEU');
+
+      final again = await started();
+      expect(again.settings.state.inflationCountry, 'DEU');
+      expect(again.settings.state.inflationCountryCode, 'DEU');
+    });
+
+    test('going back to the default is remembered too', () async {
+      SharedPreferences.setMockInitialValues({});
+      final blocs = await started();
+      await blocs.settings.setBaseCurrency('EGP');
+      await blocs.settings.setInflationCountry('DEU');
+      await blocs.settings.setInflationCountry(null);
+      expect(blocs.settings.state.inflationCountryCode, 'EGY');
+
+      final again = await started();
+      expect(again.settings.state.inflationCountry, isNull);
+    });
+  });
 }
