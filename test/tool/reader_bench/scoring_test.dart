@@ -187,6 +187,12 @@ void main() {
       expect((none['checkable'].n, none['checkable'].d, none['addsUp'].d), (0, 1, 0));
     });
 
+    test('rows set aside as doubtful are left out of the sum, as on the review screen', () {
+      final rows = [got(1, -10, '', 90), got(2, 25, '', 115), got(3, -700).copyWith(doubtful: true)];
+      final adds = score(reading(rows, const StatementFacts(opening: 100, closing: 115)));
+      expect((adds['checkable'].n, adds['addsUp'].n, adds['addsUp'].d), (1, 1, 1));
+    });
+
     test('the running balance links neighbouring rows', () {
       // The third row's balance does not follow from the second.
       final t = score(reading([got(1, -10, '', 90), got(2, 25, '', 115), got(3, -5, '', 300), got(4, -7)]));

@@ -316,7 +316,8 @@ class ImportPlanner {
   /// guessed, or a picture it read with doubt. An uncategorized row waits
   /// in Ask me anyway.
   static Set<EntryDoubt> doubtsOf(StatementRow row, {required bool betweenOwnAccounts, bool fromPicture = false}) => {
-        if (!betweenOwnAccounts && Categorizer.merchantKey(row.description).isEmpty && Categorizer.merchantKey(row.detail).isEmpty) EntryDoubt.payee,
+        if (!betweenOwnAccounts && Categorizer.merchantKey(row.description).isEmpty && Categorizer.merchantKey(row.detail).isEmpty && RuleSubject.ofRow(row).payee.isEmpty)
+          EntryDoubt.payee,
         if (row.signGuessed) EntryDoubt.sign,
         if (row.dateGuessed) EntryDoubt.date,
         if (fromPicture && row.doubtful) EntryDoubt.reading,
@@ -465,11 +466,25 @@ class ImportPlanner {
     bool? business,
     Set<EntryDoubt> doubts = const {},
   }) {
-    final amount = MinorUnits.fromMajor(row.amount.abs(), account.currency ?? 'SAR');
-    final read = row.description.isEmpty ? row.detail : row.description;
+    final ccy = account.currency ?? 'SAR';
+    final amount = MinorUnits.fromMajor(row.amount.abs(), ccy);
+    // A transfer whose line names no one but carries a payee field
+    // ("المستفيد: …", "Beneficiary name: …") goes by that name.
+    final payee = Categorizer.merchantKey(row.description).isEmpty ? RuleSubject.ofRow(row).payee : '';
+    final read = payee.isNotEmpty ? payee : (row.description.isEmpty ? row.detail : row.description);
     final name = alias == null || alias.trim().isEmpty ? read : alias.trim();
+    // The bank's fee on a charge in another currency, folded into the row
+    // by the reader: a line of its own when the row is spending.
+    final fee = !isIn && row.fxFee != null ? MinorUnits.fromMajor(row.fxFee!, ccy) : 0;
+    // What was paid in the currency of the purchase, kept beside what the
+    // bank billed for it (the fee apart).
+    final foreign = row.foreignAmount != null && row.foreignCurrency != null && row.foreignCurrency != ccy
+        ? ForeignAmount(amount: MinorUnits.fromMajor(row.foreignAmount!.abs(), row.foreignCurrency!), currency: row.foreignCurrency!, billed: amount - fee)
+        : null;
     final BookEntry made;
-    if (category.type == AccountType.receivable) {
+    if (fee > 0 && fee < amount && !category.side.onBalanceSheet) {
+      made = builder.spendWithFee(account, category, amount - fee, fee, row.date, merchant: name);
+    } else if (category.type == AccountType.receivable) {
       // Someone who owes the person: money out is lent, money in pays it back.
       made = isIn ? builder.repaymentIn(account, category, amount, row.date) : builder.lent(account, category, amount, row.date);
     } else if (category.type == AccountType.payable) {
@@ -492,6 +507,7 @@ class ImportPlanner {
       rawMerchant: [row.description, row.detail].where((s) => s.isNotEmpty).join(' · '),
       business: business,
       doubts: doubts,
+      foreign: foreign,
     );
   }
 }

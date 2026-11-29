@@ -68,6 +68,19 @@ class RuleSubject {
     return found.isNotEmpty ? found : merchant;
   }
 
+  /// The name after a payee label ("المستفيد: أحمد علي SA03…" gives
+  /// "أحمد علي"), up to the first figure; empty when there is no label.
+  String get payee {
+    final m = _payee.firstMatch(descriptor);
+    final found = m?[1]?.trim() ?? '';
+    final words = <String>[];
+    for (final w in found.split(RegExp(r'\s+'))) {
+      if (RegExp(r'[\d٠-٩*]').hasMatch(w)) break;
+      words.add(w);
+    }
+    return words.join(' ').trim();
+  }
+
   /// Every run of digits in the text, masks taken out ("SA03 **** 1234",
   /// "٤٤١٢").
   List<String> get digitRuns => [

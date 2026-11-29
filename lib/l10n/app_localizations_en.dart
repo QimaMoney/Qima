@@ -6475,4 +6475,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpAccountsStep6Body =>
       'Give a loan the amount financed. Qima compares it with what you paid toward the principal and what is left, and asks about anything more, such as bundled insurance.';
+
+  @override
+  String get helpImportStatementStep5Title => 'Scans and foreign charges';
+
+  @override
+  String get helpImportStatementStep5Body =>
+      'A scanned PDF is read page by page from its pictures. A charge in another currency keeps what you paid in it, what you were billed and the bank’s fee as its own line.';
+
+  @override
+  String entryForeign(
+    String amount,
+    String currency,
+    String rate,
+    String billedIn,
+  ) {
+    return 'Paid $amount · 1 $currency = $rate $billedIn';
+  }
 }

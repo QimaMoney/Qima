@@ -100,11 +100,22 @@ enum DocumentReader {
       var pages: [[String: Any]] = []
       for index in 0..<min(document.pageCount, maxPages) {
         guard let page = document.page(at: index) else { continue }
-        var tokens = textLayer(page)
-        if tokens.count < 3 || jumbled(tokens), let image = render(page) {
-          tokens = recognizeBoxes(VNImageRequestHandler(cgImage: image, options: [:]), languages: languages) ?? []
+        let text = textLayer(page)
+        // A page with no text of its own (a scan) is read from its picture.
+        guard text.count >= 3 else {
+          let image = render(page)
+          let read = image.flatMap { recognizeBoxes(VNImageRequestHandler(cgImage: $0, options: [:]), languages: languages) }
+          pages.append(["tokens": read ?? text])
+          continue
         }
-        pages.append(["tokens": tokens])
+        // Text that looks jumbled is also read from the picture, and both
+        // go back: the reader keeps whichever reads the statement better,
+        // so a clean text layer is never thrown away on a guess.
+        if jumbled(text), let image = render(page), let read = recognizeBoxes(VNImageRequestHandler(cgImage: image, options: [:]), languages: languages) {
+          pages.append(["tokens": text, "ocr": read])
+        } else {
+          pages.append(["tokens": text])
+        }
       }
       return pages
     }
@@ -154,22 +165,28 @@ enum DocumentReader {
     }
   }
 
-  /// Whether a page's own text can't be trusted: some PDFs store Arabic as
-  /// separate letter shapes (each one a "word"), or lay labels over values
-  /// so their letters interleave ("Accﻘﺎﻕ"), or store a whole column as one
-  /// word several lines tall with digits lost where its lines meet. Figures
-  /// read from such text can be wrong, so the page is read from its picture
-  /// instead.
+  /// Whether a page's own text may not be trusted: some PDFs store Arabic
+  /// as separate letter shapes (each one a "word"), or lay labels over
+  /// values so their letters interleave ("Accﻘﺎﻕ"), or store a whole column
+  /// as one word several lines tall with digits lost where its lines meet
+  /// or moved from one figure to the next. Such a page is also read from
+  /// its picture, and the reader picks the better of the two.
   static func jumbled(_ tokens: [[String: Any]]) -> Bool {
     // A word is one line tall: one that spans several lines and runs two
-    // figures together ("269.99159.99") is a column stored as a word.
+    // figures together ("269.99159.99") is a column stored as a word. So
+    // are two figures or more that each span several lines: one tall
+    // figure may be a balance printed large, two are a column whose
+    // digits can't be placed (a "3" moved from "31-05" onto "7.25").
     let heights = tokens.compactMap { $0["h"] as? Double }.filter { $0 > 0 }.sorted()
     if heights.count >= 10, let glued = try? NSRegularExpression(pattern: "\\d[.,]\\d+[.,]\\d") {
       let median = heights[heights.count / 2]
+      var tallFigures = 0
       for token in tokens {
         guard let h = token["h"] as? Double, h > median * 3, let text = token["t"] as? String, !text.contains(" ") else { continue }
         if glued.firstMatch(in: text, range: NSRange(location: 0, length: (text as NSString).length)) != nil { return true }
+        if text.unicodeScalars.contains(where: { (0x30...0x39).contains($0.value) }) { tallFigures += 1 }
       }
+      if tallFigures >= 2 { return true }
     }
     let words = tokens.flatMap { (($0["t"] as? String) ?? "").split(separator: " ") }
     guard words.count >= 20 else { return false }

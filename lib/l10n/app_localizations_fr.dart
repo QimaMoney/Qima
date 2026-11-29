@@ -6528,4 +6528,21 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get helpAccountsStep6Body =>
       'Indiquez le montant financé d’un prêt. Qima le compare au capital remboursé et au restant, et vous interroge sur tout surplus, comme une assurance incluse.';
+
+  @override
+  String get helpImportStatementStep5Title => 'Scans et achats en devises';
+
+  @override
+  String get helpImportStatementStep5Body =>
+      'Un PDF scanné est lu page par page depuis ses images. Un achat en devise garde le montant payé, le montant facturé et les frais de la banque sur une ligne à part.';
+
+  @override
+  String entryForeign(
+    String amount,
+    String currency,
+    String rate,
+    String billedIn,
+  ) {
+    return 'Payé $amount · 1 $currency = $rate $billedIn';
+  }
 }

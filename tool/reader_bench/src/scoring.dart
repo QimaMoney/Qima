@@ -293,7 +293,9 @@ Tally score(StatementRead read, [Expected? expected]) {
     t['signGuessed'].count(r.signGuessed);
     t['doubtful'].count(r.doubtful);
   }
-  final reconciliation = Reconciliation.of(facts, rows);
+  // As the review screen checks it: rows the reader set aside as the
+  // bank's own text start unticked and are not part of the statement.
+  final reconciliation = Reconciliation.of(facts, [for (final r in rows) if (!r.doubtful) r]);
   if (read.outcome == ReadOutcome.read) t['checkable'].count(reconciliation != null);
   if (reconciliation != null) t['addsUp'].count(reconciliation.addsUp);
   // Only pairs that both print a balance can be linked by one.

@@ -98,10 +98,16 @@ mixin _Rows on _ReaderCore, _Dates, _Amounts, _Layout, _Reconcile {
       final base = lineBase;
       lineBase += lines.length;
       sectionDate = null;
+      // Where a line sits says nothing about a line of the page before:
+      // the top of this page is not "just under" the last row of that one.
+      final firstRowLine = rowLines.length;
+      _Line? rowAbove() => rowLines.length > firstRowLine ? rowLines.last : null;
+      pendingBottom = null;
+      stackedBottom = null;
       // A screenshot of messages: each bubble is read as one message, so the
       // limit or balance a bank adds is never a transaction of its own.
-      final messages = hasTable ? const <int, List<_Line>>{} : _messageBlocks(lines);
-      final skip = <_Line>{};
+      final (messages, silent) = hasTable ? (const <int, List<_Line>>{}, const <_Line>{}) : _messageBlocks(lines);
+      final skip = <_Line>{...silent};
       for (final line in lines) {
         if (skip.contains(line)) continue;
         final bubble = messages[lines.indexOf(line)];
@@ -241,7 +247,7 @@ mixin _Rows on _ReaderCore, _Dates, _Amounts, _Layout, _Reconcile {
           // A chevron or an icon read as a character is nothing.
           if (dates.isEmpty && description.isNotEmpty && !_Text._letterOrDigit.hasMatch(description)) continue;
           if (dates.isNotEmpty && description.length < 3) {
-            final prev = rowLines.isEmpty ? null : rowLines.last;
+            final prev = rowAbove();
             final close = prev != null && rows.isNotEmpty && line.top - prev.bottom < prev.height * 1.5;
             // Nearer the row above than the line below: not a group heading.
             final i = lines.indexOf(line);
@@ -270,7 +276,7 @@ mixin _Rows on _ReaderCore, _Dates, _Amounts, _Layout, _Reconcile {
             }
             pendingText = '';
           } else if (description.isNotEmpty) {
-            final prev = rowLines.isEmpty ? null : rowLines.last;
+            final prev = rowAbove();
             final close = prev != null && rows.isNotEmpty && line.top - prev.bottom < prev.height * 1.2 && line.top > prev.top;
             final under = close && !(centred == true && rowAnchor != null && nearerNext(lines, line, rowAnchor, morePages: !identical(lines, allLines.last)));
             // A date with only a small word beside it ("on 14:05 03/10/26",
@@ -292,6 +298,8 @@ mixin _Rows on _ReaderCore, _Dates, _Amounts, _Layout, _Reconcile {
                 currency: last.currency,
                 balance: last.balance,
                 line: last.line,
+                foreignAmount: last.foreignAmount,
+                foreignCurrency: last.foreignCurrency,
               ));
               rowLines.last = line;
             } else {
@@ -412,6 +420,10 @@ mixin _Rows on _ReaderCore, _Dates, _Amounts, _Layout, _Reconcile {
         // Nor is a figure under its own label of what is left ("Available
         // balance" over the figure).
         if (_summaryWords.hasMatch(text) || (ownDates.isEmpty && text.isEmpty) || (header == null && _leftSure.hasMatch('$text '))) continue;
+        // What a line above lent as the name is held to the same rule as the
+        // row's own words: figures alone (the clock or the battery level
+        // at the top of a screenshot) name nothing.
+        if (!_Facts._hasWord.hasMatch(text)) text = '';
 
         var signGuessed = false;
         if (sign == 0) {
@@ -447,6 +459,8 @@ mixin _Rows on _ReaderCore, _Dates, _Amounts, _Layout, _Reconcile {
           dateGuessed: date == null,
           description: text,
           detail: foreign == null ? '' : '${foreign.major.toStringAsFixed(2)} ${foreign.currency}',
+          foreignAmount: foreign?.major,
+          foreignCurrency: foreign?.currency,
           amount: (money?.major ?? 0) * sign,
           signGuessed: signGuessed,
           currency: ccy,
@@ -556,9 +570,13 @@ mixin _Rows on _ReaderCore, _Dates, _Amounts, _Layout, _Reconcile {
   /// leaves a figure looking set apart. And there the bubble cut off by the
   /// top of the screen runs into the first whole one, so the page's first
   /// block, when it reads as no message, is tried again without its first
-  /// lines.
-  Map<int, List<_Line>> _messageBlocks(List<_Line> lines) {
+  /// lines. What is left of the cut-off bubble, run into the first whole
+  /// one or standing apart, says nothing (the second value) when it only
+  /// shows when it was sent and what was left.
+  (Map<int, List<_Line>>, Set<_Line>) _messageBlocks(List<_Line> lines) {
     final out = <int, List<_Line>>{};
+    // Lines of a bubble that says nothing: the end of the cut-off one.
+    final silent = <_Line>{};
     bool betweenDays(_Line l) {
       final right = l.cells.map((c) => c.right).reduce(math.max);
       if (right - l.left > 0.6 || ((l.left + right) / 2 - 0.5).abs() > 0.12) return false;
@@ -588,8 +606,16 @@ mixin _Rows on _ReaderCore, _Dates, _Amounts, _Layout, _Reconcile {
         final rest = lines.sublist(from, end);
         if (!_isMessage(rest, chat: true, said: true)) continue;
         out[from] = rest;
+        // The lines left above it are the end of the cut-off bubble: when
+        // all they show is when it was sent and what was left, they say
+        // nothing, and the time is never read as a row of a list.
+        final tail = lines.sublist(start, from);
+        if (_onlyTimeAndLeft(tail)) silent.addAll(tail);
         return;
       }
+      // The cut-off bubble standing on its own: when all it still shows
+      // is when it was sent and what was left, it says nothing.
+      if (_onlyTimeAndLeft(whole)) silent.addAll(whole);
     }
 
     for (var i = 1; i <= lines.length; i++) {
@@ -603,7 +629,25 @@ mixin _Rows on _ReaderCore, _Dates, _Amounts, _Layout, _Reconcile {
         start = i;
       }
     }
-    return out;
+    return (out, silent);
+  }
+
+  /// Whether the only figures in [block] are what a message ends with:
+  /// what was left, and the time it was sent, read with a point for its
+  /// colon, right before the date ("16.40 15/11").
+  bool _onlyTimeAndLeft(List<_Line> block) {
+    var figures = 0;
+    for (final l in block) {
+      final text = _Layout._logical(_Text.normalize(l.text));
+      final dates = _dates(text).$2;
+      for (final a in _amounts(text, [...dates, for (final m in _Dates._time.allMatches(text)) _Span(m.start, m.end)])) {
+        figures++;
+        final left = _leftLabel.hasMatch(text.substring(0, a.span.start));
+        final time = a.value.currency == null && a.value.major < 24 && dates.any((d) => d.start >= a.span.end && d.start - a.span.end <= 1);
+        if (!left && !time) return false;
+      }
+    }
+    return figures > 0;
   }
 
   /// Whether a block of lines reads as one message. [chat]: on a page of

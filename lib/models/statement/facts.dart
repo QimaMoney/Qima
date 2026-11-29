@@ -197,7 +197,7 @@ mixin _Facts on _ReaderCore, _Dates, _Amounts, _Layout, _Reconcile, _Rows {
     // Only when the rows found are that one transaction read in pieces; a
     // short list with a "Total" line under it keeps its rows.
     if (single != null && (rows.isEmpty || rows.any((r) => _Reconcile._same(r.amount.abs(), single.$1.single.amount.abs())))) return single;
-    rows = _beforeOpeningDoubtful(_undatedDoubtful(rows, bubbles, table: hasTable), pageLines);
+    rows = _Reconcile._withFxFees(_beforeOpeningDoubtful(_undatedDoubtful(rows, bubbles, table: hasTable), pageLines));
     var facts = this.facts(pages, rows);
     final settled = _lastFromClosing(rows, facts);
     if (!identical(settled, rows)) {
@@ -229,16 +229,19 @@ mixin _Facts on _ReaderCore, _Dates, _Amounts, _Layout, _Reconcile, _Rows {
     final after = rows.where((r) => r.line != null && r.line! > first && !r.doubtful).length;
     // Lines that come after a closing balance with no opening balance
     // between: the statement's footer. A closing label counts only under a
-    // row of its page (a balance in the page's header box is not the end
+    // row of its table (a balance in the page's header box is not the end
     // of the table), and the footer runs on to the next page unless the
-    // label only carried the balance forward to it.
+    // label only carried the balance forward to it. A table runs on from
+    // the page before onto a page that prints no column names of its own:
+    // the closing balance at the top of that page is still under its rows.
     final rowAt = {for (final r in rows) ?r.line};
     final afterClosing = List<bool>.filled(texts.length, false);
+    final anyHeader = pageLines.any((ls) => ls.any((l) => _header(l) != null));
     var i = 0;
-    var closed = false, carry = false;
+    var closed = false, carry = false, rowsSeen = false;
     for (final ls in pageLines) {
       if (!carry) closed = false;
-      var rowsSeen = false;
+      if (!anyHeader || ls.any((l) => _header(l) != null)) rowsSeen = false;
       for (var k = 0; k < ls.length; k++, i++) {
         afterClosing[i] = closed;
         if (rowAt.contains(i)) rowsSeen = true;

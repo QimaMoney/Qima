@@ -6529,4 +6529,21 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get helpAccountsStep6Body =>
       'Indica el importe financiado de un préstamo. Qima lo compara con lo pagado al capital y lo que queda, y te pregunta por cualquier exceso, como un seguro incluido.';
+
+  @override
+  String get helpImportStatementStep5Title => 'Escaneos y cargos en divisas';
+
+  @override
+  String get helpImportStatementStep5Body =>
+      'Un PDF escaneado se lee página a página desde sus imágenes. Un cargo en otra divisa guarda lo pagado en ella, lo cobrado y la comisión del banco en su propia línea.';
+
+  @override
+  String entryForeign(
+    String amount,
+    String currency,
+    String rate,
+    String billedIn,
+  ) {
+    return 'Pagado $amount · 1 $currency = $rate $billedIn';
+  }
 }

@@ -10936,6 +10936,29 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Give a loan the amount financed. Qima compares it with what you paid toward the principal and what is left, and asks about anything more, such as bundled insurance.'**
   String get helpAccountsStep6Body;
+
+  /// No description provided for @helpImportStatementStep5Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Scans and foreign charges'**
+  String get helpImportStatementStep5Title;
+
+  /// No description provided for @helpImportStatementStep5Body.
+  ///
+  /// In en, this message translates to:
+  /// **'A scanned PDF is read page by page from its pictures. A charge in another currency keeps what you paid in it, what you were billed and the bank’s fee as its own line.'**
+  String get helpImportStatementStep5Body;
+
+  /// No description provided for @entryForeign.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {amount} · 1 {currency} = {rate} {billedIn}'**
+  String entryForeign(
+    String amount,
+    String currency,
+    String rate,
+    String billedIn,
+  );
 }
 
 class _AppLocalizationsDelegate

@@ -81,8 +81,8 @@ class StatementFiles {
   /// checked against what the model says: which words on each page make
   /// up each row (kept only when the numbers back it), then what each line
   /// is.
-  Future<StatementRead> _labelled(StatementReader reader, String path, List<DocPage> pages, String localeTag) async {
-    var (rows, facts) = reader.read(pages);
+  Future<StatementRead> _labelled(StatementReader reader, String path, List<DocPage> read, String localeTag) async {
+    var (pages, rows, facts) = best(reader, read);
     final model = assist();
     if (await model.isAvailable()) {
       final structures = await model.structurePages(path, pages, localeTag);
@@ -92,6 +92,46 @@ class StatementFiles {
       if (labels != null && labels.isNotEmpty) (rows, facts) = reader.withLabels(rows, facts, lines, labels);
     }
     return StatementRead(ReadOutcome.read, rows, facts);
+  }
+
+  /// The pages to read, and what they read as: their own text, or, when
+  /// some page was also read from its picture, whichever reading scores
+  /// higher ([score]). A tie keeps the text, which is exact when it is
+  /// clean.
+  static (List<DocPage>, List<StatementRow>, StatementFacts) best(StatementReader reader, List<DocPage> pages) {
+    if (!pages.any((p) => p.recognized != null)) {
+      final (rows, facts) = reader.read(pages);
+      return (pages, rows, facts);
+    }
+    final text = [for (final p in pages) DocPage(p.tokens)];
+    final pictures = [for (final p in pages) p.asRecognized];
+    // The text is read last: the reader keeps what it decided about the
+    // document it read last, and a tie keeps the text.
+    final (pictureRows, pictureFacts) = reader.read(pictures);
+    final pictureScore = score(pictureRows, pictureFacts);
+    final (textRows, textFacts) = reader.read(text);
+    if (pictureScore <= score(textRows, textFacts)) return (text, textRows, textFacts);
+    final (rows, facts) = reader.read(pictures);
+    return (pictures, rows, facts);
+  }
+
+  /// How well a reading reads the statement: a statement whose opening
+  /// balance and rows come to its closing balance beats any that doesn't;
+  /// then more rows with a date, a name and a direction of their own.
+  static int score(List<StatementRow> rows, StatementFacts facts) {
+    var n = 0;
+    final check = Reconciliation.of(facts, rows);
+    if (check != null && check.addsUp) n += 100000;
+    for (final r in rows) {
+      n += 10;
+      if (r.dateGuessed) n -= 4;
+      if (r.signGuessed) n -= 2;
+      if (r.description.isEmpty) n -= 3;
+      if (r.doubtful) n -= 5;
+    }
+    if (facts.closing != null) n += 5;
+    if (facts.opening != null) n += 5;
+    return n;
   }
 
   /// Bank messages. One message on its own is read, after the rules, the
