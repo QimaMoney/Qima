@@ -248,7 +248,8 @@ class _Figures extends StatelessWidget {
                   const SizedBox(height: DS.spaceMD),
                 ],
                 _LatestCard(point: latest),
-                const SizedBox(height: DS.spaceMD),
+                const _SourceLine(),
+                const SizedBox(height: DS.spaceSM),
                 _RateChart(points: points, frequency: frequency, range: range, onRange: onRange),
                 const SizedBox(height: DS.spaceMD),
                 _PricesBetween(series: series, frequency: frequency, from: from, to: to, onFrom: onFrom, onTo: onTo),
@@ -379,6 +380,62 @@ class _LatestCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "Source: IMF, World Bank", opening the credits the two sources' terms ask
+/// for.
+class _SourceLine extends StatelessWidget {
+  const _SourceLine();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton.icon(
+        key: const ValueKey('inflationSource'),
+        onPressed: () => showInflationCredits(context),
+        icon: Icon(Icons.info_outline, size: 16, color: colors.textTertiary),
+        label: Text(l10n.inflationSourceLine, style: TextStyle(color: colors.textTertiary, fontSize: 12)),
+      ),
+    );
+  }
+}
+
+/// The credits for the IMF and World Bank figures: what each source asks to
+/// be credited as, that the figures were changed, and that neither endorses
+/// Qima.
+Future<void> showInflationCredits(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (sheetContext) {
+      final l10n = AppLocalizations.of(sheetContext)!;
+      final colors = sheetContext.colors;
+      Widget paragraph(String text, {Key? key}) => Padding(
+            padding: const EdgeInsets.only(bottom: DS.spaceSM),
+            child: Text(text, key: key, style: TextStyle(color: colors.textSecondary, height: 1.35)),
+          );
+      return SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(DS.spaceMD, 0, DS.spaceMD, DS.spaceMD),
+        child: Column(
+          key: const ValueKey('inflationCredits'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.inflationCreditsTitle, style: Theme.of(sheetContext).textTheme.headlineSmall),
+            const SizedBox(height: DS.spaceSM),
+            paragraph(l10n.inflationCreditsImf),
+            paragraph(l10n.inflationCreditsWorldBank),
+            paragraph(l10n.inflationCreditsChanges),
+            paragraph(l10n.inflationCreditsNoEndorsement),
+          ],
+        ),
+      );
+    },
+  );
 }
 
 /// The rate of every period as a chart, over the range picked.

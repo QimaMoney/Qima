@@ -290,7 +290,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsDataSource =>
-      'finance.yahoo.com · gold-api.com · er-api.com';
+      'finance.yahoo.com · gold-api.com · er-api.com · imf.org · worldbank.org';
 
   @override
   String get settingsPrivacy => 'الخصوصية والأمان';
@@ -6073,4 +6073,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String realTermsAfterRange(String country, String date) {
     return 'تبدأ بيانات التضخم لـ$country في $date، بعد بداية هذه الفترة.';
   }
+
+  @override
+  String get inflationSourceLine => 'المصدر: صندوق النقد الدولي، البنك الدولي';
+
+  @override
+  String get inflationCreditsTitle => 'المصادر والإسنادات';
+
+  @override
+  String get inflationCreditsImf =>
+      'المصدر: صندوق النقد الدولي، الرقم القياسي لأسعار المستهلك (CPI)، imf.org/data. أرقام قياسية شهرية وربع سنوية وسنوية للأسعار.';
+
+  @override
+  String get inflationCreditsWorldBank =>
+      'المصدر: البنك الدولي، مؤشرات التنمية العالمية، «التضخم، أسعار المستهلك (% سنوياً)» (FP.CPI.TOTL.ZG)، data.worldbank.org. مرخّص بموجب CC BY 4.0.';
+
+  @override
+  String get inflationCreditsChanges =>
+      'عدّلت قيمة هذه الأرقام: تحسب المعدلات على الأشهر والأرباع والسنوات والتغيّر بين أي فترتين، وتسلسل المعدلات السنوية حيث لا يوجد غيرها. هذه الأرقام من حسابات قيمة نفسها.';
+
+  @override
+  String get inflationCreditsNoEndorsement =>
+      'لم يراجع صندوق النقد الدولي والبنك الدولي قيمة ولم يؤيداها.';
 }

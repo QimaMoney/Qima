@@ -259,6 +259,22 @@ void main() {
     expect(repository.calls.map((c) => c.$1), ['EGY', 'DEU']);
   });
 
+  testWidgets('credits the IMF and the World Bank, and the credits open from the source line', (tester) async {
+    size(tester);
+    final blocs = await blocsWith(FakeInflationRepository({'EGY': monthlySeries()}));
+    await tester.pumpWidget(harness(blocs));
+    await tester.pumpAndSettle();
+
+    expect(find.text(en.inflationSourceLine), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('inflationSource')));
+    await tester.pumpAndSettle();
+    expect(find.text(en.inflationCreditsImf), findsOneWidget);
+    expect(find.text(en.inflationCreditsWorldBank), findsOneWidget);
+    expect(find.textContaining('CC BY 4.0'), findsOneWidget);
+    expect(find.text(en.inflationCreditsChanges), findsOneWidget);
+    expect(find.text(en.inflationCreditsNoEndorsement), findsOneWidget);
+  });
+
   testWidgets('has a help button with the inflation topic', (tester) async {
     size(tester);
     final blocs = await blocsWith(FakeInflationRepository({'EGY': monthlySeries()}));

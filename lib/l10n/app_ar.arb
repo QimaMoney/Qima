@@ -117,7 +117,7 @@
   "settingsWidgetRefreshFooter": "عدد مرات جلب الودجات في الخلفية للأسعار الجديدة.",
   "settingsLanguage": "اللغة",
   "settingsLanguageSystem": "اتباع لغة النظام",
-  "settingsDataSource": "finance.yahoo.com · gold-api.com · er-api.com",
+  "settingsDataSource": "finance.yahoo.com · gold-api.com · er-api.com · imf.org · worldbank.org",
   "settingsPrivacy": "الخصوصية والأمان",
   "settingsHideBalances": "إخفاء الأرصدة",
   "settingsHideBalancesFooter": "إخفاء مبالغ المحفظة والممتلكات والمعاملات في جميع أنحاء التطبيق.",
@@ -1717,5 +1717,11 @@
   "realTermsFrom": "القيمة الحقيقية من {date}، حيث تبدأ بيانات التضخم.",
   "realTermsNoCountry": "اختر دولة للتضخم في الإعدادات لاستخدام القيمة الحقيقية.",
   "realTermsNoData": "تحتاج القيمة الحقيقية إلى أرقام التضخم، ولا توجد أرقام لـ{country}.",
-  "realTermsAfterRange": "تبدأ بيانات التضخم لـ{country} في {date}، بعد بداية هذه الفترة."
+  "realTermsAfterRange": "تبدأ بيانات التضخم لـ{country} في {date}، بعد بداية هذه الفترة.",
+  "inflationSourceLine": "المصدر: صندوق النقد الدولي، البنك الدولي",
+  "inflationCreditsTitle": "المصادر والإسنادات",
+  "inflationCreditsImf": "المصدر: صندوق النقد الدولي، الرقم القياسي لأسعار المستهلك (CPI)، imf.org/data. أرقام قياسية شهرية وربع سنوية وسنوية للأسعار.",
+  "inflationCreditsWorldBank": "المصدر: البنك الدولي، مؤشرات التنمية العالمية، «التضخم، أسعار المستهلك (% سنوياً)» (FP.CPI.TOTL.ZG)، data.worldbank.org. مرخّص بموجب CC BY 4.0.",
+  "inflationCreditsChanges": "عدّلت قيمة هذه الأرقام: تحسب المعدلات على الأشهر والأرباع والسنوات والتغيّر بين أي فترتين، وتسلسل المعدلات السنوية حيث لا يوجد غيرها. هذه الأرقام من حسابات قيمة نفسها.",
+  "inflationCreditsNoEndorsement": "لم يراجع صندوق النقد الدولي والبنك الدولي قيمة ولم يؤيداها."
 }

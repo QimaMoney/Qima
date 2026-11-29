@@ -290,7 +290,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDataSource =>
-      'finance.yahoo.com · gold-api.com · er-api.com';
+      'finance.yahoo.com · gold-api.com · er-api.com · imf.org · worldbank.org';
 
   @override
   String get settingsPrivacy => 'Privacy & security';
@@ -6048,4 +6048,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String realTermsAfterRange(String country, String date) {
     return 'Inflation data for $country starts in $date, after the start of this range.';
   }
+
+  @override
+  String get inflationSourceLine => 'Source: IMF, World Bank';
+
+  @override
+  String get inflationCreditsTitle => 'Sources and credits';
+
+  @override
+  String get inflationCreditsImf =>
+      'Source: International Monetary Fund, Consumer Price Index (CPI), imf.org/data. Monthly, quarterly and yearly price indexes.';
+
+  @override
+  String get inflationCreditsWorldBank =>
+      'Source: World Bank, World Development Indicators, “Inflation, consumer prices (annual %)” (FP.CPI.TOTL.ZG), data.worldbank.org. Licensed under CC BY 4.0.';
+
+  @override
+  String get inflationCreditsChanges =>
+      'Qima has changed these figures: it works out rates over months, quarters and years, and the change between any two periods, and where only yearly rates exist it chains them. Those figures are Qima’s own calculations.';
+
+  @override
+  String get inflationCreditsNoEndorsement =>
+      'The IMF and the World Bank have not reviewed or endorsed Qima.';
 }

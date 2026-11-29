@@ -117,7 +117,7 @@
   "settingsWidgetRefreshFooter": "Fréquence à laquelle les widgets en arrière-plan récupèrent de nouveaux prix.",
   "settingsLanguage": "Langue",
   "settingsLanguageSystem": "Suivre le système",
-  "settingsDataSource": "finance.yahoo.com · gold-api.com · er-api.com",
+  "settingsDataSource": "finance.yahoo.com · gold-api.com · er-api.com · imf.org · worldbank.org",
   "settingsPrivacy": "Confidentialité et sécurité",
   "settingsHideBalances": "Masquer les soldes",
   "settingsHideBalancesFooter": "Masque les montants du portefeuille, des positions et des transactions dans toute l’app.",
@@ -1717,5 +1717,11 @@
   "realTermsFrom": "Valeur réelle à partir de {date}, début des données d’inflation.",
   "realTermsNoCountry": "Choisissez un pays d’inflation dans les Réglages pour la valeur réelle.",
   "realTermsNoData": "La valeur réelle exige des chiffres d’inflation, et il n’y en a pas pour {country}.",
-  "realTermsAfterRange": "Les données d’inflation de {country} commencent en {date}, après le début de cette période."
+  "realTermsAfterRange": "Les données d’inflation de {country} commencent en {date}, après le début de cette période.",
+  "inflationSourceLine": "Source : FMI, Banque mondiale",
+  "inflationCreditsTitle": "Sources et mentions",
+  "inflationCreditsImf": "Source : Fonds monétaire international, Indice des prix à la consommation (IPC), imf.org/data. Indices de prix mensuels, trimestriels et annuels.",
+  "inflationCreditsWorldBank": "Source : Banque mondiale, Indicateurs du développement dans le monde, « Inflation, prix à la consommation (% annuel) » (FP.CPI.TOTL.ZG), data.worldbank.org. Sous licence CC BY 4.0.",
+  "inflationCreditsChanges": "Qima a modifié ces chiffres : elle calcule des taux sur des mois, des trimestres et des années, et la variation entre deux périodes, et enchaîne les taux annuels là où il n’y a que ceux-là. Ces chiffres sont des calculs propres à Qima.",
+  "inflationCreditsNoEndorsement": "Le FMI et la Banque mondiale n’ont ni examiné ni approuvé Qima."
 }

@@ -117,7 +117,7 @@
   "settingsWidgetRefreshFooter": "Con qué frecuencia los widgets en segundo plano obtienen nuevos precios.",
   "settingsLanguage": "Idioma",
   "settingsLanguageSystem": "Seguir el sistema",
-  "settingsDataSource": "finance.yahoo.com · gold-api.com · er-api.com",
+  "settingsDataSource": "finance.yahoo.com · gold-api.com · er-api.com · imf.org · worldbank.org",
   "settingsPrivacy": "Privacidad y seguridad",
   "settingsHideBalances": "Ocultar saldos",
   "settingsHideBalancesFooter": "Oculta los importes de la cartera, las posiciones y las transacciones en toda la app.",
@@ -1717,5 +1717,11 @@
   "realTermsFrom": "Valor real desde {date}, donde empiezan los datos de inflación.",
   "realTermsNoCountry": "Elige un país de inflación en Ajustes para usar el valor real.",
   "realTermsNoData": "El valor real necesita cifras de inflación y no hay para {country}.",
-  "realTermsAfterRange": "Los datos de inflación de {country} empiezan en {date}, después del inicio de este periodo."
+  "realTermsAfterRange": "Los datos de inflación de {country} empiezan en {date}, después del inicio de este periodo.",
+  "inflationSourceLine": "Fuente: FMI, Banco Mundial",
+  "inflationCreditsTitle": "Fuentes y créditos",
+  "inflationCreditsImf": "Fuente: Fondo Monetario Internacional, Índice de Precios al Consumidor (IPC), imf.org/data. Índices de precios mensuales, trimestrales y anuales.",
+  "inflationCreditsWorldBank": "Fuente: Banco Mundial, Indicadores del Desarrollo Mundial, «Inflación, precios al consumidor (% anual)» (FP.CPI.TOTL.ZG), data.worldbank.org. Licencia CC BY 4.0.",
+  "inflationCreditsChanges": "Qima ha modificado estas cifras: calcula tasas por meses, trimestres y años, y el cambio entre dos periodos cualesquiera, y donde solo hay tasas anuales las encadena. Esas cifras son cálculos propios de Qima.",
+  "inflationCreditsNoEndorsement": "El FMI y el Banco Mundial no han revisado ni respaldado Qima."
 }

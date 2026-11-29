@@ -597,7 +597,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDataSource.
   ///
   /// In en, this message translates to:
-  /// **'finance.yahoo.com · gold-api.com · er-api.com'**
+  /// **'finance.yahoo.com · gold-api.com · er-api.com · imf.org · worldbank.org'**
   String get settingsDataSource;
 
   /// No description provided for @settingsPrivacy.
@@ -10223,6 +10223,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Inflation data for {country} starts in {date}, after the start of this range.'**
   String realTermsAfterRange(String country, String date);
+
+  /// Inflation screen: the credit line under the latest rate; opens the credits.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: IMF, World Bank'**
+  String get inflationSourceLine;
+
+  /// Inflation credits sheet: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources and credits'**
+  String get inflationCreditsTitle;
+
+  /// Inflation credits sheet: the IMF credit.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: International Monetary Fund, Consumer Price Index (CPI), imf.org/data. Monthly, quarterly and yearly price indexes.'**
+  String get inflationCreditsImf;
+
+  /// Inflation credits sheet: the World Bank credit.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: World Bank, World Development Indicators, “Inflation, consumer prices (annual %)” (FP.CPI.TOTL.ZG), data.worldbank.org. Licensed under CC BY 4.0.'**
+  String get inflationCreditsWorldBank;
+
+  /// Inflation credits sheet: notice that the figures were changed, as the World Bank licence and the IMF terms require.
+  ///
+  /// In en, this message translates to:
+  /// **'Qima has changed these figures: it works out rates over months, quarters and years, and the change between any two periods, and where only yearly rates exist it chains them. Those figures are Qima’s own calculations.'**
+  String get inflationCreditsChanges;
+
+  /// Inflation credits sheet: no endorsement.
+  ///
+  /// In en, this message translates to:
+  /// **'The IMF and the World Bank have not reviewed or endorsed Qima.'**
+  String get inflationCreditsNoEndorsement;
 }
 
 class _AppLocalizationsDelegate

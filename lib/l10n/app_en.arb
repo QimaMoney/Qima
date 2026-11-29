@@ -170,7 +170,7 @@
   "settingsWidgetRefreshFooter": "How often background widgets fetch new prices.",
   "settingsLanguage": "Language",
   "settingsLanguageSystem": "Follow system",
-  "settingsDataSource": "finance.yahoo.com · gold-api.com · er-api.com",
+  "settingsDataSource": "finance.yahoo.com · gold-api.com · er-api.com · imf.org · worldbank.org",
   "settingsPrivacy": "Privacy & security",
   "settingsHideBalances": "Hide balances",
   "settingsHideBalancesFooter": "Mask portfolio, holdings and transaction amounts throughout the app.",
@@ -3683,5 +3683,17 @@
   "realTermsNoData": "Real terms needs inflation figures, and there are none for {country}.",
   "@realTermsNoData": {"description": "Home net worth chart: why the real terms switch is off when the country has no figures.", "placeholders": {"country": {"type": "String"}}},
   "realTermsAfterRange": "Inflation data for {country} starts in {date}, after the start of this range.",
-  "@realTermsAfterRange": {"description": "Home net worth chart: why the real terms switch is off when no part of the range is covered.", "placeholders": {"country": {"type": "String"}, "date": {"type": "String"}}}
+  "@realTermsAfterRange": {"description": "Home net worth chart: why the real terms switch is off when no part of the range is covered.", "placeholders": {"country": {"type": "String"}, "date": {"type": "String"}}},
+  "inflationSourceLine": "Source: IMF, World Bank",
+  "@inflationSourceLine": {"description": "Inflation screen: the credit line under the latest rate; opens the credits."},
+  "inflationCreditsTitle": "Sources and credits",
+  "@inflationCreditsTitle": {"description": "Inflation credits sheet: title."},
+  "inflationCreditsImf": "Source: International Monetary Fund, Consumer Price Index (CPI), imf.org/data. Monthly, quarterly and yearly price indexes.",
+  "@inflationCreditsImf": {"description": "Inflation credits sheet: the IMF credit."},
+  "inflationCreditsWorldBank": "Source: World Bank, World Development Indicators, “Inflation, consumer prices (annual %)” (FP.CPI.TOTL.ZG), data.worldbank.org. Licensed under CC BY 4.0.",
+  "@inflationCreditsWorldBank": {"description": "Inflation credits sheet: the World Bank credit."},
+  "inflationCreditsChanges": "Qima has changed these figures: it works out rates over months, quarters and years, and the change between any two periods, and where only yearly rates exist it chains them. Those figures are Qima’s own calculations.",
+  "@inflationCreditsChanges": {"description": "Inflation credits sheet: notice that the figures were changed, as the World Bank licence and the IMF terms require."},
+  "inflationCreditsNoEndorsement": "The IMF and the World Bank have not reviewed or endorsed Qima.",
+  "@inflationCreditsNoEndorsement": {"description": "Inflation credits sheet: no endorsement."}
 }
