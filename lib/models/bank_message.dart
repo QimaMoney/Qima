@@ -170,15 +170,52 @@ final _owedWords = RegExp(
   caseSensitive: false,
 );
 
+/// Words that say something is still to happen ("will be deducted on
+/// 05/12"): what follows them in the sentence is announced, not done.
+final _toComeWords = RegExp(
+  r'\bwill(?: not| also| then)? be\b|\bwill (?:debit|deduct|charge|collect|take)|\bshall be\b|\bto be \w+ed\b|'
+  r'سيتم|ستتم|سوف|س[يتن](?:خصم|سحب|حول|ضاف|قيد|دفع|سدد|قوم)|'
+  r'\bser(?:a|ont)\b|\bva être\b|\bser[áa]n?\b|\bse (?:cargar|debitar|cobrar|descontar)[áa]n?\b',
+  caseSensitive: false,
+);
+
+final _sentenceEnd = RegExp(r'(?<=[.!?؟])\s+|\n+');
+
+/// Money moving named as a thing ("a debit of 80.00", "cashback", "خصم
+/// مبلغ"): on its own it reads as done, as the subject of what is to come
+/// it is not.
+final _movingNouns = RegExp(
+  r'\b(?:debit|deduction|charge|withdrawal|transfer|refund|reversal|cash ?back|credit|deposit)\b|'
+  r'خصم|سحب|تحويل|حوالة|استرداد|استرجاع|إيداع|ايداع|'
+  r'prélèvement|retrait|virement|remboursement|débito|cargo|retiro|reembolso|devolución|abono',
+  caseSensitive: false,
+);
+
+/// [text] without what it only announces: a sentence ends where it turns
+/// to what is to come, and the paying or moving it names up to there ("the
+/// payment of 500 will be deducted") is to come too. A sentence that says
+/// nothing of the future stays whole, so "Paid 120.00. Cashback will be
+/// credited" is still a payment.
+String _saidDone(String text) => [
+      for (final s in text.split(_sentenceEnd))
+        switch (_toComeWords.firstMatch(s)) {
+          null => s,
+          final m => s.substring(0, m.start).replaceAll(_owedWords, ' ').replaceAll(_movingNouns, ' '),
+        }
+    ].join(' ');
+
 /// What [text] says happened.
 MessageIntent messageIntent(String text) {
   final found = [for (final (intent, words) in _intentWords) if (words.hasMatch(text)) intent];
   if (found.contains(MessageIntent.code)) return MessageIntent.code;
   if (found.contains(MessageIntent.declined)) return MessageIntent.declined;
-  // A notice talks about paying ("payment due"); only a word that money
-  // already moved overrides it.
-  if (_noticeWords.hasMatch(text)) {
-    final moved = text.replaceAll(_noticeWords, ' ').replaceAll(_owedWords, ' ');
+  // A notice talks about paying ("payment due") and an announcement about
+  // what will be taken; only a word that money already moved overrides them.
+  final announces = _toComeWords.hasMatch(text);
+  final notice = _noticeWords.hasMatch(text);
+  if (announces || notice) {
+    var moved = announces ? _saidDone(text) : text;
+    if (notice) moved = moved.replaceAll(_noticeWords, ' ').replaceAll(_owedWords, ' ');
     final strong = [
       for (final (intent, words) in _intentWords)
         if (intent.transaction && words.hasMatch(moved)) intent

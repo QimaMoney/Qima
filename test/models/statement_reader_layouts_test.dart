@@ -34,6 +34,27 @@ void main() {
       expect(reader.readMessages('تم سداد فاتورة بمبلغ 120.00 ريال. تاريخ الاستحقاق القادم 05/12').single.amount, -120);
     });
 
+    test('a payment the bank says it will take is not a payment yet', () {
+      for (final text in [
+        // With and without the pointer to the statement.
+        'عميلنا العزيز، سيتم خصم 3120.40 جم من حسابكم لسداد بطاقتك المنتهية بـ 4471 في 05/12, في حالة أن يوم السداد '
+            'يزامن عطلة رسمية سوف يتم الخصم قبل العطلات الرسمية. يمكنك الاطلاع على تفاصيل كشف الحساب من خلال الرابط التالي: https://bank.example/s1',
+        'سيتم خصم 3120.40 جم من حسابكم لسداد بطاقتك المنتهية بـ 4471 في 05/12',
+        'سداد مبلغ 500.00 ريال سيتم خصمه من حسابك',
+        'SAR 500.00 will be debited from your account XX1234 on 05/12 to pay your card',
+        'Your bill payment of SAR 500.00 will be deducted tomorrow',
+        'Un prélèvement de 80,00 EUR sera effectué le 05/12',
+        'خصم مبلغ 500.00 ريال سيتم في 05/12',
+      ]) {
+        expect(messageIntent(StatementReader.normalize(text)), MessageIntent.notice, reason: text);
+        expect(reader.readMessages(text), isEmpty, reason: text);
+      }
+      // Done, with something else still to come.
+      expect(reader.readMessages('Bill payment of SAR 120.00 to Dune Telecom. Cashback will be credited within 5 days').single.amount, -120);
+      expect(reader.readMessages('Purchase of SAR 50.00 at Lemon Mart, points will be added').single.amount, -50);
+      expect(reader.readMessages('تم خصم 300.00 ريال من حسابك. سيتم خصم القسط القادم في 05/12').single.amount, -300);
+    });
+
     test('a name ends at the line it is on and before the person\'s own card', () {
       expect(reader.readMessages('Purchase SAR 12.00\nfrom Dune Club\ncard **4471\non 20/11/26').single.description, 'Dune Club');
       expect(reader.readMessages('Purchase of SAR 12.00 from Dune Club card **4471 on 20/11/26').single.description, 'Dune Club card');
