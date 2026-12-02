@@ -304,7 +304,7 @@ class RecurringEditorScreen extends StatefulWidget {
   const RecurringEditorScreen({super.key, this.existing});
 
   static Future<void> open(BuildContext context, {RecurringPayment? existing}) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => RecurringEditorScreen(existing: existing)));
+      Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'RecurringEditor'), builder: (_) => RecurringEditorScreen(existing: existing)));
 
   @override
   State<RecurringEditorScreen> createState() => _RecurringEditorScreenState();

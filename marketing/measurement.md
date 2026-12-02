@@ -2,7 +2,7 @@
 
 Status: plan for the owner. Prepared 1 November 2026.
 
-Rule: nothing is added to the app or the site to measure marketing. No analytics, no tracking, no accounts, no email capture (brief rule 6). Everything below comes from dashboards that already exist.
+Rule: no accounts, no email capture, no advertising or cross-app tracking (brief rule 6). The site and the app send anonymous figures to StatBoard (site visits and store clicks; app screens, features and errors), which sit alongside the dashboards below.
 
 Time: about 15 minutes a week, plus 30 minutes at each review point (weeks 3, 6, 9 and 12).
 

@@ -303,6 +303,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'إخفاء مبالغ المحفظة والممتلكات والمعاملات في جميع أنحاء التطبيق.';
 
   @override
+  String get settingsShareUsage => 'مشاركة أرقام الاستخدام';
+
+  @override
+  String get settingsShareUsageFooter =>
+      'يرسل الشاشات والميزات المستخدمة ومواضع تعطل Qima، دون أي اسم. لا يرسل مبالغك أو سجلاتك أو رسائلك أو ملفاتك أبداً.';
+
+  @override
   String get settingsAppLock => 'قفل التطبيق';
 
   @override

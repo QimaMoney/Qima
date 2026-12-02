@@ -25,7 +25,7 @@ import 'entry_detail_screen.dart';
 class AskMeScreen extends StatelessWidget {
   const AskMeScreen({super.key});
 
-  static Future<void> open(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AskMeScreen()));
+  static Future<void> open(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'AskMe'), builder: (_) => const AskMeScreen()));
 
   /// How many questions wait.
   static int count(MoneyState state) => state.askMe.length;

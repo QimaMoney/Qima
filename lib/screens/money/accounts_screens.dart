@@ -52,7 +52,7 @@ class AccountsScreen extends StatelessWidget {
   const AccountsScreen({super.key, this.groups, this.title});
 
   static Future<void> open(BuildContext context, {Set<SheetGroup>? groups, String? title}) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => AccountsScreen(groups: groups, title: title)));
+      Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'Accounts'), builder: (_) => AccountsScreen(groups: groups, title: title)));
 
   @override
   Widget build(BuildContext context) {
@@ -129,7 +129,7 @@ class AccountEditorScreen extends StatefulWidget {
   const AccountEditorScreen({super.key, this.types = accountTypesToAdd, this.existing});
 
   static Future<void> open(BuildContext context, {List<AccountType> types = accountTypesToAdd, BookAccount? existing}) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => AccountEditorScreen(types: types, existing: existing)));
+      Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'AccountEditor'), builder: (_) => AccountEditorScreen(types: types, existing: existing)));
 
   @override
   State<AccountEditorScreen> createState() => _AccountEditorScreenState();
@@ -360,7 +360,7 @@ class AccountDetailScreen extends StatelessWidget {
   const AccountDetailScreen({super.key, required this.accountId});
 
   static Future<void> open(BuildContext context, String id) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => AccountDetailScreen(accountId: id)));
+      Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'AccountDetail'), builder: (_) => AccountDetailScreen(accountId: id)));
 
   @override
   Widget build(BuildContext context) {

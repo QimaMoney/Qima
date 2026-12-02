@@ -52,6 +52,29 @@ void main() {
     expect(blocs.settings.state.hideBalances, isTrue);
   });
 
+  testWidgets('Share usage figures is on until switched off, and the choice is kept on the device', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final blocs = AppBlocs(appLockService: _FakeAppLockService());
+    final preferences = await Preferences.create();
+    blocs.settings.preferences = preferences;
+    blocs.seed(initialized: true);
+
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    await tester.pumpWidget(harness(blocs: blocs));
+    await tester.pumpAndSettle();
+
+    expect(preferences.shareUsage, isTrue);
+    expect(blocs.settings.state.shareUsage, isTrue);
+    final usageSwitch = find.widgetWithText(SwitchListTile, l10n.settingsShareUsage);
+    await tester.ensureVisible(usageSwitch);
+    await tester.pumpAndSettle();
+    await tester.tap(usageSwitch);
+    await tester.pumpAndSettle();
+
+    expect(blocs.settings.state.shareUsage, isFalse);
+    expect(preferences.shareUsage, isFalse);
+  });
+
   testWidgets('tapping the App lock switch on prompts authentication and enables it on success', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final lockService = _FakeAppLockService()..nextAuthResult = true;

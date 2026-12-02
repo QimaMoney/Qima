@@ -19,7 +19,7 @@ class BankMessagesScreen extends StatefulWidget {
   const BankMessagesScreen({super.key});
 
   static Future<void> open(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BankMessagesScreen()));
+      Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'BankMessages'), builder: (_) => const BankMessagesScreen()));
 
   @override
   State<BankMessagesScreen> createState() => _BankMessagesScreenState();

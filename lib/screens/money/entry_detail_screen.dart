@@ -26,7 +26,7 @@ class EntryDetailScreen extends StatelessWidget {
   const EntryDetailScreen({super.key, required this.entryId});
 
   static Future<void> open(BuildContext context, String id) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => EntryDetailScreen(entryId: id)));
+      Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'EntryDetail'), builder: (_) => EntryDetailScreen(entryId: id)));
 
   @override
   Widget build(BuildContext context) {

@@ -75,7 +75,7 @@ Qima may only say what the app does today. Every public claim must appear in thi
 | Price alerts: above, below, or a % move in 24 hours or 7 days | `alertKind*`, `alertWindow*` |
 | Charts from one day to all time | `README.md` "Charts"; range keys `range1D`...`rangeAll` |
 | No account, no sign-up, no login | `onboardingStep5PillNoAccount`; store description |
-| No ads, no analytics, no tracking | `README.md` "Privacy"; store description |
+| No ads; anonymous usage figures that can be switched off | `README.md` "Privacy"; store description; `settingsShareUsage` |
 | Data stays on your device, with optional iCloud sync on Apple devices | `onboardingStep5Body`, `lib/services/icloud_kv_store.dart` |
 | App lock with Face ID, Touch ID, fingerprint or passcode; hide balances | `settingsAppLockFooter`, `privacyHideBalances` |
 | Backups you can protect with a password, encrypted with AES-256 (owner answer 13) | `backupExportSheetProtectSubtitle` |
@@ -605,7 +605,7 @@ Do: show real seeded data from `store_demo_seed.dart`. Don't: add device-free fl
 > Bitcoin and Ethereum, stocks, indices and world currencies beside your metals. Allocation by class and by karat. Price alerts when a price crosses a level or moves by a percent. Charts from one day to all time.
 >
 > PRIVATE BY DESIGN
-> No account, no sign-up, no ads, no analytics. Your data stays on your devices, with optional iCloud sync. Lock the app with Face ID or Touch ID, hide balances, and back up to a file you can protect with a password (AES-256).
+> No account, no sign-up, no ads. Your data stays on your devices, with optional iCloud sync. Lock the app with Face ID or Touch ID, hide balances, and back up to a file you can protect with a password (AES-256).
 >
 > English, Arabic, Spanish and French, with full right-to-left Arabic. Free, with no subscription and no in-app purchases.
 >

@@ -40,7 +40,7 @@ void completeAdd(
   final name = displayLabel(context, card.instrument?.nameKey ?? card.instrumentID);
 
   navigator.pushAndRemoveUntil(
-    MaterialPageRoute(builder: (_) => InstrumentDetailScreen(card: card)),
+    MaterialPageRoute(settings: const RouteSettings(name: 'InstrumentDetail'), builder: (_) => InstrumentDetailScreen(card: card)),
     (route) => route.isFirst,
   );
 

@@ -618,6 +618,18 @@ abstract class AppLocalizations {
   /// **'Mask portfolio, holdings and transaction amounts throughout the app.'**
   String get settingsHideBalancesFooter;
 
+  /// No description provided for @settingsShareUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Share usage figures'**
+  String get settingsShareUsage;
+
+  /// No description provided for @settingsShareUsageFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends which screens and features are used and where Qima breaks, with no name attached. Never your amounts, records, messages or files.'**
+  String get settingsShareUsageFooter;
+
   /// No description provided for @settingsAppLock.
   ///
   /// In en, this message translates to:

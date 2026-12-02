@@ -347,7 +347,7 @@ class _AllocationCard extends StatelessWidget {
     return DSCard(
       child: InkWell(
         borderRadius: BorderRadius.circular(DS.radiusCard),
-        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AllocationScreen())),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'Allocation'), builder: (_) => const AllocationScreen())),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

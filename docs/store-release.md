@@ -140,13 +140,13 @@ if you add them.
 
 ## 4. Console questionnaires
 
-These answers follow from the [privacy policy](https://qima.money/privacy): no accounts, no backend, no analytics, ads or tracking SDKs, and holdings kept on the device.
+These answers follow from the [privacy policy](https://qima.money/privacy): no accounts, no backend, no ads or cross-app tracking, holdings kept on the device, and anonymous usage figures and error reports (StatBoard) that the person can switch off.
 
 ### App Store Connect
 
 | Question | Answer |
 |---|---|
-| App Privacy → Data collection | **Data Not Collected** |
+| App Privacy → Data collection | **Data Not Linked to You**: *Usage Data → Product Interaction*, *Diagnostics → Crash Data* and *Other Diagnostic Data*, *Identifiers → Device ID* (the random per-install number). Purpose for each: *Analytics* and *App Functionality*. Not used for tracking |
 | Tracking (ATT) | No |
 | Export compliance | Standard HTTPS only; `ITSAppUsesNonExemptEncryption` is already `false` in `Info.plist`, so no prompt |
 | Age rating | 4+ (no objectionable content, no gambling, no unrestricted web access) |
@@ -160,9 +160,9 @@ These answers follow from the [privacy policy](https://qima.money/privacy): no a
 
 | Section | Answer |
 |---|---|
-| Data safety → collects or shares user data | **Yes, collects; not shared.** Data types: *App info and performance → Diagnostics* and *Other app performance data*, collected by ML Kit (Google, as service provider) only when the person turns on the on-device model; purpose *Analytics*; processed ephemerally: no; optional: yes (the setting is off by default). No personal info, messages or financial info. Prices are read-only requests with no user data attached. |
+| Data safety → collects or shares user data | **Yes, collects; not shared.** Data types: *App info and performance → Diagnostics* and *Other app performance data*, collected by ML Kit (Google, as service provider) only when the person turns on the on-device model, and *App activity → App interactions*, *App info and performance → Crash logs* and *Diagnostics*, and *Device or other IDs* (the random per-install number), collected by StatBoard; purpose *Analytics*; processed ephemerally: no; optional: yes (Share usage figures can be switched off). No personal info, messages or financial info. Prices are read-only requests with no user data attached. |
 | Data safety → encrypted in transit | Yes (HTTPS) |
-| Data safety → deletion request | Not applicable: none of the person's data leaves the device; uninstalling removes it. ML Kit's usage figures carry no identity |
+| Data safety → deletion request | Not applicable: none of the person's records leave the device; uninstalling removes them. The usage figures (StatBoard, ML Kit) carry no identity |
 | Ads | No ads |
 | Content rating (IARC) | Reference app / utility; no violence, sexual content, gambling or user interaction → *Everyone* / PEGI 3 |
 | Target audience | 18+ (financial tool; not designed for children) |

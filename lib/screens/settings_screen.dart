@@ -148,7 +148,7 @@ class SettingsScreen extends StatelessWidget {
                     subtitle: Text(l10n.settingsZakatSubtitle, style: TextStyle(color: colors.textTertiary, fontSize: 12)),
                     trailing: Icon(Icons.chevron_right, color: colors.textTertiary),
                     onTap: () =>
-                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ZakatSettingsScreen())),
+                        Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'ZakatSettings'), builder: (_) => const ZakatSettingsScreen())),
                   ),
                 ),
                 const SizedBox(height: DS.spaceLG),
@@ -365,7 +365,7 @@ class _AlertsSection extends StatelessWidget {
                   style: TextStyle(color: colors.textTertiary, fontSize: 12),
                 ),
                 trailing: Icon(Icons.chevron_right, color: colors.textTertiary),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AlertsScreen())),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'Alerts'), builder: (_) => const AlertsScreen())),
               ),
               Divider(color: colors.hairline, height: DS.spaceLG),
               ListTile(
@@ -501,6 +501,15 @@ class _PrivacySecuritySectionState extends State<_PrivacySecuritySection> {
                       ),
                     ],
                   ],
+                  Divider(color: colors.hairline, height: DS.spaceLG),
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.settingsShareUsage, style: TextStyle(color: colors.textPrimary)),
+                    subtitle:
+                        Text(l10n.settingsShareUsageFooter, style: TextStyle(color: colors.textTertiary, fontSize: 12)),
+                    value: state.shareUsage,
+                    onChanged: (value) => cubit.setShareUsage(value),
+                  ),
                 ],
               ),
             );
@@ -793,7 +802,7 @@ class _BackupSection extends StatelessWidget {
             title: Text(l10n.settingsBackup, style: TextStyle(color: colors.textPrimary)),
             subtitle: Text(subtitle, style: TextStyle(color: colors.textTertiary, fontSize: 12)),
             trailing: Icon(Icons.chevron_right, color: colors.textTertiary),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BackupScreen())),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'Backup'), builder: (_) => const BackupScreen())),
           ),
         );
       },
@@ -837,7 +846,7 @@ class _HelpSection extends StatelessWidget {
               style: TextStyle(color: colors.textTertiary, fontSize: 12),
             ),
             trailing: Icon(Icons.chevron_right, color: colors.textTertiary),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SetupFlowScreen(rerun: true))),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'SetupFlow'), builder: (_) => const SetupFlowScreen(rerun: true))),
           ),
           Divider(color: colors.hairline, height: DS.spaceLG),
           ListTile(
@@ -1121,7 +1130,7 @@ class _MoneySection extends StatelessWidget {
           title: Text(title, style: TextStyle(color: colors.textPrimary)),
           subtitle: subtitle == null ? null : Text(subtitle, style: TextStyle(color: colors.textTertiary, fontSize: 12)),
           trailing: Icon(Icons.chevron_right, color: colors.textTertiary),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen)),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(settings: RouteSettings(name: '${screen.runtimeType}'), builder: (_) => screen)),
         );
     return DSCard(
       padding: EdgeInsets.zero,

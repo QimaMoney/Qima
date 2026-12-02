@@ -201,17 +201,17 @@ class HomeScreen extends StatelessWidget {
                   ? null
                   : '${r.incoming ? '+' : ''}${minorText(r.amount, book.accounts[r.fromAccountId]!.currency!, hidden: hidden)}',
               trailingColor: r.incoming ? context.colors.up : null,
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RecurringScreen())),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'Recurring'), builder: (_) => const RecurringScreen())),
             ),
         ]);
       case HomeCard.leftToSpend:
         final a = cubit.monthAnalysis(DateTime.now(), currency: ccy, rates: market.rates);
         return MoneySection(
           title: l10n.cardLeftToSpend,
-          onTitleTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BudgetScreen())),
+          onTitleTap: () => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'Budget'), builder: (_) => const BudgetScreen())),
           children: [
             if (!a.hasBudget)
-              MoneyRow(icon: Icons.donut_large, title: l10n.budgetSet, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BudgetScreen())))
+              MoneyRow(icon: Icons.donut_large, title: l10n.budgetSet, onTap: () => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'Budget'), builder: (_) => const BudgetScreen())))
             else
               MoneyRow(
                 key: const ValueKey('leftToSpend'),
@@ -276,11 +276,11 @@ class HomeScreen extends StatelessWidget {
         final owed = summary.group(SheetGroup.owedToYou), owe = summary.group(SheetGroup.youOwe);
         return MoneySection(
           title: l10n.featPeople,
-          onTitleTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PeopleScreen())),
+          onTitleTap: () => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'People'), builder: (_) => const PeopleScreen())),
           children: [
             GestureDetector(
               key: const ValueKey('peopleDonut'),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PeopleScreen())),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'People'), builder: (_) => const PeopleScreen())),
               behavior: HitTestBehavior.opaque,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: DS.spaceMD, vertical: DS.spaceSM),
@@ -620,7 +620,7 @@ class _HoldingsCard extends StatelessWidget {
 
   const _HoldingsCard({required this.valuation, required this.held, required this.history, required this.pricesAt, required this.hidden});
 
-  static void _open(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PortfolioDetailScreen()));
+  static void _open(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'PortfolioDetail'), builder: (_) => const PortfolioDetailScreen()));
 
   @override
   Widget build(BuildContext context) {
@@ -762,7 +762,7 @@ class _StartCard extends StatelessWidget {
             ActionChip(
               avatar: const Icon(Icons.pie_chart_outline, size: 18),
               label: Text(l10n.addHoldingTitle),
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AddInstrumentScreen(start: AddStart.holding))),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'AddInstrument'), builder: (_) => const AddInstrumentScreen(start: AddStart.holding))),
             ),
             ActionChip(avatar: const Icon(Icons.home_work_outlined, size: 18), label: Text(l10n.assetAdd), onPressed: () => AssetEditorScreen.open(context)),
           ]),
@@ -777,7 +777,7 @@ class _StartCard extends StatelessWidget {
 class EditHomeScreen extends StatelessWidget {
   const EditHomeScreen({super.key});
 
-  static Future<void> open(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const EditHomeScreen()));
+  static Future<void> open(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'EditHome'), builder: (_) => const EditHomeScreen()));
 
   @override
   Widget build(BuildContext context) {

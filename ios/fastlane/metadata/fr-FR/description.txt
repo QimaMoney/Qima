@@ -29,7 +29,7 @@ ZAKAT
 • Qima calcule ; les choix derrière le calcul vous appartiennent.
 
 CONFIDENTIEL PAR CONCEPTION
-• Sans compte ni inscription, sans publicité, sans statistiques, sans pistage.
+• Sans compte ni inscription, sans publicité. Des chiffres d’utilisation anonymes, que vous pouvez désactiver.
 • Vos données restent sur vos appareils.
 • Verrouillez l'app avec Face ID ou Touch ID, masquez les soldes, et sauvegardez dans un fichier protégeable par mot de passe (AES-256).
 

@@ -32,6 +32,7 @@ import '../synced_store.dart';
 import '../watchlist_store.dart';
 import 'backup_codec.dart';
 import 'holdings_csv.dart';
+import '../analytics/usage.dart';
 
 /// One collection's before/after live-item counts, used to build the
 /// "+3 added · 2 updated · 0 removed" diff line on the import preview screen.
@@ -242,6 +243,7 @@ class BackupService {
     if (completed) {
       await setLastBackupAt(now);
       await setDataChangedSinceLastBackup(false);
+      Usage.track('backup_exported', {'protected': password != null});
     }
     return completed;
   }

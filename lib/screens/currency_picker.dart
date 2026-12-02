@@ -17,7 +17,7 @@ class CurrencyPicker extends StatefulWidget {
 
   static Future<String?> show(BuildContext context, {required String selected, required List<String> currencies}) {
     return Navigator.of(context).push<String>(
-      MaterialPageRoute(builder: (_) => CurrencyPicker(selected: selected, currencies: currencies)),
+      MaterialPageRoute(settings: const RouteSettings(name: 'CurrencyPicker'), builder: (_) => CurrencyPicker(selected: selected, currencies: currencies)),
     );
   }
 

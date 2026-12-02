@@ -16,6 +16,7 @@ import '../services/preferences.dart';
 import '../services/refresh_pipeline.dart';
 import 'alerts_state.dart';
 import 'guarded_emit.dart';
+import '../services/analytics/usage.dart';
 
 /// Price alerts and the notifications they (and the reminders) depend on.
 class AlertsCubit extends Cubit<AlertsState> with GuardedEmit<AlertsState> {
@@ -100,6 +101,7 @@ class AlertsCubit extends Cubit<AlertsState> with GuardedEmit<AlertsState> {
   Future<void> saveAlert(PriceAlert alert) async {
     final alerts = await alertsStore.upsert(alert);
     emit(state.copyWith(alerts: alerts));
+    Usage.track('alert_saved');
     unawaited(_markDataChanged());
   }
 

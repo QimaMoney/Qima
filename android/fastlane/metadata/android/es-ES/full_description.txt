@@ -18,7 +18,7 @@ UNA SOLA CARTERA
 • Widgets de precios y de cartera para la pantalla de inicio.
 
 PRIVADA POR DISEÑO
-• Sin cuenta, sin registro, sin anuncios, sin analíticas, sin rastreo.
+• Sin cuenta, sin registro, sin anuncios. Cifras de uso anónimas, que puedes desactivar.
 • Tus datos se quedan en tu dispositivo.
 • Bloquea la app con tu huella o código, oculta los saldos y haz copias en un archivo que puedes proteger con contraseña (AES-256).
 

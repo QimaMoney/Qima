@@ -134,11 +134,11 @@ class GetStartedCard extends StatelessWidget {
       case StartTask.transaction:
         EntryEditorScreen.open(context, EntryKind.spend);
       case StartTask.holding:
-        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AddInstrumentScreen(start: AddStart.holding)));
+        Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'AddInstrument'), builder: (_) => const AddInstrumentScreen(start: AddStart.holding)));
       case StartTask.asset:
         AssetEditorScreen.open(context);
       case StartTask.alert:
-        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AlertsScreen()));
+        Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'Alerts'), builder: (_) => const AlertsScreen()));
       case StartTask.bankMessages:
         BankMessagesScreen.open(context);
     }

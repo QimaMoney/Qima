@@ -31,7 +31,7 @@ Say only these facts. If a reply needs something that is not on this list, don't
 - Price alerts: above a price, below a price, or a % move in 24 hours or 7 days
 - Charts from one day to all time
 - Price and portfolio widgets on the iPhone Home and Lock Screen and on the Android home screen
-- No account, no sign-up, no login. No ads, no analytics, no tracking
+- No account, no sign-up, no login. No ads. Anonymous usage figures that can be switched off
 - Data stays on the user's devices, with optional iCloud sync on Apple devices
 - App lock with Face ID, Touch ID, fingerprint or passcode; hide balances
 - Backups to a file that can be protected with a password (AES-256)

@@ -26,7 +26,7 @@ class InflationCountryPicker extends StatefulWidget {
 
   static Future<InflationCountryChoice?> show(BuildContext context, {required String? selected, required String baseCurrency}) {
     return Navigator.of(context).push<InflationCountryChoice>(
-      MaterialPageRoute(builder: (_) => InflationCountryPicker(selected: selected, baseCurrency: baseCurrency)),
+      MaterialPageRoute(settings: const RouteSettings(name: 'InflationCountryPicker'), builder: (_) => InflationCountryPicker(selected: selected, baseCurrency: baseCurrency)),
     );
   }
 

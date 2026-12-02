@@ -29,7 +29,7 @@ ZAKAT
 • Qima calcula; las decisiones detrás del cálculo son tuyas.
 
 PRIVADO POR DISEÑO
-• Sin cuenta ni registro, sin anuncios, sin analíticas, sin rastreo.
+• Sin cuenta ni registro, sin anuncios. Cifras de uso anónimas, que puedes desactivar.
 • Tus datos se quedan en tus dispositivos.
 • Bloquea la app con Face ID o Touch ID, oculta los saldos y haz copias en un archivo que puedes proteger con contraseña (AES-256).
 

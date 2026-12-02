@@ -39,7 +39,7 @@ import 'zakat_settings_screen.dart';
 class ZakatScreen extends StatefulWidget {
   const ZakatScreen({super.key});
 
-  static Future<void> open(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ZakatScreen()));
+  static Future<void> open(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'Zakat'), builder: (_) => const ZakatScreen()));
 
   @override
   State<ZakatScreen> createState() => _ZakatScreenState();
@@ -73,7 +73,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
               icon: const Icon(Icons.tune),
               tooltip: l10n.zakatSettingsTitle,
               onPressed: () =>
-                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ZakatSettingsScreen())),
+                  Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'ZakatSettings'), builder: (_) => const ZakatSettingsScreen())),
             ),
           ],
         ),
@@ -353,7 +353,7 @@ class _NisabCard extends StatelessWidget {
                 ? null
                 : l10n.zakatOtherBasisLine(
                     displayLabel(context, _metalNameKey(basis.other)), Masking.amount(other, hidden: false)),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ZakatSettingsScreen())),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'ZakatSettings'), builder: (_) => const ZakatSettingsScreen())),
           ),
           Divider(color: colors.hairline, height: 1),
           row(l10n.zakatThresholdToday, threshold == null ? '—' : Masking.amount(threshold, hidden: false)),

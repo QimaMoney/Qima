@@ -10,6 +10,7 @@ import '../models/setup_answers.dart';
 import '../models/watch_card.dart';
 import '../models/zakat.dart';
 import 'cloud_kv_store.dart';
+import 'analytics/usage.dart';
 
 enum WidgetRefreshInterval {
   fifteenMinutes(15),
@@ -366,6 +367,14 @@ class Preferences {
 
   Future<void> setHideBalances(bool value) async {
     await local.setBool(_hideBalancesKey, value);
+  }
+
+  /// Anonymous usage figures and error reports (see [Usage]). On until
+  /// switched off, and per device like [hideBalances].
+  bool get shareUsage => local.getBool(Usage.preferenceKey) ?? true;
+
+  Future<void> setShareUsage(bool value) async {
+    await local.setBool(Usage.preferenceKey, value);
   }
 
   /// v4: the month-in-a-sentence card on Portfolio. Off until asked for,

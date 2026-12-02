@@ -23,6 +23,8 @@ import 'screens/watch_watchlist_screen.dart';
 import 'screens/zakat_screen.dart';
 import 'screens/setup_flow_screen.dart';
 import 'services/ai_apps.dart';
+import 'services/analytics/statboard.dart';
+import 'services/analytics/usage.dart';
 import 'services/import/import_inbox.dart';
 import 'services/import/statement_files.dart';
 import 'services/backup/backup_reminder_notifier.dart';
@@ -53,6 +55,10 @@ void main() {
   // APIs on Android/iOS/macOS, which are dramatically faster than the
   // pure-Dart fallback. See `BackupCrypto`/`backup_crypto.dart`.
   LicenseRegistry.addLicense(_bundledFontLicenses);
+  // Anonymous usage figures and error reports, unless switched off in
+  // Settings. Never holds up the first frame.
+  WidgetsFlutterBinding.ensureInitialized();
+  unawaited(Usage.start());
   runApp(const QimaApp());
 }
 
@@ -240,19 +246,19 @@ class _QimaAppState extends State<QimaApp> with WidgetsBindingObserver {
       if (navigator == null) return;
 
       if (payload == backupReminderNotificationPayload) {
-        navigator.push(MaterialPageRoute(builder: (_) => const BackupScreen()));
+        navigator.push(MaterialPageRoute(settings: const RouteSettings(name: 'Backup'), builder: (_) => const BackupScreen()));
         return;
       }
       if (payload == plannedReminderPayload) {
-        navigator.push(MaterialPageRoute(builder: (_) => const RecurringScreen()));
+        navigator.push(MaterialPageRoute(settings: const RouteSettings(name: 'Recurring'), builder: (_) => const RecurringScreen()));
         return;
       }
       if (payload == budgetAlertPayload) {
-        navigator.push(MaterialPageRoute(builder: (_) => const BudgetScreen()));
+        navigator.push(MaterialPageRoute(settings: const RouteSettings(name: 'Budget'), builder: (_) => const BudgetScreen()));
         return;
       }
       if (payload == zakatReminderNotificationPayload) {
-        navigator.push(MaterialPageRoute(builder: (_) => const ZakatScreen()));
+        navigator.push(MaterialPageRoute(settings: const RouteSettings(name: 'Zakat'), builder: (_) => const ZakatScreen()));
         return;
       }
 
@@ -264,7 +270,7 @@ class _QimaAppState extends State<QimaApp> with WidgetsBindingObserver {
         }
       }
       if (card == null) return;
-      navigator.push(MaterialPageRoute(builder: (_) => InstrumentDetailScreen(card: card!)));
+      navigator.push(MaterialPageRoute(settings: const RouteSettings(name: 'InstrumentDetail'), builder: (_) => InstrumentDetailScreen(card: card!)));
     }());
   }
 
@@ -283,6 +289,7 @@ class _QimaAppState extends State<QimaApp> with WidgetsBindingObserver {
         builder: (context, state) {
           return MaterialApp(
             navigatorKey: _navigatorKey,
+            navigatorObservers: [StatBoardNavigatorObserver()],
             onGenerateTitle: (context) => AppLocalizations.of(context)?.appTitle ?? 'Qima',
             debugShowCheckedModeBanner: false,
             localizationsDelegates: AppLocalizations.localizationsDelegates,

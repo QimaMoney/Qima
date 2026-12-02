@@ -22,6 +22,7 @@ import 'settings_cubit.dart';
 import 'sync_cubit.dart';
 import 'watchlist_cubit.dart';
 import 'zakat_cubit.dart';
+import '../services/analytics/usage.dart';
 
 /// Start-up and first run. [init] loads every other cubit in the order the
 /// data needs (the cloud backend settles before any store is read, the
@@ -174,6 +175,7 @@ class AppCubit extends Cubit<AppState> with GuardedEmit<AppState> {
     await _settings.preferences.setOnboardingCompleted(true);
     if (!state.shouldShowOnboarding) return;
     emit(state.copyWith(shouldShowOnboarding: false));
+    Usage.track('setup_completed');
   }
 
   /// Keeps the setup answers on this device and brings Home's Get started

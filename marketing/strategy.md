@@ -13,7 +13,7 @@ Companion files: [`calendar.md`](calendar.md), [`posts/`](posts/), [`measurement
 1. **Installs** from people in Saudi Arabia, the Gulf and Egypt who hold physical gold.
 2. **Builder reputation** for the owner, as a side effect of telling the building story in public.
 
-Nothing is measured inside the app. Weeks 1 and 2 set a baseline from store and platform analytics. Targets are set from that baseline in week 3, not guessed now (see `measurement.md`).
+Inside the app only anonymous usage figures are measured (StatBoard). Weeks 1 and 2 set a baseline from store and platform analytics. Targets are set from that baseline in week 3, not guessed now (see `measurement.md`).
 
 ## 2. The gate: week 0
 
@@ -53,7 +53,7 @@ Each message traces to rows of the claims table in `brand/guidelines.md` §1. No
 | M1 | **Gold the way you buy it.** By gram, ounce or kilogram, 24K to 18K, in your currency. | "Prices for gold, silver, platinum and palladium per troy ounce, gram or kilogram" · "Gold by 24K, 22K, 21K and 18K" · "Live prices, with the delay disclaimer nearby" | Price disclaimer |
 | M2 | **Everything else you own, in one number.** Bitcoin, Ethereum and world currencies beside your gold, with cost, gain and allocation. Stocks only inside a list, never the hook. | "Bitcoin and Ethereum; major stocks and indices; world currencies" (list only, answer 14) · "Record buys, sells, transfers and fees; see value, cost, average cost and gain" · "Portfolio allocation by class, gold by karat, drift since January" · "Charts from one day to all time" | Price disclaimer |
 | M3 | **Zakat, worked out from what you hold.** Nisab on 85 g of gold or 595 g of silver, hawl on the Hijri or Gregorian calendar, a reminder. You choose the basis. | "Zakat: nisab on 85 g gold or 595 g silver, what counts, hawl on Hijri or Gregorian calendar, reminder" | Zakat disclaimer, plus the price disclaimer when a value is shown |
-| M4 | **No account. Your data stays on your devices.** No ads, no analytics, no tracking. App lock, hidden balances, AES-256 backups. Free, with no subscription. | "No account, no sign-up, no login" · "No ads, no analytics, no tracking" · "Data stays on your device, with optional iCloud sync on Apple devices" · "App lock with Face ID, Touch ID, fingerprint or passcode; hide balances" · "Backups you can protect with a password, encrypted with AES-256" · "Free, with no subscription and no in-app purchases" | None |
+| M4 | **No account. Your data stays on your devices.** No ads. App lock, hidden balances, AES-256 backups. Free, with no subscription. | "No account, no sign-up, no login" · "No ads; anonymous usage figures that can be switched off" · "Data stays on your device, with optional iCloud sync on Apple devices" · "App lock with Face ID, Touch ID, fingerprint or passcode; hide balances" · "Backups you can protect with a password, encrypted with AES-256" · "Free, with no subscription and no in-app purchases" | None |
 
 Supporting proof, also in the table: price alerts, widgets (answer 17), CSV import and export, four languages with full right-to-left Arabic.
 

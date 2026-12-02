@@ -23,6 +23,7 @@ import 'sync_state.dart';
 import 'tracked_instruments.dart';
 import 'watchlist_cubit.dart';
 import 'zakat_cubit.dart';
+import '../services/analytics/usage.dart';
 
 /// Keeping the book safe: iCloud sync, what is wrong with the book on this
 /// device, and backup and restore. A cloud change or a restore can touch
@@ -546,6 +547,7 @@ class SyncCubit extends Cubit<SyncState> with GuardedEmit<SyncState> {
   /// a corrupt/mistyped file.
   Future<void> restoreFromBackup(BackupPayload payload, {required BackupImportMode mode}) async {
     await backupService.import(payload, mode: mode);
+    Usage.track('backup_restored', {'mode': mode.name});
     await _batch(() => _serialized(() => _reloadCollections(settings: true)));
     unawaited(_market.refreshAll());
     unawaited(BackgroundRefresh.register(interval: _settings.state.widgetRefreshInterval.timeInterval));

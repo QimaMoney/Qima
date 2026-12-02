@@ -11,6 +11,7 @@ import '../services/preferences.dart';
 import '../services/text_recognition_service.dart';
 import 'guarded_emit.dart';
 import 'settings_state.dart';
+import '../services/analytics/usage.dart';
 
 /// The choices a backup restores; see [SettingsCubit.readRestored].
 typedef RestoredSettings = ({
@@ -73,6 +74,7 @@ class SettingsCubit extends Cubit<SettingsState> with GuardedEmit<SettingsState>
       plainSummaries: preferences.plainSummaries,
       speechLanguage: preferences.speechLanguage,
       onDeviceModel: preferences.onDeviceModel,
+      shareUsage: preferences.shareUsage,
     ));
   }
 
@@ -199,7 +201,17 @@ class SettingsCubit extends Cubit<SettingsState> with GuardedEmit<SettingsState>
     if (!authenticated) return false;
     await preferences.setAppLockEnabled(true);
     emit(state.copyWith(appLockEnabled: true));
+    Usage.track('app_lock_enabled');
     return true;
+  }
+
+  /// Anonymous usage figures and error reports. Off stops them at once and
+  /// forgets this device's random id.
+  Future<void> setShareUsage(bool value) async {
+    if (value == state.shareUsage) return;
+    await preferences.setShareUsage(value);
+    emit(state.copyWith(shareUsage: value));
+    await Usage.setEnabled(value);
   }
 
   Future<void> setLockGrace(LockGrace value) async {
@@ -228,6 +240,7 @@ class SettingsCubit extends Cubit<SettingsState> with GuardedEmit<SettingsState>
     if (value == state.onDeviceModel) return;
     await preferences.setOnDeviceModel(value);
     emit(state.copyWith(onDeviceModel: value));
+    Usage.track('on_device_model_changed', {'on': value});
     if (!value) {
       if (aiAssist case final StoppableModel model) model.stop();
     }

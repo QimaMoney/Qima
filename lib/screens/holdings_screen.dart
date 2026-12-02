@@ -55,6 +55,7 @@ class HoldingsScreen extends StatelessWidget {
 
     void openEditor([HoldingTransaction? existing]) => Navigator.of(context).push(
           MaterialPageRoute(
+            settings: const RouteSettings(name: 'TransactionEditor'),
             builder: (_) => TransactionEditorScreen(
               instrument: instrument,
               defaultCurrency: displayCurrency,

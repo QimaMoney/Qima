@@ -23,6 +23,7 @@ import '../models/people.dart';
 import '../models/reconciliation.dart';
 import '../models/statement_facts.dart';
 import '../services/book_store.dart';
+import '../services/analytics/usage.dart';
 
 /// Everything Money shows: the books, recurring payments and Money's own
 /// settings. Every figure is derived from [book]; nothing is stored twice.
@@ -310,6 +311,7 @@ class MoneyCubit extends Cubit<MoneyState> {
     if (e != null) entries = await store.entries.upsert(e);
     if (isClosed) return null;
     emit(state.copyWith(accounts: accounts, entries: entries));
+    Usage.track('account_added', {'type': account.type.name});
     final feature = switch (account.type) {
       AccountType.loan => MoneyFeature.loans,
       AccountType.receivable || AccountType.payable => MoneyFeature.people,
@@ -408,6 +410,7 @@ class MoneyCubit extends Cubit<MoneyState> {
     emit(state.copyWith(entries: entries));
     await _restate(stated);
     if (isClosed) return null;
+    Usage.track('entry_saved', {'template': entry.template.name, 'edited': old != null});
     final feature = switch (entry.template) {
       EntryTemplate.lent || EntryTemplate.borrowed => MoneyFeature.people,
       EntryTemplate.billSplit => MoneyFeature.billSplit,
@@ -433,6 +436,7 @@ class MoneyCubit extends Cubit<MoneyState> {
       final saved = await store.entries.upsertAll(entries);
       if (isClosed) return;
       emit(state.copyWith(entries: saved));
+      Usage.track('entries_imported', {'count': entries.length});
     }
     await markImported(fileHashes);
   }
@@ -578,6 +582,7 @@ class MoneyCubit extends Cubit<MoneyState> {
     final list = await store.recurring.upsert(r);
     if (isClosed) return;
     emit(state.copyWith(recurring: list));
+    Usage.track('recurring_saved');
     if (!state.settings.has(MoneyFeature.recurring)) await setFeature(MoneyFeature.recurring, true);
   }
 

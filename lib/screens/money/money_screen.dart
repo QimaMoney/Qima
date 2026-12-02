@@ -127,7 +127,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
                       l10n.moneySpentOf(minorText(spent, ccy, hidden: hidden), minorText(budget, ccy, hidden: hidden)),
                       if (spare.isNotEmpty && spare.first.$1 != id) l10n.spareIn(name(spare.first.$1), minorText(spare.first.$2, ccy, hidden: hidden)),
                     ].join(' · '),
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BudgetScreen())),
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'Budget'), builder: (_) => const BudgetScreen())),
                   ),
               ],
             ));
@@ -151,6 +151,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
                       usual: a.budgets[id] != null || usual[id] == null ? null : moneyText(usual[id]!, ccy, hidden: hidden),
                       over: a.budgets[id] != null && v > a.budgets[id]!,
                       onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                        settings: const RouteSettings(name: 'AllTransactions'),
                         builder: (_) => AllTransactionsScreen(accountId: id, title: name(id), from: _month, to: a.end),
                       )),
                     ),
@@ -277,7 +278,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
         // Recent transactions.
         sections.add(MoneySection(
           title: l10n.moneyTransactions,
-          onTitleTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AllTransactionsScreen())),
+          onTitleTap: () => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'AllTransactions'), builder: (_) => const AllTransactionsScreen())),
           children: recent.isEmpty
               ? [
                   MoneyEmpty(
@@ -290,7 +291,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
                 ]
               : [
                   for (final e in recent.take(6)) EntryRow(entry: e, book: book, hidden: hidden, onTap: () => EntryDetailScreen.open(context, e.id)),
-                  MoneyRow(title: l10n.allTransactions, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AllTransactionsScreen()))),
+                  MoneyRow(title: l10n.allTransactions, onTap: () => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'AllTransactions'), builder: (_) => const AllTransactionsScreen()))),
                 ],
         ));
 
@@ -342,7 +343,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
     );
   }
 
-  static void _push(BuildContext context, Widget screen) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+  static void _push(BuildContext context, Widget screen) => Navigator.of(context).push(MaterialPageRoute(settings: RouteSettings(name: '${screen.runtimeType}'), builder: (_) => screen));
 
   static String _vsLast(AppLocalizations l10n, List<(DateTime, int)> trend, String ccy, bool hidden) {
     final now = trend.last.$2, before = trend[trend.length - 2].$2;

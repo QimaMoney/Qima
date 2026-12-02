@@ -23,7 +23,7 @@ import '../../widgets/money_widgets.dart';
 class RulesScreen extends StatelessWidget {
   const RulesScreen({super.key});
 
-  static Future<void> open(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RulesScreen()));
+  static Future<void> open(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'Rules'), builder: (_) => const RulesScreen()));
 
   @override
   Widget build(BuildContext context) {
@@ -119,7 +119,7 @@ class RuleEditorScreen extends StatefulWidget {
   const RuleEditorScreen({super.key, this.existing, this.isNew = false});
 
   static Future<void> open(BuildContext context, {MerchantRule? existing, bool isNew = false}) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => RuleEditorScreen(existing: existing, isNew: isNew)));
+      Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'RuleEditor'), builder: (_) => RuleEditorScreen(existing: existing, isNew: isNew)));
 
   @override
   State<RuleEditorScreen> createState() => _RuleEditorScreenState();
@@ -168,7 +168,7 @@ class _RuleEditorScreenState extends State<RuleEditorScreen> {
     if (!mounted) return;
     final matches = money.previewRules([rule]);
     if (_applyExisting && matches.isNotEmpty) {
-      await navigator.pushReplacement(MaterialPageRoute(builder: (_) => RulePreviewScreen(rules: [rule])));
+      await navigator.pushReplacement(MaterialPageRoute(settings: const RouteSettings(name: 'RulePreview'), builder: (_) => RulePreviewScreen(rules: [rule])));
     } else {
       navigator.pop();
     }

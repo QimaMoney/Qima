@@ -22,6 +22,7 @@ import 'money/import_screens.dart';
 import 'money/money_screen.dart';
 import 'settings_screen.dart';
 import 'watchlist_screen.dart';
+import '../services/analytics/usage.dart';
 
 /// The app's home (v5): three tabs, Home, Money and Prices, kept alive in
 /// one [IndexedStack] so scroll positions and filters survive switching.
@@ -231,10 +232,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       return;
     }
     setState(() => _index = index);
+    Usage.screen(const ['Home', 'Money', 'Prices'][index.clamp(0, 2)]);
   }
 
   void _openSettings() {
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
+    Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'Settings'), builder: (_) => const SettingsScreen()));
   }
 
   @override

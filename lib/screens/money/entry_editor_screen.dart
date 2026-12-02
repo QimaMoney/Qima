@@ -78,7 +78,7 @@ class EntryEditorScreen extends StatefulWidget {
   const EntryEditorScreen({super.key, required this.kind, this.existing, this.fromAccountId, this.toAccountId});
 
   static Future<void> open(BuildContext context, EntryKind kind, {BookEntry? existing, String? from, String? to}) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => EntryEditorScreen(kind: kind, existing: existing, fromAccountId: from, toAccountId: to)));
+      Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'EntryEditor'), builder: (_) => EntryEditorScreen(kind: kind, existing: existing, fromAccountId: from, toAccountId: to)));
 
   @override
   State<EntryEditorScreen> createState() => _EntryEditorScreenState();

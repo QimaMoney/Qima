@@ -121,6 +121,8 @@
   "settingsPrivacy": "Privacidad y seguridad",
   "settingsHideBalances": "Ocultar saldos",
   "settingsHideBalancesFooter": "Oculta los importes de la cartera, las posiciones y las transacciones en toda la app.",
+  "settingsShareUsage": "Compartir cifras de uso",
+  "settingsShareUsageFooter": "Envía qué pantallas y funciones se usan y dónde falla Qima, sin ningún nombre. Nunca tus importes, registros, mensajes ni archivos.",
   "settingsAppLock": "Bloqueo de la app",
   "settingsAppLockFooter": "Requiere Face ID, Touch ID o el código del dispositivo para abrir Qima.",
   "settingsAppLockUnavailable": "Configura Face ID, Touch ID o un código de dispositivo primero.",

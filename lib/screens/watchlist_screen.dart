@@ -237,7 +237,7 @@ class _WatchlistScreenState extends State<WatchlistScreen> with WidgetsBindingOb
                             padding: const EdgeInsets.symmetric(horizontal: DS.spaceXL, vertical: 14),
                           ),
                           onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => const AddInstrumentScreen()),
+                            MaterialPageRoute(settings: const RouteSettings(name: 'AddInstrument'), builder: (_) => const AddInstrumentScreen()),
                           ),
                           child: Text(l10n.watchlistAdd),
                         ),
@@ -291,7 +291,7 @@ class _WatchlistScreenState extends State<WatchlistScreen> with WidgetsBindingOb
                       onSelectRange: settings.setPreferredPortfolioRange,
                       onTap: widget.onOpenPortfolio ??
                           () => Navigator.of(context).push(
-                                MaterialPageRoute(builder: (_) => const PortfolioDetailScreen()),
+                                MaterialPageRoute(settings: const RouteSettings(name: 'PortfolioDetail'), builder: (_) => const PortfolioDetailScreen()),
                               ),
                       hideBalances: prefs.hideBalances,
                       onToggleHideBalances: settings.toggleHideBalances,
@@ -457,7 +457,7 @@ class _WatchlistScreenState extends State<WatchlistScreen> with WidgetsBindingOb
         presentation: presentation,
         lastTraded: market.state.factsByID[presentation.instrument.id]?.lastTraded,
         onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => InstrumentDetailScreen(card: card)),
+          MaterialPageRoute(settings: const RouteSettings(name: 'InstrumentDetail'), builder: (_) => InstrumentDetailScreen(card: card)),
         ),
       ),
     );

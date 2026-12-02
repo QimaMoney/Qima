@@ -62,7 +62,7 @@ Future<void> showAddSheet(BuildContext context) async {
   if (choice == null || !context.mounted) return;
   switch (choice) {
     case AddStart start:
-      unawaited(Navigator.of(context).push(MaterialPageRoute(builder: (_) => AddInstrumentScreen(start: start))));
+      unawaited(Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'AddInstrument'), builder: (_) => AddInstrumentScreen(start: start))));
     case EntryKind kind:
       unawaited(EntryEditorScreen.open(context, kind));
     case _MoreChoice.more:
@@ -120,7 +120,7 @@ Future<void> _showMore(BuildContext context) async {
     case _MoreChoice.recurring:
       unawaited(RecurringEditorScreen.open(context));
     case _MoreChoice.billSplit:
-      unawaited(Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BillSplitScreen())));
+      unawaited(Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'BillSplit'), builder: (_) => const BillSplitScreen())));
   }
 }
 

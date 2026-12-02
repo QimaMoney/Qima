@@ -97,6 +97,7 @@ class HoldingsCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(DS.radiusCard),
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute(
+            settings: const RouteSettings(name: 'Holdings'),
             builder: (_) => HoldingsScreen(
               instrument: instrument,
               displayCurrency: displayCurrency,

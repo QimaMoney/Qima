@@ -24,6 +24,7 @@ import '../services/preferences.dart';
 import 'guarded_emit.dart';
 import 'holdings_state.dart';
 import 'market_cubit.dart';
+import '../services/analytics/usage.dart';
 
 /// What the person holds: the trades, kept in the book as one entry each, and
 /// everything derived from them. Valuing a position reads the prices in
@@ -278,6 +279,7 @@ class HoldingsCubit extends Cubit<HoldingsState> with GuardedEmit<HoldingsState>
     final transactions = await ledgerStore.upsert(transaction, cash: cash, baseCurrency: _baseCurrency(), merchant: label);
     if (isClosed) return null;
     emit(state.copyWith(transactions: transactions));
+    Usage.track('holding_saved', {'new_instrument': isNewInstrument});
     await _notifyBook();
     unawaited(_markDataChanged());
     if (isNewInstrument) {
@@ -295,6 +297,7 @@ class HoldingsCubit extends Cubit<HoldingsState> with GuardedEmit<HoldingsState>
     final all = await ledgerStore.addAll(transactions);
     if (isClosed) return [for (final t in transactions) t.id];
     emit(state.copyWith(transactions: all));
+    Usage.track('holdings_imported', {'count': transactions.length});
     await _notifyBook();
     unawaited(_markDataChanged());
     final added = {for (final t in transactions) t.instrumentID}.difference(trackedBefore);

@@ -306,6 +306,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Oculta los importes de la cartera, las posiciones y las transacciones en toda la app.';
 
   @override
+  String get settingsShareUsage => 'Compartir cifras de uso';
+
+  @override
+  String get settingsShareUsageFooter =>
+      'Envía qué pantallas y funciones se usan y dónde falla Qima, sin ningún nombre. Nunca tus importes, registros, mensajes ni archivos.';
+
+  @override
   String get settingsAppLock => 'Bloqueo de la app';
 
   @override

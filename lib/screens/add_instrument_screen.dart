@@ -357,7 +357,7 @@ class _AddInstrumentScreenState extends State<AddInstrumentScreen> {
       localeTag: Localizations.localeOf(context).toLanguageTag(),
     );
     if (draft == null || !mounted) return;
-    navigator.push(MaterialPageRoute(builder: (_) => CaptureReviewScreen(text: query, draft: draft)));
+    navigator.push(MaterialPageRoute(settings: const RouteSettings(name: 'CaptureReview'), builder: (_) => CaptureReviewScreen(text: query, draft: draft)));
   }
 
   /// Watchlist: set up the card. Holding: the asset's holdings, with a new
@@ -365,21 +365,22 @@ class _AddInstrumentScreenState extends State<AddInstrumentScreen> {
   void _openConfig(BuildContext context, Instrument instrument) {
     final navigator = Navigator.of(context);
     if (widget.start == AddStart.watchlist) {
-      navigator.push(MaterialPageRoute(builder: (_) => CardConfigScreen(instrument: instrument)));
+      navigator.push(MaterialPageRoute(settings: const RouteSettings(name: 'CardConfig'), builder: (_) => CardConfigScreen(instrument: instrument)));
       return;
     }
     final currency = context.read<SettingsCubit>().state.baseCurrency;
     navigator.pushReplacement(
-      MaterialPageRoute(builder: (_) => HoldingsScreen(instrument: instrument, displayCurrency: currency)),
+      MaterialPageRoute(settings: const RouteSettings(name: 'Holdings'), builder: (_) => HoldingsScreen(instrument: instrument, displayCurrency: currency)),
     );
     navigator.push(
-      MaterialPageRoute(builder: (_) => TransactionEditorScreen(instrument: instrument, defaultCurrency: currency)),
+      MaterialPageRoute(settings: const RouteSettings(name: 'TransactionEditor'), builder: (_) => TransactionEditorScreen(instrument: instrument, defaultCurrency: currency)),
     );
   }
 
   void _openCustomTicker(BuildContext context, {AssetClass initialAssetClass = AssetClass.stock, String? initialSymbol}) async {
     await Navigator.of(context).push(
       MaterialPageRoute(
+        settings: const RouteSettings(name: 'CustomTicker'),
         builder: (_) => CustomTickerScreen(initialAssetClass: initialAssetClass, initialSymbol: initialSymbol),
       ),
     );

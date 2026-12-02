@@ -82,6 +82,7 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
     final summary = transactionSummary(context, transaction, hidden: settings.hideBalances);
     navigator.pushAndRemoveUntil(
       MaterialPageRoute(
+        settings: const RouteSettings(name: 'Holdings'),
         builder: (_) => HoldingsScreen(
           instrument: _draft.instrument.value,
           displayCurrency: settings.baseCurrency,
@@ -98,6 +99,7 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
   void _edit() {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
+        settings: const RouteSettings(name: 'TransactionEditor'),
         builder: (_) => TransactionEditorScreen(
           instrument: _draft.instrument.value,
           defaultCurrency: _draft.currency.value,

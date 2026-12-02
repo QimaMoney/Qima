@@ -34,7 +34,7 @@ class ComparePicker extends StatefulWidget {
     required Set<String> excludedIDs,
   }) {
     return Navigator.of(context).push<Instrument>(
-      MaterialPageRoute(builder: (_) => ComparePicker(suggested: suggested, excludedIDs: excludedIDs)),
+      MaterialPageRoute(settings: const RouteSettings(name: 'ComparePicker'), builder: (_) => ComparePicker(suggested: suggested, excludedIDs: excludedIDs)),
     );
   }
 

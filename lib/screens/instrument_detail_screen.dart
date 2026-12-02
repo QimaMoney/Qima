@@ -487,6 +487,7 @@ class _InstrumentDetailScreenState extends State<InstrumentDetailScreen> {
                       now: now,
                       onShowAll: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
+                          settings: const RouteSettings(name: 'PriceHistory'),
                           builder: (_) => PriceHistoryScreen(card: _card, initialPeriod: _historyPeriod),
                         ),
                       ),

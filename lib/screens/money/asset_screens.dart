@@ -23,7 +23,7 @@ import 'entry_detail_screen.dart';
 class AssetsScreen extends StatelessWidget {
   const AssetsScreen({super.key});
 
-  static Future<void> open(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AssetsScreen()));
+  static Future<void> open(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'Assets'), builder: (_) => const AssetsScreen()));
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +111,7 @@ class AssetEditorScreen extends StatefulWidget {
   const AssetEditorScreen({super.key, this.existing});
 
   static Future<void> open(BuildContext context, {BookAccount? existing}) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => AssetEditorScreen(existing: existing)));
+      Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'AssetEditor'), builder: (_) => AssetEditorScreen(existing: existing)));
 
   @override
   State<AssetEditorScreen> createState() => _AssetEditorScreenState();
@@ -358,7 +358,7 @@ class AssetDetailScreen extends StatelessWidget {
 
   const AssetDetailScreen({super.key, required this.assetId});
 
-  static Future<void> open(BuildContext context, String id) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AssetDetailScreen(assetId: id)));
+  static Future<void> open(BuildContext context, String id) => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'AssetDetail'), builder: (_) => AssetDetailScreen(assetId: id)));
 
   @override
   Widget build(BuildContext context) {
@@ -602,7 +602,7 @@ class SellAssetScreen extends StatefulWidget {
 
   const SellAssetScreen({super.key, required this.asset});
 
-  static Future<void> open(BuildContext context, BookAccount asset) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SellAssetScreen(asset: asset)));
+  static Future<void> open(BuildContext context, BookAccount asset) => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'SellAsset'), builder: (_) => SellAssetScreen(asset: asset)));
 
   @override
   State<SellAssetScreen> createState() => _SellAssetScreenState();

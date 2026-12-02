@@ -29,7 +29,7 @@ ZAKAT
 • Qima calculates; the choices behind the calculation are yours.
 
 PRIVATE BY DESIGN
-• No account, no sign-up, no ads, no analytics, no tracking.
+• No account, no sign-up, no ads. Anonymous usage figures, which you can switch off.
 • Your data stays on your devices.
 • Lock the app with Face ID or Touch ID, hide balances, and back up to a file you can protect with a password (AES-256).
 

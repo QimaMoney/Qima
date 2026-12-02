@@ -36,7 +36,7 @@ NetWorthSummary netWorthOf(HoldingsCubit holdings, MarketState market, String ba
 class BalanceSheetScreen extends StatelessWidget {
   const BalanceSheetScreen({super.key});
 
-  static Future<void> open(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BalanceSheetScreen()));
+  static Future<void> open(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'BalanceSheet'), builder: (_) => const BalanceSheetScreen()));
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +53,7 @@ class BalanceSheetScreen extends StatelessWidget {
     void openGroup(SheetGroup g) {
       switch (g) {
         case SheetGroup.holdings:
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PortfolioDetailScreen()));
+          Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'PortfolioDetail'), builder: (_) => const PortfolioDetailScreen()));
         case SheetGroup.assets:
           AssetsScreen.open(context);
         default:
@@ -168,7 +168,7 @@ class BalanceSheetScreen extends StatelessWidget {
 class HowTotalScreen extends StatelessWidget {
   const HowTotalScreen({super.key});
 
-  static Future<void> open(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HowTotalScreen()));
+  static Future<void> open(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'HowTotal'), builder: (_) => const HowTotalScreen()));
 
   @override
   Widget build(BuildContext context) {

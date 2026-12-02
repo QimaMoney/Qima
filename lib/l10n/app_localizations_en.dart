@@ -303,6 +303,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Mask portfolio, holdings and transaction amounts throughout the app.';
 
   @override
+  String get settingsShareUsage => 'Share usage figures';
+
+  @override
+  String get settingsShareUsageFooter =>
+      'Sends which screens and features are used and where Qima breaks, with no name attached. Never your amounts, records, messages or files.';
+
+  @override
   String get settingsAppLock => 'App lock';
 
   @override

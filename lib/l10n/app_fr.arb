@@ -121,6 +121,8 @@
   "settingsPrivacy": "Confidentialité et sécurité",
   "settingsHideBalances": "Masquer les soldes",
   "settingsHideBalancesFooter": "Masque les montants du portefeuille, des positions et des transactions dans toute l’app.",
+  "settingsShareUsage": "Partager les chiffres d’utilisation",
+  "settingsShareUsageFooter": "Envoie les écrans et fonctions utilisés et les endroits où Qima plante, sans aucun nom. Jamais vos montants, écritures, messages ou fichiers.",
   "settingsAppLock": "Verrouillage de l'app",
   "settingsAppLockFooter": "Exiger Face ID, Touch ID ou le code de l'appareil pour ouvrir Qima.",
   "settingsAppLockUnavailable": "Configurez d'abord Face ID, Touch ID ou un code sur cet appareil.",

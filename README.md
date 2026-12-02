@@ -235,9 +235,15 @@ financial advice.
 
 ## Privacy
 
-Qima has no accounts, no analytics and no tracking SDKs. The book, watchlist
-and settings are stored on your device, and in your own iCloud if you turn
-sync on. Network traffic is limited to:
+Qima has no accounts, no ads and no third-party tracking SDKs. The book,
+watchlist and settings are stored on your device, and in your own iCloud if
+you turn sync on. Network traffic is limited to:
+
+- anonymous usage figures and error reports sent to StatBoard, unless
+  Settings · Privacy · Share usage figures is off: screen names, a fixed list
+  of actions and the type and stack trace of an error, under a random
+  per-device id. Never amounts, names, tickers, messages or files (see
+  `lib/services/analytics/usage.dart`);
 
 - anonymous HTTPS price and FX requests to the endpoints listed above, with no
   user data attached;

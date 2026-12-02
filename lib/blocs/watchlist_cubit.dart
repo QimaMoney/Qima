@@ -14,6 +14,7 @@ import '../services/watchlist_store.dart';
 import 'guarded_emit.dart';
 import 'market_cubit.dart';
 import 'watchlist_state.dart';
+import '../services/analytics/usage.dart';
 
 /// The watchlist and the custom tickers it can hold. Both are synced
 /// collections, so a removed custom ticker takes its cards with it.
@@ -107,6 +108,7 @@ class WatchlistCubit extends Cubit<WatchlistState> with GuardedEmit<WatchlistSta
     final isNewInstrument = card.instrument != null && !_market.state.seriesByID.containsKey(card.instrumentID);
     final cards = await watchlistStore.upsert(card);
     emit(state.copyWith(cards: cards));
+    Usage.track('price_watched');
     unawaited(_markDataChanged());
 
     if (isNewInstrument) {

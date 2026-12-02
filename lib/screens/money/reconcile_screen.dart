@@ -25,7 +25,7 @@ class ReconcileScreen extends StatefulWidget {
   const ReconcileScreen({super.key, required this.accountId});
 
   static Future<void> open(BuildContext context, String accountId) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => ReconcileScreen(accountId: accountId)));
+      Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'Reconcile'), builder: (_) => ReconcileScreen(accountId: accountId)));
 
   @override
   State<ReconcileScreen> createState() => _ReconcileScreenState();

@@ -32,7 +32,7 @@ class InflationScreen extends StatefulWidget {
   const InflationScreen({super.key});
 
   static Future<void> open(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const InflationScreen()));
+      Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'Inflation'), builder: (_) => const InflationScreen()));
 
   @override
   State<InflationScreen> createState() => _InflationScreenState();

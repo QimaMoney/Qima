@@ -156,7 +156,7 @@ class BackupScreen extends StatelessWidget {
     final picked = await context.read<SyncCubit>().backupService.pickCsvFile();
     if (picked == null || !context.mounted) return;
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => CsvImportScreen(fileName: picked.name, text: picked.raw)),
+      MaterialPageRoute(settings: const RouteSettings(name: 'CsvImport'), builder: (_) => CsvImportScreen(fileName: picked.name, text: picked.raw)),
     );
   }
 
@@ -165,7 +165,7 @@ class BackupScreen extends StatelessWidget {
     final picked = await cubit.backupService.pickBackupFile();
     if (picked == null || !context.mounted) return;
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => ImportPreviewScreen(picked: picked)),
+      MaterialPageRoute(settings: const RouteSettings(name: 'ImportPreview'), builder: (_) => ImportPreviewScreen(picked: picked)),
     );
   }
 }

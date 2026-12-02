@@ -121,6 +121,8 @@
   "settingsPrivacy": "الخصوصية والأمان",
   "settingsHideBalances": "إخفاء الأرصدة",
   "settingsHideBalancesFooter": "إخفاء مبالغ المحفظة والممتلكات والمعاملات في جميع أنحاء التطبيق.",
+  "settingsShareUsage": "مشاركة أرقام الاستخدام",
+  "settingsShareUsageFooter": "يرسل الشاشات والميزات المستخدمة ومواضع تعطل Qima، دون أي اسم. لا يرسل مبالغك أو سجلاتك أو رسائلك أو ملفاتك أبداً.",
   "settingsAppLock": "قفل التطبيق",
   "settingsAppLockFooter": "طلب بصمة الوجه أو بصمة الإصبع أو رمز مرور الجهاز لفتح Qima.",
   "settingsAppLockUnavailable": "يرجى إعداد بصمة الوجه أو بصمة الإصبع أو رمز مرور للجهاز أولاً.",

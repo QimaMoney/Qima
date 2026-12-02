@@ -306,6 +306,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Masque les montants du portefeuille, des positions et des transactions dans toute l’app.';
 
   @override
+  String get settingsShareUsage => 'Partager les chiffres d’utilisation';
+
+  @override
+  String get settingsShareUsageFooter =>
+      'Envoie les écrans et fonctions utilisés et les endroits où Qima plante, sans aucun nom. Jamais vos montants, écritures, messages ou fichiers.';
+
+  @override
   String get settingsAppLock => 'Verrouillage de l\'app';
 
   @override

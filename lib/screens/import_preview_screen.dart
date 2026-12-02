@@ -169,6 +169,7 @@ class _ImportPreviewScreenState extends State<ImportPreviewScreen> {
             // padding; this one sizes to its label in a centred column.
             style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: DS.spaceLG, vertical: 14)),
             onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute(
+              settings: const RouteSettings(name: 'CsvImport'),
               builder: (_) => CsvImportScreen(fileName: widget.picked.name, text: widget.picked.raw),
             )),
             child: Text(l10n.csvImportFromBackupError),

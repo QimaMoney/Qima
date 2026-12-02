@@ -39,6 +39,9 @@ class SettingsState extends Equatable {
   /// intelligence).
   final bool onDeviceModel;
 
+  /// Anonymous usage figures and error reports are sent (see `Usage`).
+  final bool shareUsage;
+
   /// The country whose inflation is shown: the person's pick, else the one
   /// the base currency belongs to. Null when the base currency has no home
   /// country and nothing was picked: nothing is guessed.
@@ -60,6 +63,7 @@ class SettingsState extends Equatable {
     this.plainSummaries = false,
     this.speechLanguage,
     this.onDeviceModel = false,
+    this.shareUsage = true,
   });
 
   SettingsState copyWith({
@@ -79,6 +83,7 @@ class SettingsState extends Equatable {
     bool? plainSummaries,
     String? speechLanguage,
     bool? onDeviceModel,
+    bool? shareUsage,
   }) {
     return SettingsState(
       baseCurrency: baseCurrency ?? this.baseCurrency,
@@ -95,6 +100,7 @@ class SettingsState extends Equatable {
       plainSummaries: plainSummaries ?? this.plainSummaries,
       speechLanguage: speechLanguage ?? this.speechLanguage,
       onDeviceModel: onDeviceModel ?? this.onDeviceModel,
+      shareUsage: shareUsage ?? this.shareUsage,
     );
   }
 
@@ -114,5 +120,6 @@ class SettingsState extends Equatable {
         plainSummaries,
         speechLanguage,
         onDeviceModel,
+        shareUsage,
       ];
 }

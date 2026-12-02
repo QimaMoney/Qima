@@ -187,7 +187,7 @@ class _CardGroup extends StatelessWidget {
             InkWell(
               borderRadius: BorderRadius.circular(DS.radiusTile),
               onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => InstrumentDetailScreen(card: card)),
+                MaterialPageRoute(settings: const RouteSettings(name: 'InstrumentDetail'), builder: (_) => InstrumentDetailScreen(card: card)),
               ),
               child: Row(
                 children: [

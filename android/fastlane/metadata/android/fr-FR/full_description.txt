@@ -18,7 +18,7 @@ UN SEUL PORTEFEUILLE
 • Widgets de cours et de portefeuille pour l'écran d'accueil.
 
 PRIVÉ PAR CONCEPTION
-• Pas de compte, pas d'inscription, pas de publicité, pas d'analyse, pas de pistage.
+• Pas de compte, pas d'inscription, pas de publicité. Des chiffres d’utilisation anonymes, que vous pouvez désactiver.
 • Vos données restent sur votre appareil.
 • Verrouillez l'app avec votre empreinte ou un code, masquez les soldes et sauvegardez dans un fichier protégeable par mot de passe (AES-256).
 

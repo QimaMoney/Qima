@@ -203,7 +203,7 @@ class ImportReviewScreen extends StatefulWidget {
   const ImportReviewScreen({super.key});
 
   static Future<void> open(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ImportReviewScreen()));
+      Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'ImportReview'), builder: (_) => const ImportReviewScreen()));
 
   /// Whether the review is on screen: nothing is added behind the person's
   /// back while they check it.
