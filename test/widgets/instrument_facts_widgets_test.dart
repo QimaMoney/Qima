@@ -10,6 +10,7 @@ import 'package:qima/widgets/fundamentals_cards.dart';
 import 'package:qima/widgets/instrument_facts_widgets.dart';
 import 'package:qima/widgets/key_stats_grid.dart';
 import 'package:qima/widgets/market_status.dart';
+import 'package:qima/widgets/metric_info_sheet.dart';
 
 Widget _app(Widget child, {Locale locale = const Locale('en')}) => MaterialApp(
       locale: locale,
@@ -123,6 +124,35 @@ void main() {
     expect(find.textContaining('27.60%'), findsOneWidget);
     expect(find.textContaining('80.00%'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a figure opens what it means and how to read it', (tester) async {
+    final f = InstrumentFundamentals(fetchedAt: DateTime.utc(2026, 11, 25), peRatio: 38.87, marketCap: const ReportedAmount(5.07e12, 'USD'));
+    await tester.pumpWidget(_app(ValuationCard(fundamentals: f)));
+    expect(find.byIcon(Icons.info_outline), findsNWidgets(2));
+
+    await tester.tap(find.byKey(const ValueKey('metric.peRatio')));
+    await tester.pumpAndSettle();
+
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    expect(find.byKey(const ValueKey('metricInfo')), findsOneWidget);
+    expect(find.text(l10n.metricPeRatioMeaning), findsOneWidget);
+    expect(find.text(l10n.metricPeRatioReading), findsOneWidget);
+    expect(find.text(l10n.metricInfoNote), findsOneWidget);
+    expect(find.textContaining('38.87'), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+  });
+
+  test('every figure is explained in every language', () {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final l10n = lookupAppLocalizations(locale);
+      for (final metric in StockMetric.values) {
+        for (final text in [metric.title(l10n), metric.meaning(l10n), metric.reading(l10n)]) {
+          expect(text, isNotEmpty, reason: '$locale ${metric.name}');
+        }
+      }
+      expect({for (final m in StockMetric.values) m.meaning(l10n)}, hasLength(StockMetric.values.length));
+    }
   });
 
   testWidgets('the cards fit in Arabic', (tester) async {

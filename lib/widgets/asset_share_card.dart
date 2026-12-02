@@ -4,6 +4,7 @@ import '../l10n/app_localizations.dart';
 import '../models/asset.dart';
 import '../models/display_point.dart';
 import '../models/market_hours.dart';
+import '../models/price_bar.dart';
 import '../models/share_format.dart';
 import '../theme/app_theme.dart';
 import '../theme/design_system.dart';
@@ -11,6 +12,7 @@ import '../theme/instrument_theme.dart';
 import '../theme/price_chart.dart';
 import '../theme/qima_colors.dart';
 import 'instrument_icon.dart';
+import 'price_history.dart';
 
 /// Everything the share card prints, already localized and formatted, so
 /// the card is a pure layout and the caption reads from the same values.
@@ -33,6 +35,13 @@ class AssetShareData {
   final String dateLabel;
   final List<DisplayPoint> points;
 
+  /// Newest first. When set, the card lists as many of these as fit in
+  /// place of the chart.
+  final List<PriceBar>? history;
+
+  /// What the [history] rows are priced in.
+  final String currencyCode;
+
   const AssetShareData({
     required this.instrument,
     required this.name,
@@ -42,12 +51,15 @@ class AssetShareData {
     required this.isUp,
     required this.rangeLabel,
     required this.dateLabel,
-    required this.points,
+    this.points = const [],
+    this.history,
+    this.currencyCode = '',
   });
 }
 
 /// The shared-image template: the Qima mark and date, the asset, its price
-/// and change over the chosen range, the chart, and the site. Always drawn
+/// and change over the chosen range, the chart or the price history, and
+/// the site. Always drawn
 /// in the dark palette whatever the app's theme, so every shared image
 /// looks like Qima. Lays out at a fixed logical size per [format]; the
 /// caller scales it to the format's pixel size when capturing.
@@ -120,7 +132,7 @@ class AssetShareCard extends StatelessWidget {
         SizedBox(height: story ? DS.spaceLG : DS.spaceSM),
         _priceBlock(colors, priceSize: story ? 40 : (format == ShareFormat.square ? 30 : 34)),
         SizedBox(height: story ? DS.spaceLG : DS.spaceSM),
-        Expanded(flex: story ? 6 : 1, child: _chart(colors)),
+        Expanded(flex: story ? 6 : 1, child: _figure(colors)),
         if (story) const Spacer(),
         const SizedBox(height: DS.spaceSM),
         _footer(colors),
@@ -147,7 +159,7 @@ class AssetShareCard extends StatelessWidget {
           ),
         ),
         const SizedBox(width: DS.spaceMD),
-        Expanded(flex: 6, child: _chart(colors)),
+        Expanded(flex: 6, child: _figure(colors)),
       ],
     );
   }
@@ -239,6 +251,11 @@ class AssetShareCard extends StatelessWidget {
       ],
     );
   }
+
+  Widget _figure(QimaColors colors) => switch (data.history) {
+        final history? => PriceHistoryShareRows(bars: history, currencyCode: data.currencyCode),
+        null => _chart(colors),
+      };
 
   Widget _chart(QimaColors colors) {
     if (data.points.length < 2) return const SizedBox.shrink();

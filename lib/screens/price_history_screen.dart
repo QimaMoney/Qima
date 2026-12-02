@@ -17,6 +17,7 @@ import '../theme/qima_colors.dart';
 import '../theme/strings.dart';
 import '../widgets/price_history.dart';
 import '../widgets/section_header.dart';
+import 'share_asset_sheet.dart';
 
 /// What a price did each day, month or year, as far back as its history
 /// goes: open, close, high, low, average and median, in the card's
@@ -117,12 +118,18 @@ class _PriceHistoryScreenState extends State<PriceHistoryScreen> {
               backgroundColor: Colors.transparent,
               title: Text(l10n.historyTitle),
               actions: [
+                IconButton(
+                  key: const ValueKey('historyShare'),
+                  icon: Icon(Icons.adaptive.share),
+                  tooltip: l10n.shareAction,
+                  onPressed: bars.isEmpty ? null : () => ShareAssetSheet.showHistory(context, card: widget.card, period: _period),
+                ),
                 // Builds as its own context so the share sheet anchors on
                 // the button on iPad.
                 Builder(
                   builder: (buttonContext) => IconButton(
                     key: const ValueKey('historyExport'),
-                    icon: const Icon(Icons.ios_share),
+                    icon: const Icon(Icons.table_chart_outlined),
                     tooltip: l10n.historyExportCsv,
                     onPressed: bars.isEmpty ? null : () => _export(buttonContext, bars, currency, instrument.symbol),
                   ),

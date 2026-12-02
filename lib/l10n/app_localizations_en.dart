@@ -5873,11 +5873,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyCsvCurrency => 'Currency';
 
   @override
-  String get helpAssetDetailStep8Title => 'Export the history';
+  String get helpAssetDetailStep8Title => 'Share or export the history';
 
   @override
   String get helpAssetDetailStep8Body =>
-      'Open Show all history and tap the share icon to send the table you are looking at, by day, month or year, as a CSV file.';
+      'Open Show all history, by day, month or year. Tap share to post the list as an image, or the table icon to send the whole table as a CSV file.';
 
   @override
   String get marketMayBeClosed => 'May be closed (holiday)';
@@ -6790,4 +6790,163 @@ class AppLocalizationsEn extends AppLocalizations {
   String inflationEstimateLegend(String year, String used, String months) {
     return 'Dashed bar: $year is worked out from $used of 12 months. Not published: $months';
   }
+
+  @override
+  String metricInfoAbout(String metric) {
+    return 'About $metric';
+  }
+
+  @override
+  String get metricInfoMeaning => 'What it means';
+
+  @override
+  String get metricInfoReading => 'Better or worse';
+
+  @override
+  String get metricInfoNote =>
+      'Compare with companies in the same industry and with the company\'s own past. One figure is never the whole story, and this is not advice to buy or sell.';
+
+  @override
+  String get metricMarketCapMeaning =>
+      'What the whole company is worth on the market: the share price times the number of shares.';
+
+  @override
+  String get metricMarketCapReading =>
+      'Neither high nor low is better. It tells you size: larger companies tend to move less, smaller ones can grow faster and fall harder.';
+
+  @override
+  String get metricEnterpriseValueMeaning =>
+      'What it would cost to buy the whole company: its market cap plus its debt, minus its cash.';
+
+  @override
+  String get metricEnterpriseValueReading =>
+      'Neither high nor low is better by itself. Well above market cap means more debt than cash; below it means more cash than debt.';
+
+  @override
+  String get metricPeRatioMeaning =>
+      'How much you pay for each unit of yearly profit: 20 means 20 paid for every 1 earned.';
+
+  @override
+  String get metricPeRatioReading =>
+      'Lower is cheaper, higher means the market expects growth. Very low can also be a warning that profit may fall. A company that loses money has no P/E.';
+
+  @override
+  String get metricForwardPeMeaning =>
+      'The price against the profit analysts expect over the coming year.';
+
+  @override
+  String get metricForwardPeReading =>
+      'Lower is cheaper. Below the P/E means profit is expected to grow; above it means profit is expected to shrink. It is only as good as the forecasts.';
+
+  @override
+  String get metricPegRatioMeaning =>
+      'The P/E divided by the profit growth analysts expect each year.';
+
+  @override
+  String get metricPegRatioReading =>
+      'Lower is better: about 1 is often seen as a fair price for the growth, below 1 as cheap, above 2 as expensive. It is unreliable when growth is near zero or negative.';
+
+  @override
+  String get metricPriceToSalesMeaning =>
+      'How much you pay for each unit of yearly sales. Useful when a company makes no profit yet.';
+
+  @override
+  String get metricPriceToSalesReading =>
+      'Lower is cheaper. A high figure needs fast growth or high margins to make sense, so compare it only within the same industry.';
+
+  @override
+  String get metricPriceToBookMeaning =>
+      'The price against what would be left for shareholders on paper: assets minus debts.';
+
+  @override
+  String get metricPriceToBookReading =>
+      'Lower is cheaper, and below 1 means the price is under the paper value, which can be a bargain or a sign of trouble. It suits banks and industry better than software.';
+
+  @override
+  String get metricEvToEbitdaMeaning =>
+      'The whole company\'s value, debt included, against its yearly profit before interest, tax and wear on equipment.';
+
+  @override
+  String get metricEvToEbitdaReading =>
+      'Lower is cheaper. Since it counts debt, it compares companies with different borrowing more fairly than P/E. Negative means it loses money at this level.';
+
+  @override
+  String get metricBetaMeaning =>
+      'How much the price has moved with the market over five years. 1 moves with it.';
+
+  @override
+  String get metricBetaReading =>
+      'Neither is better; it measures swings. Above 1 moves more than the market, up and down. Below 1 moves less. Below 0 has tended to move against it.';
+
+  @override
+  String get metricRevenueMeaning =>
+      'Everything the company sold over the last 12 months, before any costs.';
+
+  @override
+  String get metricRevenueReading =>
+      'Higher is better, and growth year after year is better still. Sales that grow while losses also grow are a warning.';
+
+  @override
+  String get metricNetIncomeMeaning =>
+      'What was left for shareholders over the last 12 months after all costs, interest and tax.';
+
+  @override
+  String get metricNetIncomeReading =>
+      'Positive and growing is better; negative is a loss. One-time gains or charges can distort a year, so check it against free cash flow.';
+
+  @override
+  String get metricProfitMarginMeaning =>
+      'The share of sales left as profit. 20% means 20 kept from every 100 sold.';
+
+  @override
+  String get metricProfitMarginReading =>
+      'Higher is better, and negative means a loss on sales. Normal margins differ a lot: supermarkets keep a few percent, software can keep over 20%.';
+
+  @override
+  String get metricEpsMeaning =>
+      'The last 12 months\' profit divided among the shares.';
+
+  @override
+  String get metricEpsReading =>
+      'Positive and growing is better; negative is a loss per share. Do not compare it between companies: the number of shares differs.';
+
+  @override
+  String get metricReturnOnEquityMeaning =>
+      'The yearly profit made on the money shareholders have in the company.';
+
+  @override
+  String get metricReturnOnEquityReading =>
+      'Higher is better; above about 15% is often seen as strong. Heavy debt can push it up, so check debt/equity too. Negative means a loss.';
+
+  @override
+  String get metricReturnOnAssetsMeaning =>
+      'The yearly profit made on everything the company owns, whoever paid for it.';
+
+  @override
+  String get metricReturnOnAssetsReading =>
+      'Higher is better; above about 5% is often seen as good, though banks run near 1%. Debt inflates it less than return on equity.';
+
+  @override
+  String get metricCashMeaning =>
+      'The cash, and what can be turned into cash at once, at the end of the latest quarter.';
+
+  @override
+  String get metricCashReading =>
+      'More is safer, above all against debt and against what a loss-making company spends in a year. Far more than it needs can mean money sitting idle.';
+
+  @override
+  String get metricDebtToEquityMeaning =>
+      'What the company owes for every 100 of shareholders\' own money. 100% means as much debt as equity.';
+
+  @override
+  String get metricDebtToEquityReading =>
+      'Lower is safer. Above about 200% is often seen as high, though banks and utilities normally carry more. Small equity can make it very large.';
+
+  @override
+  String get metricFreeCashFlowMeaning =>
+      'The cash left over the last 12 months after running the business and paying for equipment and buildings.';
+
+  @override
+  String get metricFreeCashFlowReading =>
+      'Positive and growing is better: it can pay dividends, debt or growth. Negative means it burns cash, which can be fine while it invests heavily.';
 }
