@@ -105,7 +105,22 @@ class FXHistory extends Equatable {
   /// the live rate is from a feed that has gone wrong, so none of it is used.
   static const double liveTolerance = 0.02;
 
-  /// This history with bad samples left out, checked against [live]: one-day
+  /// Currencies fixed to the dollar, and the official rate they are fixed
+  /// at. Feeds quote some of them percents away for weeks at a time (Yahoo's
+  /// SAR=X at 3.64), which no check against neighbouring days can tell from
+  /// a real move, while the official rate is known.
+  static const Map<String, double> dollarPegs = {
+    'AED': 3.6725,
+    'BHD': 0.376,
+    'JOD': 0.709,
+    'OMR': 0.3845,
+    'QAR': 3.64,
+    'SAR': 3.75,
+  };
+
+  /// This history with bad samples left out, checked against [live]. A
+  /// currency in [dollarPegs] takes its official rate on every day, unless
+  /// the live rate shows the peg no longer holds. For the rest, one-day
   /// spikes are dropped from every series, and a series whose recent closes
   /// disagree with the live rate is dropped whole (charts then show live
   /// prices only, never a made-up path). The stored history is untouched, so
@@ -113,11 +128,16 @@ class FXHistory extends Equatable {
   FXHistory checkedAgainst(FXRates live) {
     final out = <String, List<FXHistoryPoint>>{};
     series.forEach((code, points) {
+      final rate = live.rate(code), usd = live.rate('USD');
+      final perUSD = rate != null && usd != null && usd > 0 ? rate / usd : null;
+      final peg = dollarPegs[code];
+      if (peg != null && (perUSD == null || (perUSD - peg).abs() / peg <= liveTolerance)) {
+        out[code] = [for (final p in points) FXHistoryPoint(date: p.date, perUSD: peg)];
+        return;
+      }
       final kept = withoutSpikes(points);
       if (kept.isEmpty) return;
-      final rate = live.rate(code), usd = live.rate('USD');
-      if (rate != null && usd != null && usd > 0) {
-        final perUSD = rate / usd;
+      if (perUSD != null) {
         bool off(double v) => (v - perUSD).abs() / perUSD > liveTolerance;
         // Wrong only when both the newest close and the recent closes as a
         // whole disagree: a fast real move passes on the newest close, and
