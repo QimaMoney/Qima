@@ -12,12 +12,16 @@ import 'package:share_plus/share_plus.dart';
 import '../blocs/market_cubit.dart';
 import '../l10n/app_localizations.dart';
 import '../models/chart_range.dart';
+import '../models/market_hours.dart';
+import '../models/money.dart';
+import '../models/price_bar.dart';
 import '../models/share_format.dart';
 import '../models/watch_card.dart';
 import '../theme/design_system.dart';
 import '../theme/qima_colors.dart';
 import '../theme/strings.dart';
 import '../widgets/asset_share_card.dart';
+import '../widgets/price_history.dart';
 
 /// The site the shared image and caption point people to.
 const String qimaSiteLabel = 'qima.money';
@@ -35,17 +39,29 @@ String assetShareCaption(AppLocalizations l10n, AssetShareData data) {
   return '$headline\n${l10n.shareCaptionFooter(qimaSiteUrl)}';
 }
 
-/// "Share" sheet for one watchlist asset: pick where it's going (which sets
+/// "Share" sheet for one watchlist asset, with its chart over [range] or its
+/// price history by [historyPeriod]: pick where it's going (which sets
 /// the image shape), see the image and caption, then share both through
 /// the system share sheet. The caption is also copied, since Instagram
 /// and Facebook drop text that comes with an image.
 class ShareAssetSheet extends StatefulWidget {
   final WatchCard card;
-  final ChartRange range;
+  final ChartRange? range;
+  final BarPeriod? historyPeriod;
 
-  const ShareAssetSheet({super.key, required this.card, required this.range});
+  const ShareAssetSheet({super.key, required this.card, required ChartRange this.range}) : historyPeriod = null;
 
-  static Future<void> show(BuildContext context, {required WatchCard card, required ChartRange range}) {
+  const ShareAssetSheet.history({super.key, required this.card, required BarPeriod period})
+      : range = null,
+        historyPeriod = period;
+
+  static Future<void> show(BuildContext context, {required WatchCard card, required ChartRange range}) =>
+      _show(context, ShareAssetSheet(card: card, range: range));
+
+  static Future<void> showHistory(BuildContext context, {required WatchCard card, required BarPeriod period}) =>
+      _show(context, ShareAssetSheet.history(card: card, period: period));
+
+  static Future<void> _show(BuildContext context, ShareAssetSheet sheet) {
     final colors = context.colors;
     return showModalBottomSheet<void>(
       context: context,
@@ -54,7 +70,7 @@ class ShareAssetSheet extends StatefulWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(DS.radiusCard)),
       ),
-      builder: (_) => ShareAssetSheet(card: card, range: range),
+      builder: (_) => sheet,
     );
   }
 
@@ -78,22 +94,34 @@ class _ShareAssetSheetState extends State<ShareAssetSheet> {
   AssetShareData _data(BuildContext context) {
     final presentation = context.read<MarketCubit>().presentation(widget.card);
     final now = DateTime.now();
-    final change = presentation.change(widget.range, now);
+    final range = widget.range;
+    final change = range == null ? null : presentation.change(range, now);
     final unit = presentation.unitSuffix;
     final locale = Localizations.localeOf(context).toString();
+    final period = widget.historyPeriod;
+    final bars = period == null
+        ? const <PriceBar>[]
+        : PriceBars.build(presentation.points, period, now: now, market: MarketHours.marketOf(presentation.instrument));
+    final latest = bars.lastOrNull;
+    final latestChange = latest?.change;
     return AssetShareData(
       instrument: presentation.instrument,
       name: displayLabel(context, presentation.instrument.nameKey),
       detailLine: '${presentation.symbol} · ${presentation.displayCurrency}'
           '${unit != null ? ' / ${displayLabel(context, unit)}' : ''}',
-      price: presentation.latestPrice,
+      // The newest row's own close, so the headline and the list agree.
+      price: latest == null ? presentation.latestPrice : Money(latest.close, presentation.displayCurrency).formatted(),
       changeLabel: change == null
-          ? null
+          ? (latest == null ? null : historyChangeLabel(context, latest))
           : signedFigure('${(change.percentValue * 100).toStringAsFixed(2)}%', isUp: change.isUp),
-      isUp: change?.isUp ?? presentation.isTrendingUp,
-      rangeLabel: displayLabel(context, widget.range.labelKey),
+      isUp: change?.isUp ?? (latestChange == null ? presentation.isTrendingUp : latestChange >= 0),
+      rangeLabel: range == null
+          ? (latest == null ? '' : historyPeriodLabel(context, latest))
+          : displayLabel(context, range.labelKey),
       dateLabel: DateFormat.yMMMd(locale).format(now),
-      points: widget.range.filter(presentation.points, now),
+      points: range == null ? const [] : range.filter(presentation.points, now),
+      history: period == null ? null : bars.reversed.toList(),
+      currencyCode: presentation.displayCurrency,
     );
   }
 
@@ -120,7 +148,8 @@ class _ShareAssetSheetState extends State<ShareAssetSheet> {
       image.dispose();
 
       final caption = assetShareCaption(l10n, data);
-      final filename = 'qima-${data.instrument.symbol.toLowerCase()}-${format.name}.png';
+      final subject = [data.instrument.symbol.toLowerCase(), if (widget.historyPeriod case final period?) 'history-${period.name}'].join('-');
+      final filename = 'qima-$subject-${format.name}.png';
       final file = XFile.fromData(bytes, mimeType: 'image/png', name: filename);
       await Clipboard.setData(ClipboardData(text: caption));
 

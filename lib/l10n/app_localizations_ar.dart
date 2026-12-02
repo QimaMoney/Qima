@@ -5903,11 +5903,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get historyCsvCurrency => 'العملة';
 
   @override
-  String get helpAssetDetailStep8Title => 'تصدير السجل';
+  String get helpAssetDetailStep8Title => 'مشاركة السجل أو تصديره';
 
   @override
   String get helpAssetDetailStep8Body =>
-      'افتح عرض السجل كاملًا واضغط أيقونة المشاركة لإرسال الجدول الذي تراه، حسب اليوم أو الشهر أو السنة، كملف CSV.';
+      'افتح عرض السجل كاملًا، حسب اليوم أو الشهر أو السنة. اضغط على المشاركة لنشر القائمة كصورة، أو على أيقونة الجدول لإرسال الجدول كاملًا كملف CSV.';
 
   @override
   String get marketMayBeClosed => 'قد يكون مغلقًا (إجازة)';
@@ -6838,4 +6838,162 @@ class AppLocalizationsAr extends AppLocalizations {
   String inflationEstimateLegend(String year, String used, String months) {
     return 'العمود المتقطع: $year محسوبة من $used من 12 شهرًا. غير منشور: $months';
   }
+
+  @override
+  String metricInfoAbout(String metric) {
+    return 'عن $metric';
+  }
+
+  @override
+  String get metricInfoMeaning => 'ماذا يعني';
+
+  @override
+  String get metricInfoReading => 'الأفضل والأسوأ';
+
+  @override
+  String get metricInfoNote =>
+      'قارن بشركات القطاع نفسه وبماضي الشركة. رقم واحد لا يروي القصة كلها، وهذا ليس نصيحة بالشراء أو البيع.';
+
+  @override
+  String get metricMarketCapMeaning =>
+      'قيمة الشركة كلها في السوق: سعر السهم مضروبًا في عدد الأسهم.';
+
+  @override
+  String get metricMarketCapReading =>
+      'لا الأعلى أفضل ولا الأقل. يدل على الحجم: الشركات الكبيرة تتحرك أقل عادةً، والصغيرة قد تنمو أسرع وتهبط أشد.';
+
+  @override
+  String get metricEnterpriseValueMeaning =>
+      'تكلفة شراء الشركة كلها: قيمتها السوقية زائد ديونها ناقص نقدها.';
+
+  @override
+  String get metricEnterpriseValueReading =>
+      'لا الأعلى أفضل ولا الأقل وحده. إن زادت كثيرًا على القيمة السوقية فالديون أكثر من النقد، وإن قلّت عنها فالنقد أكثر.';
+
+  @override
+  String get metricPeRatioMeaning =>
+      'كم تدفع مقابل كل وحدة من الربح السنوي، بالدولار أو الجنيه أو الريال.';
+
+  @override
+  String get metricPeRatioReading =>
+      'الأقل أرخص، والأعلى يعني أن السوق يتوقع نموًا. والمنخفض جدًا قد يكون تحذيرًا من تراجع الربح. الشركة الخاسرة ليس لها مكرر.';
+
+  @override
+  String get metricForwardPeMeaning =>
+      'السعر مقابل الربح الذي يتوقعه المحللون للسنة القادمة.';
+
+  @override
+  String get metricForwardPeReading =>
+      'الأقل أرخص. إن كان أقل من مكرر الربحية فالربح متوقع أن ينمو، وإن كان أعلى فمتوقع أن يتراجع. ودقته من دقة التوقعات.';
+
+  @override
+  String get metricPegRatioMeaning =>
+      'مكرر الربحية مقسومًا على نمو الربح السنوي الذي يتوقعه المحللون.';
+
+  @override
+  String get metricPegRatioReading =>
+      'الأقل أفضل: حوالي 1 يُعد غالبًا سعرًا عادلًا للنمو، وأقل من 1 رخيصًا، وأكثر من 2 غاليًا. لا يُعتمد عليه إن كان النمو قرب الصفر أو سالبًا.';
+
+  @override
+  String get metricPriceToSalesMeaning =>
+      'كم تدفع مقابل كل وحدة من المبيعات السنوية. مفيد حين لا تحقق الشركة ربحًا بعد.';
+
+  @override
+  String get metricPriceToSalesReading =>
+      'الأقل أرخص. الرقم المرتفع يحتاج نموًا سريعًا أو هوامش عالية ليكون منطقيًا، فقارنه داخل القطاع نفسه فقط.';
+
+  @override
+  String get metricPriceToBookMeaning =>
+      'السعر مقابل ما يتبقى للمساهمين دفتريًا: الأصول ناقص الالتزامات.';
+
+  @override
+  String get metricPriceToBookReading =>
+      'الأقل أرخص، وأقل من 1 يعني سعرًا دون القيمة الدفترية، وقد يكون فرصة أو علامة على مشكلة. يناسب البنوك والصناعة أكثر من البرمجيات.';
+
+  @override
+  String get metricEvToEbitdaMeaning =>
+      'قيمة الشركة كلها مع ديونها مقابل ربحها السنوي قبل الفوائد والضرائب والإهلاك.';
+
+  @override
+  String get metricEvToEbitdaReading =>
+      'الأقل أرخص. ولأنه يحسب الديون، يقارن بين شركات تختلف في الاقتراض بعدل أكثر من مكرر الربحية. والسالب يعني خسارة عند هذا المستوى.';
+
+  @override
+  String get metricBetaMeaning =>
+      'مقدار حركة السعر مع السوق خلال خمس سنوات. 1 يعني أنه يتحرك معه.';
+
+  @override
+  String get metricBetaReading =>
+      'لا أفضل ولا أسوأ، فهو يقيس التقلب. أكثر من 1 يتحرك أكثر من السوق صعودًا وهبوطًا، وأقل من 1 يتحرك أقل، وتحت 0 مال إلى التحرك عكسه.';
+
+  @override
+  String get metricRevenueMeaning =>
+      'كل ما باعته الشركة خلال آخر 12 شهرًا، قبل أي تكاليف.';
+
+  @override
+  String get metricRevenueReading =>
+      'الأعلى أفضل، والنمو سنة بعد سنة أفضل. ومبيعات تنمو مع خسائر تنمو أيضًا علامة تحذير.';
+
+  @override
+  String get metricNetIncomeMeaning =>
+      'ما بقي للمساهمين خلال آخر 12 شهرًا بعد كل التكاليف والفوائد والضرائب.';
+
+  @override
+  String get metricNetIncomeReading =>
+      'الموجب المتنامي أفضل، والسالب خسارة. قد تشوّه الأرباح أو الأعباء غير المتكررة سنة ما، فقارنه بالتدفق النقدي الحر.';
+
+  @override
+  String get metricProfitMarginMeaning =>
+      'نسبة ما يبقى ربحًا من المبيعات. 20% تعني بقاء 20 من كل 100.';
+
+  @override
+  String get metricProfitMarginReading =>
+      'الأعلى أفضل، والسالب خسارة على المبيعات. تختلف الهوامش كثيرًا: المتاجر الكبرى تحتفظ بنسبة صغيرة، وقد تتجاوز البرمجيات 20%.';
+
+  @override
+  String get metricEpsMeaning => 'ربح آخر 12 شهرًا موزعًا على الأسهم.';
+
+  @override
+  String get metricEpsReading =>
+      'الموجب المتنامي أفضل، والسالب خسارة لكل سهم. لا تقارنه بين الشركات لأن عدد الأسهم يختلف.';
+
+  @override
+  String get metricReturnOnEquityMeaning =>
+      'الربح السنوي على أموال المساهمين في الشركة.';
+
+  @override
+  String get metricReturnOnEquityReading =>
+      'الأعلى أفضل، وأكثر من 15% تقريبًا يُعد قويًا غالبًا. الديون الكثيرة قد ترفعه، فراجع الدين إلى حقوق الملكية أيضًا. والسالب خسارة.';
+
+  @override
+  String get metricReturnOnAssetsMeaning =>
+      'الربح السنوي على كل ما تملكه الشركة، أيًا كان مموله.';
+
+  @override
+  String get metricReturnOnAssetsReading =>
+      'الأعلى أفضل، وأكثر من 5% تقريبًا يُعد جيدًا غالبًا، والبنوك قرب 1%. تأثير الديون عليه أقل من العائد على حقوق الملكية.';
+
+  @override
+  String get metricCashMeaning =>
+      'النقد وما يمكن تحويله إلى نقد فورًا في نهاية آخر ربع.';
+
+  @override
+  String get metricCashReading =>
+      'الأكثر أكثر أمانًا، خصوصًا مقابل الديون وما تنفقه شركة خاسرة في سنة. والزائد كثيرًا على الحاجة قد يعني مالًا معطلًا.';
+
+  @override
+  String get metricDebtToEquityMeaning =>
+      'ما على الشركة من دين لكل 100 من أموال المساهمين. 100% تعني دينًا يساوي حقوق الملكية.';
+
+  @override
+  String get metricDebtToEquityReading =>
+      'الأقل أكثر أمانًا. أكثر من 200% تقريبًا يُعد مرتفعًا غالبًا، وإن كانت البنوك والمرافق تحمل أكثر عادةً. وقد يكبر جدًا إن صغرت حقوق الملكية.';
+
+  @override
+  String get metricFreeCashFlowMeaning =>
+      'النقد المتبقي خلال آخر 12 شهرًا بعد تشغيل العمل والإنفاق على المعدات والمباني.';
+
+  @override
+  String get metricFreeCashFlowReading =>
+      'الموجب المتنامي أفضل: يموّل التوزيعات أو سداد الدين أو النمو. والسالب يعني استهلاك النقد، وقد يكون مقبولًا مع استثمار كبير.';
 }

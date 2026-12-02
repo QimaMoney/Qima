@@ -407,6 +407,74 @@ class _PriceHistoryRowsState extends State<PriceHistoryRows> {
   }
 }
 
+/// The newest of [bars] as compact rows for a shared image: as many as its
+/// height fits, on one shared scale, with nothing to tap.
+class PriceHistoryShareRows extends StatelessWidget {
+  /// Newest first.
+  final List<PriceBar> bars;
+  final String currencyCode;
+
+  const PriceHistoryShareRows({super.key, required this.bars, required this.currencyCode});
+
+  static const double _minRowHeight = 26;
+  static const double _maxRowHeight = 38;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final shown = bars.take(constraints.maxHeight ~/ _minRowHeight).toList();
+        if (shown.isEmpty) return const SizedBox.shrink();
+        final height = (constraints.maxHeight / shown.length).clamp(_minRowHeight, _maxRowHeight);
+        final scale = historyScale(shown);
+        // Figures shrink rather than wrap or run into each other.
+        Widget cell(String text, TextStyle style, {bool end = false}) => SizedBox(
+          height: height,
+          child: Padding(
+            padding: EdgeInsetsDirectional.only(start: end ? DS.spaceXS : 0),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: end ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+              child: Text(text, maxLines: 1, style: style),
+            ),
+          ),
+        );
+        return Table(
+          defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+          columnWidths: const {
+            // Text takes what it needs up to a share of the row, which leaves
+            // the range bar at least a fifth.
+            0: MinColumnWidth(IntrinsicColumnWidth(), FractionColumnWidth(0.32)),
+            1: FlexColumnWidth(),
+            2: MinColumnWidth(IntrinsicColumnWidth(), FractionColumnWidth(0.28)),
+            3: MinColumnWidth(IntrinsicColumnWidth(), FractionColumnWidth(0.2)),
+          },
+          children: [
+            for (final (i, bar) in shown.indexed)
+              TableRow(
+                decoration: i == 0 ? null : BoxDecoration(border: Border(top: BorderSide(color: colors.hairline))),
+                children: [
+                  cell(historyPeriodLabel(context, bar), _labelStyle(colors).copyWith(fontSize: 12)),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: DS.spaceXS),
+                    child: HistoryRangeBar(bar: bar, scale: scale),
+                  ),
+                  cell(_price(bar.close, currencyCode), _labelStyle(colors).copyWith(fontSize: 12), end: true),
+                  cell(
+                    historyChangeLabel(context, bar) ?? '',
+                    TextStyle(color: QimaColors.trendColor((bar.change ?? 0) >= 0, colors), fontSize: 11, fontWeight: FontWeight.w500),
+                    end: true,
+                  ),
+                ],
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
 /// The History card on an instrument's screen: the latest few days, months
 /// or years, and a way to the full list.
 class PriceHistoryCard extends StatelessWidget {

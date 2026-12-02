@@ -9992,13 +9992,13 @@ abstract class AppLocalizations {
   /// Help step on the asset page.
   ///
   /// In en, this message translates to:
-  /// **'Export the history'**
+  /// **'Share or export the history'**
   String get helpAssetDetailStep8Title;
 
   /// Help step body on the asset page.
   ///
   /// In en, this message translates to:
-  /// **'Open Show all history and tap the share icon to send the table you are looking at, by day, month or year, as a CSV file.'**
+  /// **'Open Show all history, by day, month or year. Tap share to post the list as an image, or the table icon to send the whole table as a CSV file.'**
   String get helpAssetDetailStep8Body;
 
   /// Shown for a market on a day that may be a public holiday worked out from the calendar, which the exchange has not been seen to confirm.
@@ -11410,6 +11410,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dashed bar: {year} is worked out from {used} of 12 months. Not published: {months}'**
   String inflationEstimateLegend(String year, String used, String months);
+
+  /// Label of the info button beside a figure such as P/E.
+  ///
+  /// In en, this message translates to:
+  /// **'About {metric}'**
+  String metricInfoAbout(String metric);
+
+  /// No description provided for @metricInfoMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'What it means'**
+  String get metricInfoMeaning;
+
+  /// No description provided for @metricInfoReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Better or worse'**
+  String get metricInfoReading;
+
+  /// No description provided for @metricInfoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare with companies in the same industry and with the company\'s own past. One figure is never the whole story, and this is not advice to buy or sell.'**
+  String get metricInfoNote;
+
+  /// No description provided for @metricMarketCapMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'What the whole company is worth on the market: the share price times the number of shares.'**
+  String get metricMarketCapMeaning;
+
+  /// No description provided for @metricMarketCapReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Neither high nor low is better. It tells you size: larger companies tend to move less, smaller ones can grow faster and fall harder.'**
+  String get metricMarketCapReading;
+
+  /// No description provided for @metricEnterpriseValueMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'What it would cost to buy the whole company: its market cap plus its debt, minus its cash.'**
+  String get metricEnterpriseValueMeaning;
+
+  /// No description provided for @metricEnterpriseValueReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Neither high nor low is better by itself. Well above market cap means more debt than cash; below it means more cash than debt.'**
+  String get metricEnterpriseValueReading;
+
+  /// No description provided for @metricPeRatioMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'How much you pay for each unit of yearly profit: 20 means 20 paid for every 1 earned.'**
+  String get metricPeRatioMeaning;
+
+  /// No description provided for @metricPeRatioReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower is cheaper, higher means the market expects growth. Very low can also be a warning that profit may fall. A company that loses money has no P/E.'**
+  String get metricPeRatioReading;
+
+  /// No description provided for @metricForwardPeMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'The price against the profit analysts expect over the coming year.'**
+  String get metricForwardPeMeaning;
+
+  /// No description provided for @metricForwardPeReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower is cheaper. Below the P/E means profit is expected to grow; above it means profit is expected to shrink. It is only as good as the forecasts.'**
+  String get metricForwardPeReading;
+
+  /// No description provided for @metricPegRatioMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'The P/E divided by the profit growth analysts expect each year.'**
+  String get metricPegRatioMeaning;
+
+  /// No description provided for @metricPegRatioReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower is better: about 1 is often seen as a fair price for the growth, below 1 as cheap, above 2 as expensive. It is unreliable when growth is near zero or negative.'**
+  String get metricPegRatioReading;
+
+  /// No description provided for @metricPriceToSalesMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'How much you pay for each unit of yearly sales. Useful when a company makes no profit yet.'**
+  String get metricPriceToSalesMeaning;
+
+  /// No description provided for @metricPriceToSalesReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower is cheaper. A high figure needs fast growth or high margins to make sense, so compare it only within the same industry.'**
+  String get metricPriceToSalesReading;
+
+  /// No description provided for @metricPriceToBookMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'The price against what would be left for shareholders on paper: assets minus debts.'**
+  String get metricPriceToBookMeaning;
+
+  /// No description provided for @metricPriceToBookReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower is cheaper, and below 1 means the price is under the paper value, which can be a bargain or a sign of trouble. It suits banks and industry better than software.'**
+  String get metricPriceToBookReading;
+
+  /// No description provided for @metricEvToEbitdaMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole company\'s value, debt included, against its yearly profit before interest, tax and wear on equipment.'**
+  String get metricEvToEbitdaMeaning;
+
+  /// No description provided for @metricEvToEbitdaReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower is cheaper. Since it counts debt, it compares companies with different borrowing more fairly than P/E. Negative means it loses money at this level.'**
+  String get metricEvToEbitdaReading;
+
+  /// No description provided for @metricBetaMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'How much the price has moved with the market over five years. 1 moves with it.'**
+  String get metricBetaMeaning;
+
+  /// No description provided for @metricBetaReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Neither is better; it measures swings. Above 1 moves more than the market, up and down. Below 1 moves less. Below 0 has tended to move against it.'**
+  String get metricBetaReading;
+
+  /// No description provided for @metricRevenueMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything the company sold over the last 12 months, before any costs.'**
+  String get metricRevenueMeaning;
+
+  /// No description provided for @metricRevenueReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher is better, and growth year after year is better still. Sales that grow while losses also grow are a warning.'**
+  String get metricRevenueReading;
+
+  /// No description provided for @metricNetIncomeMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'What was left for shareholders over the last 12 months after all costs, interest and tax.'**
+  String get metricNetIncomeMeaning;
+
+  /// No description provided for @metricNetIncomeReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Positive and growing is better; negative is a loss. One-time gains or charges can distort a year, so check it against free cash flow.'**
+  String get metricNetIncomeReading;
+
+  /// No description provided for @metricProfitMarginMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'The share of sales left as profit. 20% means 20 kept from every 100 sold.'**
+  String get metricProfitMarginMeaning;
+
+  /// No description provided for @metricProfitMarginReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher is better, and negative means a loss on sales. Normal margins differ a lot: supermarkets keep a few percent, software can keep over 20%.'**
+  String get metricProfitMarginReading;
+
+  /// No description provided for @metricEpsMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'The last 12 months\' profit divided among the shares.'**
+  String get metricEpsMeaning;
+
+  /// No description provided for @metricEpsReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Positive and growing is better; negative is a loss per share. Do not compare it between companies: the number of shares differs.'**
+  String get metricEpsReading;
+
+  /// No description provided for @metricReturnOnEquityMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'The yearly profit made on the money shareholders have in the company.'**
+  String get metricReturnOnEquityMeaning;
+
+  /// No description provided for @metricReturnOnEquityReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher is better; above about 15% is often seen as strong. Heavy debt can push it up, so check debt/equity too. Negative means a loss.'**
+  String get metricReturnOnEquityReading;
+
+  /// No description provided for @metricReturnOnAssetsMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'The yearly profit made on everything the company owns, whoever paid for it.'**
+  String get metricReturnOnAssetsMeaning;
+
+  /// No description provided for @metricReturnOnAssetsReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher is better; above about 5% is often seen as good, though banks run near 1%. Debt inflates it less than return on equity.'**
+  String get metricReturnOnAssetsReading;
+
+  /// No description provided for @metricCashMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'The cash, and what can be turned into cash at once, at the end of the latest quarter.'**
+  String get metricCashMeaning;
+
+  /// No description provided for @metricCashReading.
+  ///
+  /// In en, this message translates to:
+  /// **'More is safer, above all against debt and against what a loss-making company spends in a year. Far more than it needs can mean money sitting idle.'**
+  String get metricCashReading;
+
+  /// No description provided for @metricDebtToEquityMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'What the company owes for every 100 of shareholders\' own money. 100% means as much debt as equity.'**
+  String get metricDebtToEquityMeaning;
+
+  /// No description provided for @metricDebtToEquityReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower is safer. Above about 200% is often seen as high, though banks and utilities normally carry more. Small equity can make it very large.'**
+  String get metricDebtToEquityReading;
+
+  /// No description provided for @metricFreeCashFlowMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'The cash left over the last 12 months after running the business and paying for equipment and buildings.'**
+  String get metricFreeCashFlowMeaning;
+
+  /// No description provided for @metricFreeCashFlowReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Positive and growing is better: it can pay dividends, debt or growth. Negative means it burns cash, which can be fine while it invests heavily.'**
+  String get metricFreeCashFlowReading;
 }
 
 class _AppLocalizationsDelegate

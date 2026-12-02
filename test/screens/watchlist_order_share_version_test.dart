@@ -10,14 +10,17 @@ import 'package:qima/models/chart_range.dart';
 import 'package:qima/models/fx_history.dart';
 import 'package:qima/models/instrument_catalog.dart';
 import 'package:qima/models/money.dart';
+import 'package:qima/models/price_bar.dart';
 import 'package:qima/models/quote.dart';
 import 'package:qima/models/share_format.dart';
 import 'package:qima/models/watch_card.dart';
+import 'package:qima/screens/price_history_screen.dart';
 import 'package:qima/screens/settings_screen.dart';
 import 'package:qima/screens/share_asset_sheet.dart';
 import 'package:qima/screens/watchlist_screen.dart';
 import 'package:qima/theme/app_theme.dart';
 import 'package:qima/widgets/asset_share_card.dart';
+import 'package:qima/widgets/price_history.dart';
 
 import '../helpers/app_blocs.dart';
 import '../helpers/money_provider.dart';
@@ -151,6 +154,59 @@ void main() {
         expect(image.height, closeTo(format.heightPx, 1));
         image.dispose();
       }
+    });
+
+    for (final locale in const [Locale('en'), Locale('ar')]) {
+      for (final period in historyPeriods) {
+        testWidgets('the ${period.name} history lays out cleanly in every shape (${locale.languageCode})', (tester) async {
+          await tester.binding.setSurfaceSize(const Size(430, 1400));
+          addTearDown(() => tester.binding.setSurfaceSize(null));
+          await tester.pumpWidget(harness(Scaffold(body: ShareAssetSheet.history(card: goldCard, period: period)), locale: locale));
+          await tester.pump();
+
+          for (final destination in ShareDestination.values) {
+            final chip = find.byWidgetPredicate((w) => w is ChoiceChip && (w.label as Text).data == _label(tester, destination));
+            await tester.tap(chip);
+            await tester.pump();
+
+            expect(tester.takeException(), isNull, reason: destination.name);
+            final rows = find.byType(PriceHistoryShareRows);
+            expect(find.descendant(of: rows, matching: find.byType(HistoryRangeBar)), findsWidgets);
+            // The test font is a full em per letter, wider than any real one.
+            for (final text in find.descendant(of: rows, matching: find.byType(FittedBox)).evaluate()) {
+              final box = tester.getRect(find.byElementPredicate((e) => e == text));
+              expect(tester.getRect(rows).inflate(0.5).contains(box.topLeft), isTrue, reason: destination.name);
+              expect(tester.getRect(rows).inflate(0.5).contains(box.bottomRight), isTrue, reason: destination.name);
+            }
+            // Only rows that fit: none runs out of its space into the site line.
+            expect(
+              tester.getSize(find.descendant(of: rows, matching: find.byType(Table))).height,
+              lessThanOrEqualTo(tester.getSize(rows).height),
+              reason: destination.name,
+            );
+          }
+        });
+      }
+    }
+
+    testWidgets('the history headline is the newest row, in the period picked on the screen', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(430, 1400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(harness(PriceHistoryScreen(card: goldCard, initialPeriod: BarPeriod.day)));
+      await tester.pump();
+
+      await tester.tap(find.byKey(const ValueKey('historyShare')));
+      // Not pumpAndSettle: the screen's history download bar never settles.
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      final data = tester.widget<AssetShareCard>(find.byType(AssetShareCard)).data;
+      final bars = data.history!;
+      expect(bars.first.period, BarPeriod.day);
+      expect(bars.first.start.isAfter(bars.last.start), isTrue);
+      expect(data.price, Money(bars.first.close, 'USD').formatted());
+      expect(data.changeLabel, contains('${(bars.first.change! * 100).toStringAsFixed(2)}%'));
+      expect(tester.widget<SelectableText>(find.byType(SelectableText)).data, contains(data.rangeLabel));
     });
 
     testWidgets('the size label keeps width × height left-to-right in Arabic', (tester) async {

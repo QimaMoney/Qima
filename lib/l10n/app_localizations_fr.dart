@@ -5927,11 +5927,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get historyCsvCurrency => 'Devise';
 
   @override
-  String get helpAssetDetailStep8Title => 'Exporter l\'historique';
+  String get helpAssetDetailStep8Title => 'Partager ou exporter l\'historique';
 
   @override
   String get helpAssetDetailStep8Body =>
-      'Ouvrez Voir tout l’historique et touchez l\'icône de partage pour envoyer le tableau affiché, par jour, mois ou année, en fichier CSV.';
+      'Ouvrez Voir tout l’historique, par jour, mois ou année. Touchez partager pour publier la liste en image, ou l\'icône de tableau pour envoyer tout le tableau en fichier CSV.';
 
   @override
   String get marketMayBeClosed => 'Peut être fermé (jour férié)';
@@ -6849,4 +6849,163 @@ class AppLocalizationsFr extends AppLocalizations {
   String inflationEstimateLegend(String year, String used, String months) {
     return 'Barre en pointillés : $year est calculé à partir de $used mois sur 12. Non publié : $months';
   }
+
+  @override
+  String metricInfoAbout(String metric) {
+    return 'À propos : $metric';
+  }
+
+  @override
+  String get metricInfoMeaning => 'Ce que cela signifie';
+
+  @override
+  String get metricInfoReading => 'Mieux ou moins bien';
+
+  @override
+  String get metricInfoNote =>
+      'Comparez avec des entreprises du même secteur et avec le passé de l\'entreprise. Un seul chiffre ne dit jamais tout, et ceci n\'est pas un conseil d\'achat ou de vente.';
+
+  @override
+  String get metricMarketCapMeaning =>
+      'Ce que vaut toute l\'entreprise en bourse : le cours de l\'action multiplié par le nombre d\'actions.';
+
+  @override
+  String get metricMarketCapReading =>
+      'Ni haut ni bas n\'est mieux. Cela indique la taille : les grandes entreprises bougent souvent moins ; les petites peuvent croître plus vite et chuter plus fort.';
+
+  @override
+  String get metricEnterpriseValueMeaning =>
+      'Ce qu\'il en coûterait d\'acheter toute l\'entreprise : sa capitalisation plus sa dette, moins sa trésorerie.';
+
+  @override
+  String get metricEnterpriseValueReading =>
+      'Ni haut ni bas n\'est mieux en soi. Bien au-dessus de la capitalisation : plus de dette que de trésorerie ; en dessous : l\'inverse.';
+
+  @override
+  String get metricPeRatioMeaning =>
+      'Combien vous payez pour chaque unité de bénéfice annuel.';
+
+  @override
+  String get metricPeRatioReading =>
+      'Plus bas est moins cher ; plus haut, le marché attend de la croissance. Très bas peut aussi annoncer une baisse du bénéfice. Une entreprise en perte n\'a pas de PER.';
+
+  @override
+  String get metricForwardPeMeaning =>
+      'Le cours face au bénéfice que les analystes attendent pour l\'année à venir.';
+
+  @override
+  String get metricForwardPeReading =>
+      'Plus bas est moins cher. Sous le PER, une hausse du bénéfice est attendue ; au-dessus, une baisse. Il vaut ce que valent les prévisions.';
+
+  @override
+  String get metricPegRatioMeaning =>
+      'Le PER divisé par la croissance annuelle du bénéfice attendue par les analystes.';
+
+  @override
+  String get metricPegRatioReading =>
+      'Plus bas est mieux : environ 1 est souvent vu comme un prix juste pour cette croissance, moins de 1 bon marché, plus de 2 cher. Peu fiable si la croissance est proche de zéro ou négative.';
+
+  @override
+  String get metricPriceToSalesMeaning =>
+      'Combien vous payez pour chaque unité de ventes annuelles. Utile quand l\'entreprise ne gagne pas encore d\'argent.';
+
+  @override
+  String get metricPriceToSalesReading =>
+      'Plus bas est moins cher. Un chiffre élevé suppose une forte croissance ou de fortes marges : comparez seulement dans le même secteur.';
+
+  @override
+  String get metricPriceToBookMeaning =>
+      'Le cours face à ce qui resterait aux actionnaires dans les comptes : actifs moins dettes.';
+
+  @override
+  String get metricPriceToBookReading =>
+      'Plus bas est moins cher, et moins de 1 est sous la valeur comptable : une affaire ou un signe de difficulté. Convient mieux aux banques et à l\'industrie qu\'aux logiciels.';
+
+  @override
+  String get metricEvToEbitdaMeaning =>
+      'La valeur de toute l\'entreprise, dette comprise, face à son bénéfice annuel avant intérêts, impôts et amortissements.';
+
+  @override
+  String get metricEvToEbitdaReading =>
+      'Plus bas est moins cher. Comme il compte la dette, il compare mieux que le PER des entreprises diversement endettées. Négatif : perte à ce niveau.';
+
+  @override
+  String get metricBetaMeaning =>
+      'À quel point le cours a suivi le marché sur cinq ans. 1 bouge comme lui.';
+
+  @override
+  String get metricBetaReading =>
+      'Aucun n\'est mieux ; il mesure les variations. Plus de 1 bouge plus que le marché, à la hausse et à la baisse. Moins de 1, moins. Sous 0, il a eu tendance à aller à l\'inverse.';
+
+  @override
+  String get metricRevenueMeaning =>
+      'Tout ce que l\'entreprise a vendu sur les 12 derniers mois, avant les coûts.';
+
+  @override
+  String get metricRevenueReading =>
+      'Plus haut est mieux, et une hausse année après année encore mieux. Des ventes qui montent avec les pertes sont un avertissement.';
+
+  @override
+  String get metricNetIncomeMeaning =>
+      'Ce qui est resté aux actionnaires sur les 12 derniers mois après coûts, intérêts et impôts.';
+
+  @override
+  String get metricNetIncomeReading =>
+      'Positif et en hausse est mieux ; négatif est une perte. Des gains ou charges exceptionnels peuvent fausser une année : comparez au flux de trésorerie disponible.';
+
+  @override
+  String get metricProfitMarginMeaning =>
+      'La part des ventes qui reste en bénéfice. 20 % signifie 20 gardés sur 100 vendus.';
+
+  @override
+  String get metricProfitMarginReading =>
+      'Plus haut est mieux, et négatif est une perte sur les ventes. Cela varie beaucoup : les supermarchés gardent quelques pour cent, les logiciels parfois plus de 20 %.';
+
+  @override
+  String get metricEpsMeaning =>
+      'Le bénéfice des 12 derniers mois réparti entre les actions.';
+
+  @override
+  String get metricEpsReading =>
+      'Positif et en hausse est mieux ; négatif est une perte par action. Ne le comparez pas entre entreprises : le nombre d\'actions diffère.';
+
+  @override
+  String get metricReturnOnEquityMeaning =>
+      'Le bénéfice annuel sur l\'argent des actionnaires dans l\'entreprise.';
+
+  @override
+  String get metricReturnOnEquityReading =>
+      'Plus haut est mieux ; plus de 15 % environ est souvent vu comme solide. Beaucoup de dette peut le gonfler : regardez aussi dette/capitaux propres. Négatif est une perte.';
+
+  @override
+  String get metricReturnOnAssetsMeaning =>
+      'Le bénéfice annuel sur tout ce que possède l\'entreprise, quel que soit le financement.';
+
+  @override
+  String get metricReturnOnAssetsReading =>
+      'Plus haut est mieux ; plus de 5 % environ est souvent vu comme bon, même si les banques sont près de 1 %. La dette le gonfle moins que la rentabilité des capitaux propres.';
+
+  @override
+  String get metricCashMeaning =>
+      'L\'argent disponible, et ce qui le devient aussitôt, à la fin du dernier trimestre.';
+
+  @override
+  String get metricCashReading =>
+      'Plus est plus sûr, surtout face à la dette et à ce qu\'une entreprise en perte dépense en un an. Bien plus que nécessaire peut être de l\'argent qui dort.';
+
+  @override
+  String get metricDebtToEquityMeaning =>
+      'Ce que l\'entreprise doit pour 100 d\'argent des actionnaires. 100 % signifie autant de dette que de capitaux propres.';
+
+  @override
+  String get metricDebtToEquityReading =>
+      'Plus bas est plus sûr. Plus de 200 % environ est souvent vu comme élevé, même si banques et services publics en portent plus. De faibles capitaux propres peuvent le faire exploser.';
+
+  @override
+  String get metricFreeCashFlowMeaning =>
+      'L\'argent restant sur les 12 derniers mois après l\'activité et l\'achat d\'équipements et de bâtiments.';
+
+  @override
+  String get metricFreeCashFlowReading =>
+      'Positif et en hausse est mieux : il peut payer dividendes, dette ou croissance. Négatif, elle consomme de l\'argent, ce qui peut être normal si elle investit beaucoup.';
 }
