@@ -19,7 +19,6 @@ import '../../models/merchant_rule.dart';
 import '../../models/reconciliation.dart';
 import '../../models/message_shape.dart';
 import '../../models/minor_units.dart';
-import '../../models/money_settings.dart';
 import '../../models/statement_facts.dart';
 import '../../models/statement_reader.dart';
 import '../../services/import/bank_messages.dart';
@@ -33,6 +32,7 @@ import '../../theme/help_topics.dart';
 import '../../widgets/help_button.dart';
 import 'accounts_screens.dart';
 import 'bank_messages_screen.dart';
+import 'import_row_sheet.dart';
 
 /// Import a statement: from Files (PDF, Excel, CSV), screenshots from
 /// Photos, or whatever of those is on the clipboard. Share › Qima from another app
@@ -447,7 +447,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                 currency: c.row.currency ?? account.currency ?? '',
                 ticked: _tickedOf(c),
                 isIn: _isIn[c.key] ?? c.row.isIn,
-                categoryName: _categoryName(l10n, money.book.accounts[_category[c.key] ?? c.categoryId] ?? money.book.accounts.values.first, isIn: _isIn[c.key] ?? c.row.isIn),
+                categoryName: importCategoryName(l10n, money.book.accounts[_category[c.key] ?? c.categoryId] ?? money.book.accounts.values.first, isIn: _isIn[c.key] ?? c.row.isIn),
                 onTicked: (v) => setState(() => _ticked[c.key] = v),
                 onTap: () => _edit(c, money, account, item, accounts),
                 onAdd: _saving ? null : () => _addOne(c),
@@ -508,73 +508,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
 
   /// Puts one message in another account.
   Future<void> _move(ImportItem item, BookAccount current, List<BookAccount> accounts) async {
-    final picked = await _pickAccount(context, current, accounts);
+    final picked = await pickImportAccount(context, current, accounts);
     if (picked == null || picked == current.id || !mounted) return;
     setState(() => _accountOf[item.id] = picked);
-  }
-
-  static bool _isRepayment(EntryTemplate t) => t == EntryTemplate.repaymentIn || t == EntryTemplate.repaymentOut;
-
-  /// Asks who a row was lent to, borrowed from or settled with. A repayment
-  /// picks from [known], the people something is open with; lending and
-  /// borrowing take a name, which may be someone new. Null when the person
-  /// backs out.
-  Future<BookAccount?> _pickPerson(BuildContext context, EntryTemplate template, List<BookAccount> known, String currency) async {
-    final l10n = AppLocalizations.of(context)!;
-    final money = context.read<MoneyCubit>();
-    if (_isRepayment(template)) {
-      final id = await showModalBottomSheet<String>(
-        context: context,
-        showDragHandle: true,
-        useSafeArea: true,
-        builder: (sheet) => SafeArea(
-          child: ListView(shrinkWrap: true, children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(DS.spaceMD, 0, DS.spaceMD, DS.spaceXS),
-              child: Text(l10n.template(template), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-            ),
-            for (final a in known)
-              ListTile(
-                key: ValueKey('importPersonPick-${a.id}'),
-                leading: Icon(MoneyIcons.account(a)),
-                title: Text(l10n.accountName(a)),
-                onTap: () => Navigator.of(sheet).pop(a.id),
-              ),
-          ]),
-        ),
-      );
-      return known.where((a) => a.id == id).firstOrNull;
-    }
-    final name = await showDialog<String>(context: context, builder: (_) => _PersonNameDialog(title: l10n.template(template)));
-    if (name == null || name.isEmpty) return null;
-    return money.personAccount(name, currency, owesMe: template == EntryTemplate.lent);
-  }
-
-  /// Asks which of [accounts] a message or a row belongs to; null when the
-  /// person backs out.
-  Future<String?> _pickAccount(BuildContext context, BookAccount current, List<BookAccount> accounts) {
-    final l10n = AppLocalizations.of(context)!;
-    return showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      useSafeArea: true,
-      builder: (sheet) => SafeArea(
-        child: ListView(shrinkWrap: true, children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(DS.spaceMD, 0, DS.spaceMD, DS.spaceXS),
-            child: Text(l10n.importMoveMessage, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-          ),
-          for (final a in accounts)
-            ListTile(
-              key: ValueKey('importMoveTo-${a.id}'),
-              leading: Icon(MoneyIcons.account(a)),
-              title: Text(l10n.accountName(a)),
-              trailing: a.id == current.id ? Icon(Icons.check, color: sheet.colors.brandText) : null,
-              onTap: () => Navigator.of(sheet).pop(a.id),
-            ),
-        ]),
-      ),
-    );
   }
 
   /// A file's rows with the person's corrections in.
@@ -582,203 +518,28 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         for (var i = 0; i < item.rows.length; i++) _edited['${item.id}:$i'] ?? item.rows[i],
       ];
 
-  String _categoryName(AppLocalizations l10n, BookAccount a, {required bool isIn}) {
-    final person = ImportPlanner.personTemplate(a, isIn: isIn);
-    if (person != null) return '${l10n.template(person)} · ${l10n.accountName(a)}';
-    return a.side.onBalanceSheet ? l10n.importTransferWith(l10n.accountName(a)) : l10n.accountName(a);
-  }
-
-  /// Lets the person correct a row before it is added: its name, amount,
-  /// date and direction, the card or account it was on, and what it is (a
-  /// category, or a move to or from another of their accounts). The account
-  /// is the whole file's: a message is one row, and a statement's rows all
-  /// came from the one account, so changing it moves them together.
+  /// Opens a row: the bank's message when it came as one, and what was
+  /// read from it, for the person to correct before it is added.
   Future<void> _edit(ImportCandidate c, MoneyState money, BookAccount account, ImportItem item, List<BookAccount> accounts) async {
-    final l10n = AppLocalizations.of(context)!;
-    final currency = account.currency ?? 'SAR';
-    var isIn = _isIn[c.key] ?? c.row.isIn;
-    var category = _category[c.key] ?? c.categoryId;
-    var date = c.row.date;
-    var always = _always[c.key] ?? false;
-    final nameText = c.row.description.isEmpty ? c.row.detail : c.row.description;
-    final amountText = minorFieldText(MinorUnits.fromMajor(c.row.amount.abs(), currency), currency);
-    var paidWith = account;
-    String guessed() => ImportPlanner.guessCategory(c.row.description,
-            detail: c.row.detail, isIn: isIn, categorizer: Categorizer(money.book, rules: money.settings.categoryRules, learned: money.settings.merchantRules))
-        .categoryId;
-    final result = await showModalBottomSheet<(bool, String, StatementRow, String, bool)>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => _SheetFields(name: nameText, amount: amountText, builder: (sheet, name, amount) => StatefulBuilder(builder: (sheet, setSheet) {
-        final side = isIn ? AccountSide.income : AccountSide.spending;
-        final cats = money.categories(side);
-        final others = ImportPlanner.counterparts(money.balanceAccounts, paidWith);
-        // Money back from a shop keeps its spending category (a refund).
-        final options = isIn ? [...cats, ...money.categories(AccountSide.spending)] : cats;
-        // People in the account's currency: who owes the person, and whom
-        // the person owes.
-        final people = [
-          for (final a in money.accounts)
-            if (!a.archived && a.currency == paidWith.currency && (a.type == AccountType.receivable || a.type == AccountType.payable)) a,
-        ];
-        final withPerson = people.where((a) => a.id == category).firstOrNull;
-        if (!options.any((a) => a.id == category) && !others.any((a) => a.id == category) && withPerson == null) category = cats.firstOrNull?.id ?? category;
-        StatementRow? edited() {
-          final minor = parseMinor(amount.text, currency);
-          if (minor == null || minor <= 0) return null;
-          final text = name.text.trim();
-          final major = MinorUnits.toMajor(minor, currency);
-          final changedName = text != nameText;
-          return StatementRow(
-            date: date,
-            dateGuessed: c.row.dateGuessed && date == c.row.date,
-            description: changedName ? text : c.row.description,
-            detail: changedName ? '' : c.row.detail,
-            amount: isIn ? major : -major,
-            signGuessed: false,
-            currency: c.row.currency,
-            balance: c.row.balance,
-            line: c.row.line,
-            doubtful: c.row.doubtful,
-          );
-        }
-
-        void done(String id) {
-          final row = edited();
-          if (row == null) return;
-          Navigator.of(sheet).pop((isIn, id, row, paidWith.id, always));
-        }
-
-        Widget tile(BookAccount a, {required String title}) => ListTile(
-              key: ValueKey('importPick-${a.id}'),
-              leading: Icon(MoneyIcons.account(a)),
-              title: Text(title),
-              trailing: a.id == category ? Icon(Icons.check, color: sheet.colors.brandText) : null,
-              onTap: () => done(a.id),
-            );
-        // A move between accounts is taken back by tapping it again: the
-        // row is then an ordinary one, in the category it would have had.
-        Widget otherTile(BookAccount a) => ListTile(
-              key: ValueKey('importPick-${a.id}'),
-              leading: Icon(MoneyIcons.account(a)),
-              title: Text(l10n.accountName(a)),
-              trailing: a.id == category ? Icon(Icons.check, color: sheet.colors.brandText) : null,
-              onTap: () => a.id == category ? setSheet(() => category = guessed()) : done(a.id),
-            );
-        final heading = TextStyle(color: sheet.colors.textSecondary, fontSize: 13, fontWeight: FontWeight.w700);
-        return SafeArea(
-          child: Padding(
-            padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheet).bottom),
-            child: ListView(shrinkWrap: true, padding: const EdgeInsets.only(bottom: DS.spaceMD), children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: DS.spaceMD),
-                child: Row(children: [
-                  Expanded(child: Text(l10n.importEditRow, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
-                  TextButton(key: const ValueKey('importRowDone'), onPressed: () => done(category), child: Text(l10n.commonDone)),
-                ]),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(DS.spaceMD, DS.spaceSM, DS.spaceMD, 0),
-                child: TextField(
-                  key: const ValueKey('importRowName'),
-                  controller: name,
-                  decoration: InputDecoration(labelText: l10n.importRowName, border: const OutlineInputBorder()),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(DS.spaceMD, DS.spaceSM, DS.spaceMD, 0),
-                child: AmountField(key: const ValueKey('importRowAmount'), controller: amount, label: l10n.entryAmount, currency: currency),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(DS.spaceMD, DS.spaceSM, DS.spaceMD, 0),
-                child: DateField(label: l10n.entryDate, value: date, onChanged: (d) => setSheet(() => date = DateTime(d.year, d.month, d.day, date.hour, date.minute))),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(DS.spaceMD),
-                child: SegmentedButton<bool>(
-                  segments: [
-                    ButtonSegment(value: false, label: Text(l10n.moneyOut), icon: const Icon(Icons.north_east, size: 16)),
-                    ButtonSegment(value: true, label: Text(l10n.moneyIn), icon: const Icon(Icons.south_west, size: 16)),
-                  ],
-                  selected: {isIn},
-                  onSelectionChanged: (v) => setSheet(() {
-                    isIn = v.first;
-                    if (others.any((a) => a.id == category) || withPerson != null) return;
-                    category = guessed();
-                  }),
-                ),
-              ),
-              if (accounts.length > 1) ...[
-                Padding(padding: const EdgeInsets.symmetric(horizontal: DS.spaceMD), child: Text(l10n.importRowAccount, style: heading)),
-                ListTile(
-                  key: const ValueKey('importRowAccount'),
-                  leading: Icon(MoneyIcons.account(paidWith)),
-                  title: Text(l10n.accountName(paidWith)),
-                  subtitle: item.rows.length > 1 ? Text(l10n.importRowAccountWholeFile) : null,
-                  trailing: const Icon(Icons.unfold_more),
-                  onTap: () async {
-                    final picked = await _pickAccount(sheet, paidWith, accounts);
-                    final to = accounts.where((a) => a.id == picked).firstOrNull;
-                    if (to == null || !sheet.mounted) return;
-                    setSheet(() {
-                      paidWith = to;
-                      // It can't be a move to the account it is on.
-                      if (category == to.id) category = guessed();
-                    });
-                  },
-                ),
-                const SizedBox(height: DS.spaceSM),
-              ],
-              SwitchListTile(
-                key: const ValueKey('importAlways'),
-                value: always,
-                onChanged: (v) => setSheet(() => always = v),
-                title: Text(l10n.ruleAlwaysDoThis),
-                subtitle: Text(l10n.importAlwaysHint),
-              ),
-              if (others.isNotEmpty) ...[
-                Padding(padding: const EdgeInsets.symmetric(horizontal: DS.spaceMD), child: Text(l10n.importBetweenAccounts, style: heading)),
-                for (final a in others) otherTile(a),
-                const SizedBox(height: DS.spaceSM),
-              ],
-              if (money.settings.has(MoneyFeature.people)) ...[
-                Padding(padding: const EdgeInsets.symmetric(horizontal: DS.spaceMD), child: Text(l10n.featPeople, style: heading)),
-                // Money out is lent or pays someone back; money in is
-                // borrowed or someone paying back. A repayment needs someone
-                // there is something open with.
-                for (final template in isIn ? const [EntryTemplate.borrowed, EntryTemplate.repaymentIn] : const [EntryTemplate.lent, EntryTemplate.repaymentOut])
-                  if (!_isRepayment(template) || people.any((a) => ImportPlanner.personTemplate(a, isIn: isIn) == template))
-                    ListTile(
-                      key: ValueKey('importPerson-${template.name}'),
-                      leading: Icon(MoneyIcons.template(template)),
-                      title: Text(l10n.template(template)),
-                      subtitle: withPerson != null && ImportPlanner.personTemplate(withPerson, isIn: isIn) == template ? Text(l10n.accountName(withPerson)) : null,
-                      trailing: withPerson != null && ImportPlanner.personTemplate(withPerson, isIn: isIn) == template ? Icon(Icons.check, color: sheet.colors.brandText) : null,
-                      onTap: () async {
-                        // Tapping the ticked one takes it back, as for a move.
-                        if (withPerson != null && ImportPlanner.personTemplate(withPerson, isIn: isIn) == template) return setSheet(() => category = guessed());
-                        final person = await _pickPerson(sheet, template, [for (final a in people) if (ImportPlanner.personTemplate(a, isIn: isIn) == template) a], paidWith.currency ?? currency);
-                        if (person != null && sheet.mounted) done(person.id);
-                      },
-                    ),
-                const SizedBox(height: DS.spaceSM),
-              ],
-              Padding(padding: const EdgeInsets.symmetric(horizontal: DS.spaceMD), child: Text(l10n.importCategory, style: heading)),
-              for (final a in options) tile(a, title: l10n.accountName(a)),
-            ]),
-          ),
-        );
-      })),
+    final result = await showImportRowSheet(
+      context,
+      money: context.read<MoneyCubit>(),
+      candidate: c,
+      item: item,
+      account: account,
+      accounts: accounts,
+      isIn: _isIn[c.key] ?? c.row.isIn,
+      categoryId: _category[c.key] ?? c.categoryId,
+      always: _always[c.key] ?? false,
+      original: item.file.message ? context.read<ImportCubit>().text(item.file) : null,
     );
     if (result == null || !mounted) return;
     setState(() {
-      _isIn[c.key] = result.$1;
-      _category[c.key] = result.$2;
-      if (result.$4 != account.id) _accountOf[item.id] = result.$4;
-      if (result.$3 != c.row) _edited[c.key] = result.$3;
-      _always[c.key] = result.$5;
+      _isIn[c.key] = result.isIn;
+      _category[c.key] = result.categoryId;
+      if (result.accountId != account.id) _accountOf[item.id] = result.accountId;
+      if (result.row != c.row) _edited[c.key] = result.row;
+      _always[c.key] = result.always;
       _ticked[c.key] = true;
     });
   }
@@ -1105,67 +866,6 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     await importer.remove(imports.items.map((i) => i.id));
     if (mounted) navigator.pop();
   }
-}
-
-/// Owns the row editor's text fields for as long as the sheet is on
-/// screen, closing animation included.
-/// Asks for a person's name, offering the people already in the book.
-class _PersonNameDialog extends StatefulWidget {
-  final String title;
-
-  const _PersonNameDialog({required this.title});
-
-  @override
-  State<_PersonNameDialog> createState() => _PersonNameDialogState();
-}
-
-class _PersonNameDialogState extends State<_PersonNameDialog> {
-  final _name = TextEditingController();
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return AlertDialog(
-      title: Text(widget.title),
-      content: PersonField(key: const ValueKey('importPersonName'), controller: _name, label: l10n.entryPerson),
-      actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.commonCancel)),
-        FilledButton(key: const ValueKey('importPersonSave'), onPressed: () => Navigator.of(context).pop(_name.text.trim()), child: Text(l10n.commonDone)),
-      ],
-    );
-  }
-}
-
-class _SheetFields extends StatefulWidget {
-  final String name;
-  final String amount;
-  final Widget Function(BuildContext context, TextEditingController name, TextEditingController amount) builder;
-
-  const _SheetFields({required this.name, required this.amount, required this.builder});
-
-  @override
-  State<_SheetFields> createState() => _SheetFieldsState();
-}
-
-class _SheetFieldsState extends State<_SheetFields> {
-  late final _name = TextEditingController(text: widget.name);
-  late final _amount = TextEditingController(text: widget.amount);
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _amount.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.builder(context, _name, _amount);
 }
 
 /// What a matched entry is called on a flag: its merchant, else the text

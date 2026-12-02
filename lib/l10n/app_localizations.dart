@@ -8273,6 +8273,18 @@ abstract class AppLocalizations {
   /// **'Category'**
   String get importCategory;
 
+  /// No description provided for @importRowOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original message'**
+  String get importRowOriginal;
+
+  /// No description provided for @importRowRead.
+  ///
+  /// In en, this message translates to:
+  /// **'What Qima read'**
+  String get importRowRead;
+
   /// No description provided for @importNothingSelected.
   ///
   /// In en, this message translates to:

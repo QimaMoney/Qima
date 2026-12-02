@@ -1393,6 +1393,8 @@
   "importRowFound": "{count, plural, =1{1 encontrado} other{{count} encontrados}}",
   "importEditRow": "Movimiento",
   "importCategory": "Categoría",
+  "importRowOriginal": "Mensaje original",
+  "importRowRead": "Lo que leyó Qima",
   "importNothingSelected": "Marca los movimientos que quieras añadir.",
   "importReadOnDevice": "Se lee en este dispositivo. Los archivos se borran al importarlos.",
   "importMessageNoSender": "Los mensajes sin remitente van todos a una sola cuenta. Pasa el remitente a la acción de Qima en tu automatización de Atajos.",

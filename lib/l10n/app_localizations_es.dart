@@ -4886,6 +4886,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get importCategory => 'Categoría';
 
   @override
+  String get importRowOriginal => 'Mensaje original';
+
+  @override
+  String get importRowRead => 'Lo que leyó Qima';
+
+  @override
   String get importNothingSelected =>
       'Marca los movimientos que quieras añadir.';
 

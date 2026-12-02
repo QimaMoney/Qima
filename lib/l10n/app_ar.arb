@@ -1393,6 +1393,8 @@
   "importRowFound": "{count, plural, =1{وُجدت عملية} =2{وُجدت عمليتان} few{وُجدت {count} عمليات} other{وُجدت {count} عملية}}",
   "importEditRow": "العملية",
   "importCategory": "الفئة",
+  "importRowOriginal": "الرسالة الأصلية",
+  "importRowRead": "ما قرأه قيمة",
   "importNothingSelected": "حدد العمليات التي تريد إضافتها.",
   "importReadOnDevice": "تُقرأ على هذا الجهاز، وتُحذف الملفات بعد الاستيراد.",
   "importMessageNoSender": "الرسائل التي لا تذكر مرسلها تذهب كلها إلى حساب واحد. مرّر «المرسل» إلى إجراء قيمة في أتمتة الاختصارات.",

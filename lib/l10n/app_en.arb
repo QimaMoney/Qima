@@ -3105,6 +3105,8 @@
   },
   "importEditRow": "Transaction",
   "importCategory": "Category",
+  "importRowOriginal": "Original message",
+  "importRowRead": "What Qima read",
   "importNothingSelected": "Tick the transactions to add.",
   "importReadOnDevice": "Read on this device. Files are deleted once imported.",
   "importMessageNoSender": "Messages without a sender all go to one account. Pass the Sender to Qima’s action in your Shortcuts automation.",

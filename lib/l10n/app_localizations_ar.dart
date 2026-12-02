@@ -4870,6 +4870,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get importCategory => 'الفئة';
 
   @override
+  String get importRowOriginal => 'الرسالة الأصلية';
+
+  @override
+  String get importRowRead => 'ما قرأه قيمة';
+
+  @override
   String get importNothingSelected => 'حدد العمليات التي تريد إضافتها.';
 
   @override

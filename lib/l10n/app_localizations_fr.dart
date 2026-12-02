@@ -4885,6 +4885,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get importCategory => 'Catégorie';
 
   @override
+  String get importRowOriginal => 'Message d\'origine';
+
+  @override
+  String get importRowRead => 'Ce que Qima a lu';
+
+  @override
   String get importNothingSelected => 'Cochez les opérations à ajouter.';
 
   @override

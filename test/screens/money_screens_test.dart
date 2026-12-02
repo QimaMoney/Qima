@@ -651,10 +651,16 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('SALARY NOVEMBER'));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.importBetweenAccounts), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('importRowName')), 'Cash deposit');
     await tester.enterText(find.byKey(const ValueKey('importRowAmount')), '1700');
+    // What it is sits behind one row: categories, the other accounts, people.
+    await tester.tap(find.byKey(const ValueKey('importRowCategory')));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.importBetweenAccounts), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('importPick-wallet')));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: find.byKey(const ValueKey('importRowCategory')), matching: find.text(l10n.importTransferWith('Wallet'))), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('importRowDone')));
     await tester.pumpAndSettle();
     expect(find.text('Cash deposit'), findsOneWidget);
     expect(find.textContaining(l10n.importTransferWith('Wallet')), findsOneWidget);
@@ -685,19 +691,26 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('SALARY NOVEMBER'));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('importRowCategory')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('importPick-wallet')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('importRowDone')));
     await tester.pumpAndSettle();
     expect(find.textContaining(l10n.importTransferWith('Wallet')), findsOneWidget);
 
-    // Tapping the ticked account again unticks it and keeps the sheet open.
+    // Tapping the ticked account again takes the move back, and the row
+    // is an ordinary one again.
     await tester.tap(find.text('SALARY NOVEMBER'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('importRowCategory')));
     await tester.pumpAndSettle();
     final wallet = find.byKey(const ValueKey('importPick-wallet'));
     expect(find.descendant(of: wallet, matching: find.byIcon(Icons.check)), findsOneWidget);
     await tester.tap(wallet);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('importRowDone')), findsOneWidget);
-    expect(find.descendant(of: wallet, matching: find.byIcon(Icons.check)), findsNothing);
+    expect(find.descendant(of: find.byKey(const ValueKey('importRowCategory')), matching: find.text(l10n.importTransferWith('Wallet'))), findsNothing);
     await tester.tap(find.byKey(const ValueKey('importRowDone')));
     await tester.pumpAndSettle();
     expect(find.textContaining(l10n.importTransferWith('Wallet')), findsNothing);
@@ -715,13 +728,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.descendant(of: account, matching: find.text('Visa Signature')), findsOneWidget);
     // The account it is now on is no longer offered as the other side.
+    await tester.tap(find.byKey(const ValueKey('importRowCategory')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('importPick-visa')), findsNothing);
     expect(find.byKey(const ValueKey('importPick-rajhi')), findsOneWidget);
+    await tester.tapAt(const Offset(195, 20));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('importRowDone')));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     // The rows now sit under the card.
-    expect(find.byKey(const ValueKey('importPick-visa')), findsNothing);
     await tester.tap(find.text('SALARY NOVEMBER'));
     await tester.pumpAndSettle();
     expect(find.descendant(of: find.byKey(const ValueKey('importRowAccount')), matching: find.text('Visa Signature')), findsOneWidget);
@@ -737,6 +753,8 @@ void main() {
     // Money out: lent to someone who is not in the book yet.
     await tester.tap(find.text('PANDA RIYADH'));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('importRowCategory')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('importPerson-lent')), findsOneWidget);
     expect(find.byKey(const ValueKey('importPerson-borrowed')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('importPerson-lent')));
@@ -751,17 +769,22 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(money.state.accounts.where((a) => a.name == 'Omar').single.type, AccountType.receivable);
+    expect(find.descendant(of: find.byKey(const ValueKey('importRowCategory')), matching: find.text('${l10n.tplLent} · Omar')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('importRowDone')));
+    await tester.pumpAndSettle();
     expect(find.textContaining('${l10n.tplLent} · Omar'), findsOneWidget);
 
     // It is ticked with the name under it, and tapping it again takes it back.
     await tester.tap(find.text('PANDA RIYADH'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('importRowCategory')));
     await tester.pumpAndSettle();
     final lent = find.byKey(const ValueKey('importPerson-lent'));
     expect(find.descendant(of: lent, matching: find.text('Omar')), findsOneWidget);
     expect(find.descendant(of: lent, matching: find.byIcon(Icons.check)), findsOneWidget);
     await tester.tap(lent);
     await tester.pumpAndSettle();
-    expect(find.descendant(of: lent, matching: find.byIcon(Icons.check)), findsNothing);
+    expect(find.descendant(of: find.byKey(const ValueKey('importRowCategory')), matching: find.textContaining('Omar')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('importRowDone')));
     await tester.pumpAndSettle();
     expect(find.textContaining('${l10n.tplLent} · Omar'), findsNothing);
@@ -769,11 +792,15 @@ void main() {
     // Money in: a repayment from someone who owes.
     await tester.tap(find.text('SALARY NOVEMBER'));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('importRowCategory')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('importPerson-lent')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('importPerson-repaymentIn')));
     await tester.pumpAndSettle();
     final faisal = money.state.accounts.firstWhere((a) => a.name == 'Faisal' && a.type == AccountType.receivable);
     await tester.tap(find.byKey(ValueKey('importPersonPick-${faisal.id}')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('importRowDone')));
     await tester.pumpAndSettle();
     expect(find.textContaining('${l10n.tplRepaymentIn} · Faisal'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -1083,6 +1110,36 @@ void main() {
       expect(money.state.book.balanceOf('wallet'), wallet - sar(12));
       // No sender, nothing to remember.
       expect(money.state.settings.messageSenders, isEmpty);
+    });
+
+    testWidgets('a message row opens on the bank\'s own words, with what was read marked', (tester) async {
+      const text = 'POS Purchase\nCard: XX7712\nAmount: SAR 1,980.00\nAt: Jarir Bookstore';
+      await tester.runAsync(() async {
+        await seed();
+        await importer.remove(importer.state.items.map((i) => i.id));
+        await message('m1', text, sender: 'CardBank');
+        await readInbox();
+      });
+      size(tester, const Size(390, 2000));
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      await tester.pumpWidget(wrap(const ImportReviewScreen(), const Locale('en')));
+      await tester.pump(const Duration(milliseconds: 300));
+      final row = importer.state.items.single.rows.single;
+      await tester.tap(find.text(row.description.isEmpty ? row.detail : row.description));
+      await tester.pumpAndSettle();
+      // The message is read from the inbox.
+      final original = find.byKey(const ValueKey('importRowOriginal'));
+      for (var i = 0; i < 40 && original.evaluate().isEmpty; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump();
+      }
+      expect(find.descendant(of: original, matching: find.text(l10n.importMessageFrom('CardBank'))), findsOneWidget);
+      final shown = tester.widget<SelectableText>(find.descendant(of: original, matching: find.byType(SelectableText))).textSpan!;
+      expect(shown.toPlainText(), text);
+      final marked = [for (final span in shown.children!) if (span.style != null) span.toPlainText()];
+      expect(marked, contains('1,980.00'));
+      expect(find.text(l10n.importRowRead), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('a corrected message teaches its sender\'s shape', (tester) async {

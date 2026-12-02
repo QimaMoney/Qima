@@ -4851,6 +4851,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importCategory => 'Category';
 
   @override
+  String get importRowOriginal => 'Original message';
+
+  @override
+  String get importRowRead => 'What Qima read';
+
+  @override
   String get importNothingSelected => 'Tick the transactions to add.';
 
   @override

@@ -1393,6 +1393,8 @@
   "importRowFound": "{count, plural, =1{1 trouvée} other{{count} trouvées}}",
   "importEditRow": "Opération",
   "importCategory": "Catégorie",
+  "importRowOriginal": "Message d'origine",
+  "importRowRead": "Ce que Qima a lu",
   "importNothingSelected": "Cochez les opérations à ajouter.",
   "importReadOnDevice": "Lu sur cet appareil. Les fichiers sont supprimés après l’import.",
   "importMessageNoSender": "Les messages sans expéditeur vont tous dans un seul compte. Transmettez l’expéditeur à l’action de Qima dans votre automatisation Raccourcis.",
