@@ -6,6 +6,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 
 import '../l10n/app_localizations.dart';
 import '../models/chart_time_axis.dart';
+import '../models/compared_series.dart';
 import '../models/display_point.dart';
 import '../models/market_hours.dart';
 import '../models/money.dart';
@@ -44,14 +45,22 @@ class ChartMark {
   const ChartMark({required this.date, required this.kind, required this.label});
 }
 
-/// A second series drawn against the price, both starting from the same
+/// Another series drawn against the price, both starting from the same
 /// spot at the left edge so the gap between them is the difference in
 /// percentage change.
 class ChartCompare {
   final String label;
   final List<DisplayPoint> points;
 
-  const ChartCompare({required this.label, required this.points});
+  /// Null draws it in the secondary text colour.
+  final Color? color;
+
+  /// The lengths of its dashes and of the gaps between them. Several
+  /// comparisons each take their own, so they can be told apart without
+  /// their colours.
+  final (double, double) dash;
+
+  const ChartCompare({required this.label, required this.points, this.color, this.dash = (5, 4)});
 }
 
 /// How a price chart draws its samples.
@@ -98,9 +107,9 @@ class PriceChartView extends StatefulWidget {
   /// The person's own transactions, pinned to the price on their dates.
   final List<ChartMark> marks;
 
-  /// Not drawn over candles: two prices as candles on one scale can't be
-  /// told apart.
-  final ChartCompare? compare;
+  /// Other prices to draw against this one. Not drawn over candles: two
+  /// prices as candles on one scale can't be told apart.
+  final List<ChartCompare> compares;
 
   final ChartStyle style;
 
@@ -132,7 +141,7 @@ class PriceChartView extends StatefulWidget {
     this.maskValues = false,
     this.market,
     this.marks = const [],
-    this.compare,
+    this.compares = const [],
     this.style = ChartStyle.line,
     this.formatValue,
     this.showsRelativeChange = true,
@@ -481,48 +490,24 @@ class _Scene {
       if (bottom(points[i]) < bottom(points[low])) low = i;
     }
 
-    // The comparison, scaled to start where the price starts in view.
-    var compare = const <DisplayPoint>[];
-    double? Function(DateTime)? compareChangeAt;
-    final source = candles ? null : widget.compare;
-    if (source != null && base.value != 0) {
-      final end = points[inLast].date;
-      DisplayPoint? anchor;
-      final inside = <DisplayPoint>[];
-      for (final c in source.points) {
-        if (c.date.isAfter(end)) break;
-        if (c.date.isAfter(base.date)) {
-          inside.add(c);
-        } else {
-          anchor = c;
-        }
-      }
-      anchor ??= inside.isEmpty ? null : inside.first;
-      if (anchor != null && anchor.value != 0 && inside.isNotEmpty) {
-        final start = anchor.value;
-        compare = [
-          DisplayPoint(date: base.date, value: base.value),
-          for (final c in inside) DisplayPoint(date: c.date, value: base.value * c.value / start),
-        ];
-        compareChangeAt = (date) {
-          var value = start;
-          for (final c in inside) {
-            if (c.date.isAfter(date)) break;
-            value = c.value;
-          }
-          return value / start - 1;
-        };
-      }
-    }
+    // The comparisons, each scaled to start where the price starts in view.
+    final compared = <(ChartCompare, ComparedSeries, List<DisplayPoint>)>[
+      if (!candles && base.value != 0)
+        for (final source in widget.compares)
+          if (ComparedSeries.over(source.points, base.date, points[inLast].date) case final series?)
+            (source, series, series.rebasedFrom(base)),
+    ];
 
     var lo = double.infinity, hi = double.negativeInfinity;
     for (final p in visible) {
       lo = math.min(lo, bottom(p));
       hi = math.max(hi, top(p));
     }
-    for (final p in compare) {
-      lo = math.min(lo, p.value);
-      hi = math.max(hi, p.value);
+    for (final (_, _, line) in compared) {
+      for (final p in line) {
+        lo = math.min(lo, p.value);
+        hi = math.max(hi, p.value);
+      }
     }
     final pad = (hi - lo) * 0.15 > hi.abs() * 0.002 ? (hi - lo) * 0.15 : hi.abs() * 0.002;
     final domainLo = lo - pad, domainHi = hi + pad;
@@ -587,11 +572,12 @@ class _Scene {
       line: coords(visible),
       candles: candleMarks,
       candleWidth: candleWidth,
-      compare: compare.length >= 2 ? coords(compare) : const [],
+      compares: [
+        for (final (source, _, line) in compared) (coords(line), source.color ?? colors.textSecondary, source.dash),
+      ],
       plot: Size(plotWidth, plotHeight),
       zoomed: view != null,
       color: color,
-      compareColor: colors.textSecondary,
       textTertiary: colors.textTertiary,
       textSecondary: colors.textSecondary,
       up: colors.up,
@@ -635,7 +621,6 @@ class _Scene {
       if (scrubIndex == null) return null;
       final p = points[scrubIndex];
       final since = base.value == 0 || scrubIndex == inFirst ? null : p.value / base.value - 1;
-      final compareChange = compareChangeAt?.call(p.date);
       return _Callout(
         color: color,
         title: dateFormat.format(p.date),
@@ -648,7 +633,8 @@ class _Scene {
               _label(widget, p.trough),
             ),
           if (since != null && widget.showsRelativeChange) l10n.chartSince(_signedPercent(context, since), dateFormat.format(base.date)),
-          if (compareChange != null) '${source!.label} ${_signedPercent(context, compareChange)}',
+          for (final (source, series, _) in compared)
+            '${source.label} ${_signedPercent(context, series.changeAt(p.date))}',
           for (final mark in marksAt[scrubIndex] ?? const <ChartMark>[]) mark.label,
         ],
       );
@@ -785,13 +771,14 @@ class _PriceChartPainter extends CustomPainter {
   /// Drawn in place of the line and its area when not empty.
   final List<_Candle> candles;
   final double candleWidth;
-  final List<Offset> compare;
+
+  /// Each comparison's line, colour and dash.
+  final List<(List<Offset>, Color, (double, double))> compares;
   final Size plot;
 
   /// A zoomed line runs one sample past each edge, so it's cut at the plot.
   final bool zoomed;
   final Color color;
-  final Color compareColor;
 
   /// Passed in rather than read from `DS` since a [CustomPainter] has no
   /// [BuildContext] to resolve the current theme.
@@ -813,11 +800,10 @@ class _PriceChartPainter extends CustomPainter {
     required this.line,
     required this.candles,
     required this.candleWidth,
-    required this.compare,
+    required this.compares,
     required this.plot,
     required this.zoomed,
     required this.color,
-    required this.compareColor,
     required this.textTertiary,
     required this.textSecondary,
     required this.up,
@@ -924,14 +910,15 @@ class _PriceChartPainter extends CustomPainter {
         ).createShader(Rect.fromLTWH(0, 0, plot.width, plotHeight)),
     );
 
-    if (compare.length >= 2) {
+    for (final (points, color, dash) in compares) {
+      if (points.length < 2) continue;
       canvas.drawPath(
-        _dashed(_smoothPath(compare)),
+        _dashed(_smoothPath(points), dash),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5
           ..strokeCap = StrokeCap.round
-          ..color = compareColor.withValues(alpha: 0.8),
+          ..color = color.withValues(alpha: 0.8),
       );
     }
 
@@ -971,12 +958,13 @@ class _PriceChartPainter extends CustomPainter {
     );
   }
 
-  /// [path] drawn as 5pt dashes with 4pt gaps.
-  Path _dashed(Path path) {
+  /// [path] drawn as dashes of [dash]'s first length with gaps of its second.
+  Path _dashed(Path path, (double, double) dash) {
+    final (on, off) = dash;
     final out = Path();
     for (final metric in path.computeMetrics()) {
-      for (var d = 0.0; d < metric.length; d += 9) {
-        out.addPath(metric.extractPath(d, math.min(d + 5, metric.length)), Offset.zero);
+      for (var d = 0.0; d < metric.length; d += on + off) {
+        out.addPath(metric.extractPath(d, math.min(d + on, metric.length)), Offset.zero);
       }
     }
     return out;

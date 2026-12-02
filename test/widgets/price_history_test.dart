@@ -187,7 +187,7 @@ void main() {
           isInteractive: true,
           currencyCode: 'USD',
           style: ChartStyle.candles,
-          compare: ChartCompare(label: 'Gold', points: points),
+          compares: [ChartCompare(label: 'Gold', points: points)],
         ),
       ),
     ));

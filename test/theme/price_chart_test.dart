@@ -32,14 +32,14 @@ Widget _app(Widget chart, {Locale locale = const Locale('en')}) => MaterialApp(
       home: Scaffold(body: Center(child: SizedBox(width: _width, height: 240, child: chart))),
     );
 
-PriceChartView _chart({List<ChartMark> marks = const [], ChartCompare? compare, bool masked = false}) => PriceChartView(
+PriceChartView _chart({List<ChartMark> marks = const [], List<ChartCompare> compares = const [], bool masked = false}) => PriceChartView(
       points: _points,
       isTrendingUp: true,
       accent: Colors.green,
       isInteractive: true,
       currencyCode: 'USD',
       marks: marks,
-      compare: compare,
+      compares: compares,
       maskValues: masked,
     );
 
@@ -141,13 +141,29 @@ void main() {
     final gold = ChartCompare(label: 'Gold', points: [
       for (var i = 0; i < 30; i++) DisplayPoint(date: _start.add(Duration(days: i)), value: 50.0 + i / 2),
     ]);
-    await tester.pumpWidget(_app(_chart(compare: gold)));
+    await tester.pumpWidget(_app(_chart(compares: [gold])));
     final origin = tester.getTopLeft(find.byType(PriceChartView));
     final gesture = await tester.startGesture(origin + Offset(_xOf(5), 120));
     await gesture.moveTo(origin + Offset(_xOf(10), 120));
     await tester.pump();
     // 55 against 50.
     expect(_text('Gold +10%'), findsOneWidget);
+    await gesture.up();
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('each of several comparisons shows its own change in the callout', (tester) async {
+    ChartCompare rising(String label, double perDay) => ChartCompare(label: label, points: [
+          for (var i = 0; i < 30; i++) DisplayPoint(date: _start.add(Duration(days: i)), value: 100.0 + i * perDay),
+        ]);
+    await tester.pumpWidget(_app(_chart(compares: [rising('Gold', 1), rising('Silver', 2), rising('Bitcoin', -1)])));
+    final origin = tester.getTopLeft(find.byType(PriceChartView));
+    final gesture = await tester.startGesture(origin + Offset(_xOf(5), 120));
+    await gesture.moveTo(origin + Offset(_xOf(10), 120));
+    await tester.pump();
+    expect(_text('Gold +10%'), findsOneWidget);
+    expect(_text('Silver +20%'), findsOneWidget);
+    expect(_text('Bitcoin -10%'), findsOneWidget);
     await gesture.up();
     await tester.pump(const Duration(seconds: 1));
   });

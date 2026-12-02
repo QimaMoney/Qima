@@ -5531,12 +5531,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chartResetZoom => 'Reset zoom';
 
   @override
-  String chartCompareWith(String name) {
-    return 'Compare with $name';
+  String get chartCompare => 'Compare';
+
+  @override
+  String chartStopComparingWith(String name) {
+    return 'Stop comparing with $name';
   }
 
   @override
-  String get chartStopComparing => 'Stop comparing';
+  String get comparePickerTitle => 'Compare with';
+
+  @override
+  String get comparePickerSuggested => 'Suggested';
+
+  @override
+  String get comparePickerYours => 'Your assets';
 
   @override
   String get chartLoadingOlder => 'Loading older prices';

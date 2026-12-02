@@ -5555,12 +5555,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chartResetZoom => 'إلغاء التكبير';
 
   @override
-  String chartCompareWith(String name) {
-    return 'قارن مع $name';
+  String get chartCompare => 'قارن';
+
+  @override
+  String chartStopComparingWith(String name) {
+    return 'إيقاف المقارنة مع $name';
   }
 
   @override
-  String get chartStopComparing => 'إيقاف المقارنة';
+  String get comparePickerTitle => 'قارن مع';
+
+  @override
+  String get comparePickerSuggested => 'مقترحة';
+
+  @override
+  String get comparePickerYours => 'أصولك';
 
   @override
   String get chartLoadingOlder => 'جارٍ تحميل الأسعار الأقدم';

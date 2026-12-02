@@ -10,6 +10,7 @@ import '../blocs/watchlist_cubit.dart';
 import '../l10n/app_localizations.dart';
 import '../models/asset.dart';
 import '../models/chart_range.dart';
+import '../models/compared_series.dart';
 import '../models/display_point.dart';
 import '../models/holding_transaction.dart';
 import '../models/instrument_catalog.dart';
@@ -36,6 +37,7 @@ import '../widgets/market_status.dart';
 import '../widgets/price_history.dart';
 import '../widgets/range_selector.dart';
 import '../widgets/unit_price_carousel.dart';
+import 'compare_picker.dart';
 import 'currency_picker.dart';
 import 'holdings_card.dart';
 import 'holdings_screen.dart';
@@ -58,9 +60,21 @@ const List<ChartRange> _detailRanges = [
   ChartRange.all,
 ];
 
-/// What the price can be drawn against: gold, the US dollar (in the card's
-/// currency, so a falling local currency shows) and the S&P 500.
+/// What a price is most often measured against, offered first when picking
+/// a comparison: gold, the US dollar (in the card's currency, so a falling
+/// local currency shows) and the S&P 500.
 const List<String> _benchmarkIDs = ['metal.XAU', 'fx.USD', 'index.GSPC'];
+
+/// How many prices can be drawn against the one the screen is of. More
+/// lines than this on one scale stop being readable on a phone.
+const int _maxCompares = 3;
+
+/// The dash of each comparison slot's line: dashes, dots, long dashes.
+const List<(double, double)> _compareDashes = [(5, 4), (1.5, 4), (10, 4)];
+
+/// The colour of each comparison slot's line. None is a trend colour, which
+/// the price's own line takes.
+List<Color> _compareColors(QimaColors colors) => [colors.accentIndex, colors.accentGold, colors.accentFiat];
 
 /// The main instrument screen: an open (no-card) price header, a full-width
 /// chart with range chips, key stats, a price-per-unit carousel (metals
@@ -79,8 +93,10 @@ class _InstrumentDetailScreenState extends State<InstrumentDetailScreen> {
   late WatchCard _card;
   late ChartRange _range;
 
-  /// The benchmark drawn against the price, if any.
-  Instrument? _compare;
+  /// What the price is drawn against, by the slot each took when it was
+  /// picked. A slot fixes the colour and dash of its line, so taking one
+  /// comparison away leaves the others looking as they did.
+  final Map<int, Instrument> _compares = {};
 
   /// What the History card lists the price by.
   BarPeriod _historyPeriod = BarPeriod.month;
@@ -132,10 +148,10 @@ class _InstrumentDetailScreenState extends State<InstrumentDetailScreen> {
     _ensureHistoryFor(range);
   }
 
-  List<Instrument> _benchmarks(Instrument instrument) => [
-        for (final id in _benchmarkIDs)
-          if (InstrumentCatalog.instrument(id) case final benchmark?)
-            if (benchmark.id != instrument.id && !(benchmark.id == 'fx.USD' && _card.currency == 'USD')) benchmark,
+  /// The comparisons in slot order, each with its slot.
+  List<(int, Instrument)> get _compared => [
+        for (var slot = 0; slot < _maxCompares; slot++)
+          if (_compares[slot] case final benchmark?) (slot, benchmark),
       ];
 
   /// [benchmark]'s prices in the card's currency.
@@ -148,25 +164,47 @@ class _InstrumentDetailScreenState extends State<InstrumentDetailScreen> {
       ))
       .points;
 
-  /// Downloads the benchmark's history once per range when what's cached
-  /// doesn't reach back far enough. Waits while another download runs, since
-  /// the cubit takes one at a time.
+  /// Downloads a comparison's history once per range and currency when
+  /// what's cached doesn't reach back far enough. The cubit takes one
+  /// download at a time, so this starts the first one still needed and the
+  /// rebuild at its end comes back here for the next.
   void _ensureCompareHistory() {
-    final benchmark = _compare;
-    if (benchmark == null || !mounted) return;
+    if (_compares.isEmpty || !mounted) return;
     final cubit = context.read<MarketCubit>();
     if (cubit.state.isLoadingHistory) return;
-    final points = _comparePoints(cubit, benchmark);
     final start = _range.startDate(DateTime.now());
-    final reachesBack = points.length >= 2 && (start == null || !points.first.date.isAfter(start));
-    if (reachesBack || !_compareRequested.add('${benchmark.id}|${_range.name}')) return;
-    cubit.loadHistory(benchmark, _card.currency);
+    for (final (_, benchmark) in _compared) {
+      final points = _comparePoints(cubit, benchmark);
+      final reachesBack = points.length >= 2 && (start == null || !points.first.date.isAfter(start));
+      if (reachesBack || !_compareRequested.add('${benchmark.id}|${_range.name}|${_card.currency}')) continue;
+      cubit.loadHistory(benchmark, _card.currency);
+      return;
+    }
   }
 
-  void _setCompare(Instrument? benchmark) {
-    setState(() => _compare = benchmark);
-    _ensureCompareHistory();
+  /// Asks what to compare with and draws it in the first free slot.
+  Future<void> _addCompare(Instrument instrument) async {
+    final picked = await ComparePicker.show(
+      context,
+      suggested: InstrumentCatalog.instruments(_benchmarkIDs),
+      excludedIDs: {
+        instrument.id,
+        for (final benchmark in _compares.values) benchmark.id,
+        // A currency priced in itself never moves.
+        for (final fiat in InstrumentCatalog.fiat)
+          if (fiat.symbol == _card.currency) fiat.id,
+      },
+    );
+    if (picked == null || !mounted) return;
+    for (var slot = 0; slot < _maxCompares; slot++) {
+      if (_compares.containsKey(slot)) continue;
+      setState(() => _compares[slot] = picked);
+      _ensureCompareHistory();
+      return;
+    }
   }
+
+  void _removeCompare(int slot) => setState(() => _compares.remove(slot));
 
   /// The person's own transactions on this instrument, and the dividends
   /// it paid, for the chart.
@@ -217,7 +255,7 @@ class _InstrumentDetailScreenState extends State<InstrumentDetailScreen> {
         // and not over a comparison.
         final market = MarketHours.marketOf(instrument);
         final candleBars = PriceBars.build(windowed, BarPeriod.forChart(_range), now: now, market: market);
-        final canCandle = _compare == null && PriceBars.drawable(candleBars);
+        final canCandle = _compares.isEmpty && PriceBars.drawable(candleBars);
         final asCandles = canCandle && wantsCandles;
         final facts = state.factsByID[instrument.id];
         // A day's change is against the previous close, as exchanges quote it.
@@ -226,7 +264,7 @@ class _InstrumentDetailScreenState extends State<InstrumentDetailScreen> {
         final pendingSplits = holdings.pendingSplitsFor(instrument);
         final accent = InstrumentTheme.accentColor(instrument, colors);
         final lastQuoteTime = presentation.series.latest?.timestamp.toLocal();
-        if (_compare != null && !state.isLoadingHistory) {
+        if (_compares.isNotEmpty && !state.isLoadingHistory) {
           WidgetsBinding.instance.addPostFrameCallback((_) => _ensureCompareHistory());
         }
 
@@ -258,8 +296,6 @@ class _InstrumentDetailScreenState extends State<InstrumentDetailScreen> {
                         setState(() => _card = updated);
                         await watchlist.updateCard(updated);
                       }
-                    } else if (value.startsWith('compare:')) {
-                      _setCompare(InstrumentCatalog.instrument(value.substring(8)));
                     } else if (value.startsWith('unit:')) {
                       final unit = PriceUnit.values.byName(value.substring(5));
                       final updated = _card.copyWith(unit: unit);
@@ -274,21 +310,6 @@ class _InstrumentDetailScreenState extends State<InstrumentDetailScreen> {
                         value: 'unit:${unit.name}',
                         child: Text(l10n.detailShowPerUnit(displayLabel(context, unit.labelKey))),
                       ),
-                    if (presentation.hasData) ...[
-                      const PopupMenuDivider(),
-                      for (final benchmark in _benchmarks(instrument))
-                        // A plain item, so its text lines up with the ones above.
-                        PopupMenuItem(
-                          value: 'compare:${benchmark.id}',
-                          child: Row(
-                            children: [
-                              Expanded(child: Text(l10n.chartCompareWith(displayLabel(context, benchmark.nameKey)))),
-                              if (_compare?.id == benchmark.id) Icon(Icons.check, size: 18, color: colors.textSecondary),
-                            ],
-                          ),
-                        ),
-                      if (_compare != null) PopupMenuItem(value: 'compare:', child: Text(l10n.chartStopComparing)),
-                    ],
                   ],
                 ),
                 // Alerts are added from the Alerts card's +, and prices refresh
@@ -432,11 +453,26 @@ class _InstrumentDetailScreenState extends State<InstrumentDetailScreen> {
                       ),
                     ),
                   ),
-                  if (_compare case final benchmark?)
-                    _CompareLegend(
-                      name: displayLabel(context, benchmark.nameKey),
-                      change: _windowChange(_range.filter(_comparePoints(cubit, benchmark), now)),
-                      onClose: () => _setCompare(null),
+                  // Offered once there is a line to compare with.
+                  if (windowed.length >= 2 || _compares.isNotEmpty)
+                    _CompareBar(
+                      entries: [
+                        for (final (slot, benchmark) in _compared)
+                          _CompareEntry(
+                            slot: slot,
+                            name: displayLabel(context, benchmark.nameKey),
+                            // Over the stretch the chart shows, as its line is.
+                            change: windowed.length < 2
+                                ? null
+                                : ComparedSeries.over(
+                                    _comparePoints(cubit, benchmark),
+                                    windowed.first.date,
+                                    windowed.last.date,
+                                  )?.change,
+                          ),
+                      ],
+                      onAdd: windowed.length >= 2 && _compares.length < _maxCompares ? () => _addCompare(instrument) : null,
+                      onRemove: _removeCompare,
                     ),
                   const SizedBox(height: DS.spaceMD),
                   _keyStats(context, presentation, facts, windowed, windowChange, now),
@@ -586,7 +622,7 @@ class _InstrumentDetailScreenState extends State<InstrumentDetailScreen> {
       );
     }
     final cubit = context.read<MarketCubit>();
-    final benchmark = _compare;
+    final compareColors = _compareColors(colors);
     final chart = PriceChartView(
       points: windowed,
       isTrendingUp: windowChange?.isUp ?? presentation.isTrendingUp,
@@ -595,9 +631,15 @@ class _InstrumentDetailScreenState extends State<InstrumentDetailScreen> {
       currencyCode: presentation.displayCurrency,
       market: MarketHours.marketOf(presentation.instrument),
       marks: _marks(context, presentation, state.factsByID[presentation.instrument.id]),
-      compare: benchmark == null
-          ? null
-          : ChartCompare(label: displayLabel(context, benchmark.nameKey), points: _comparePoints(cubit, benchmark)),
+      compares: [
+        for (final (slot, benchmark) in _compared)
+          ChartCompare(
+            label: displayLabel(context, benchmark.nameKey),
+            points: _comparePoints(cubit, benchmark),
+            color: compareColors[slot],
+            dash: _compareDashes[slot],
+          ),
+      ],
       style: style,
     );
     if (!state.isLoadingHistory) return chart;
@@ -617,58 +659,153 @@ class _InstrumentDetailScreenState extends State<InstrumentDetailScreen> {
       ],
     );
   }
-
-  /// The change across [points], or null with fewer than two.
-  static double? _windowChange(List<DisplayPoint> points) {
-    if (points.length < 2 || points.first.value == 0) return null;
-    return points.last.value / points.first.value - 1;
-  }
 }
 
-/// The key under the chart while a benchmark is drawn: a dashed swatch like
-/// its line, its name and change over the range, and a button to remove it.
-class _CompareLegend extends StatelessWidget {
+/// One comparison as the bar under the chart lists it.
+class _CompareEntry {
+  final int slot;
   final String name;
-  final double? change;
-  final VoidCallback onClose;
 
-  const _CompareLegend({required this.name, required this.change, required this.onClose});
+  /// Its change over what the chart shows, as a fraction; null until its
+  /// prices are in.
+  final double? change;
+
+  const _CompareEntry({required this.slot, required this.name, required this.change});
+}
+
+/// The row under the chart that says what the price is compared with: a
+/// chip for each comparison, with a swatch like its line, its name and its
+/// change over the range, which takes it away when tapped, then a chip that
+/// adds another while there is room for one.
+class _CompareBar extends StatelessWidget {
+  final List<_CompareEntry> entries;
+
+  /// Null once no more comparisons can be added.
+  final VoidCallback? onAdd;
+  final ValueChanged<int> onRemove;
+
+  const _CompareBar({required this.entries, required this.onAdd, required this.onRemove});
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l10n = AppLocalizations.of(context)!;
-    final change = this.change;
+    final lineColors = _compareColors(colors);
     return Padding(
-      padding: const EdgeInsets.only(top: DS.spaceXS),
-      child: Row(
+      padding: const EdgeInsets.only(top: DS.spaceSM),
+      child: Wrap(
+        spacing: DS.spaceXS,
+        runSpacing: DS.spaceXS,
         children: [
-          for (var i = 0; i < 3; i++)
-            Container(
-              width: 4,
-              height: 1.5,
-              margin: const EdgeInsetsDirectional.only(end: 2),
-              color: colors.textSecondary,
+          for (final entry in entries)
+            _CompareChip(
+              key: ValueKey('compare-${entry.slot}'),
+              leading: CustomPaint(
+                size: const Size(18, 2),
+                painter: _DashSwatch(color: lineColors[entry.slot], dash: _compareDashes[entry.slot]),
+              ),
+              label: switch (entry.change) {
+                null => entry.name,
+                final change =>
+                  '${entry.name} ${signedFigure(percentLabel(context, double.parse((change * 100).toStringAsFixed(2))), isUp: change >= 0)}',
+              },
+              trailing: Icon(Icons.close, size: 14, color: colors.textTertiary),
+              semanticsLabel: l10n.chartStopComparingWith(entry.name),
+              onTap: () => onRemove(entry.slot),
             ),
-          const SizedBox(width: DS.spaceXS),
-          Expanded(
-            child: Text(
-              change == null
-                  ? name
-                  : '$name ${signedFigure(percentLabel(context, double.parse((change * 100).toStringAsFixed(2))), isUp: change >= 0)}',
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: colors.textSecondary, fontSize: 12),
+          if (onAdd != null)
+            _CompareChip(
+              key: const ValueKey('compareAdd'),
+              leading: Icon(Icons.add, size: 16, color: colors.textSecondary),
+              label: l10n.chartCompare,
+              onTap: onAdd!,
             ),
-          ),
-          IconButton(
-            visualDensity: VisualDensity.compact,
-            iconSize: 16,
-            tooltip: l10n.chartStopComparing,
-            icon: Icon(Icons.close, color: colors.textTertiary),
-            onPressed: onClose,
-          ),
         ],
       ),
     );
   }
+}
+
+/// A pill in the compare bar. Tapping anywhere on it does its one thing, so
+/// the small close mark never has to be hit exactly.
+class _CompareChip extends StatelessWidget {
+  final Widget leading;
+  final String label;
+  final Widget? trailing;
+
+  /// What a screen reader says it does, when [label] alone doesn't.
+  final String? semanticsLabel;
+  final VoidCallback onTap;
+
+  const _CompareChip({
+    super.key,
+    required this.leading,
+    required this.label,
+    required this.onTap,
+    this.trailing,
+    this.semanticsLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      child: Material(
+        color: colors.tileTop,
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 36),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: DS.spaceSM),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  leading,
+                  const SizedBox(width: DS.spaceXS),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: colors.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  if (trailing case final trailing?) ...[const SizedBox(width: DS.spaceXS), trailing],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A short stretch of a comparison's line, for its chip.
+class _DashSwatch extends CustomPainter {
+  final Color color;
+  final (double, double) dash;
+
+  const _DashSwatch({required this.color, required this.dash});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final (on, off) = dash;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = size.height
+      ..strokeCap = StrokeCap.round;
+    final y = size.height / 2;
+    for (var x = 0.0; x < size.width; x += on + off) {
+      canvas.drawLine(Offset(x, y), Offset((x + on).clamp(0.0, size.width), y), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashSwatch oldDelegate) => oldDelegate.color != color || oldDelegate.dash != dash;
 }

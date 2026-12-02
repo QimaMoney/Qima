@@ -9407,17 +9407,35 @@ abstract class AppLocalizations {
   /// **'Reset zoom'**
   String get chartResetZoom;
 
-  /// Menu item that draws another price against this one.
+  /// Chip under a price chart that picks another asset to draw against this one.
   ///
   /// In en, this message translates to:
-  /// **'Compare with {name}'**
-  String chartCompareWith(String name);
+  /// **'Compare'**
+  String get chartCompare;
 
-  /// Removes the comparison line from the price chart.
+  /// What a comparison's chip under the price chart does when tapped.
   ///
   /// In en, this message translates to:
-  /// **'Stop comparing'**
-  String get chartStopComparing;
+  /// **'Stop comparing with {name}'**
+  String chartStopComparingWith(String name);
+
+  /// Title of the screen that picks the asset to compare a price with.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare with'**
+  String get comparePickerTitle;
+
+  /// Section of the compare picker: gold, the US dollar and the S&P 500.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested'**
+  String get comparePickerSuggested;
+
+  /// Section of the compare picker: what the person watches and holds.
+  ///
+  /// In en, this message translates to:
+  /// **'Your assets'**
+  String get comparePickerYours;
 
   /// Shown over the chart while older prices download.
   ///
