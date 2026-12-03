@@ -15,17 +15,24 @@ import 'statement_reader.dart';
 /// Why a row starts unticked on the review screen.
 enum ImportFlag {
   /// The book already has this transaction: the same amount, the same way,
-  /// on this account within two days, from the same merchant (or one with
-  /// no merchant, such as a transfer).
+  /// on this account within two days, or within [ImportPlanner.matchDays]
+  /// when one side is told and the other billed, from the same merchant
+  /// (or one with no merchant, such as a transfer).
   inBook,
 
-  /// The book has the same amount the same way within two days, but from a
-  /// different merchant: maybe the same, maybe not, so the person decides.
+  /// The book has an entry that may be this one, for the person to decide:
+  /// the same amount from a different merchant, or a charge in another
+  /// currency whose amount is only close (the rate moved before it posted).
   maybeInBook,
 
-  /// The same row is in an earlier file of this batch (overlapping
-  /// screenshots).
+  /// The same transaction is in another file of this batch: an overlapping
+  /// screenshot, or a bank message next to the statement that has it.
   repeated,
+
+  /// Another of the person's accounts has this transaction from the same
+  /// merchant, told there by a message and billed here by the statement
+  /// (or the other way round): a message that went to the wrong account.
+  inOtherAccount,
 
   /// Written in another currency than the account's.
   otherCurrency,
@@ -59,9 +66,16 @@ class ImportCandidate extends Equatable {
   final ImportFlag? flag;
   final String categoryId;
 
-  /// The entry already in the book that [flag] ([ImportFlag.inBook] or
-  /// [ImportFlag.maybeInBook]) is about.
+  /// The entry already in the book that [flag] ([ImportFlag.inBook],
+  /// [ImportFlag.maybeInBook] or [ImportFlag.inOtherAccount]) is about.
   final BookEntry? match;
+
+  /// The account [match] is on, for [ImportFlag.inOtherAccount].
+  final String? otherAccountId;
+
+  /// [match] is a charge in another currency whose amount is only close
+  /// to the row's, for [ImportFlag.maybeInBook].
+  final bool closeAmount;
 
   /// Where [categoryId] came from: a guess with [CategorySource.none] goes
   /// to Ask me.
@@ -81,6 +95,8 @@ class ImportCandidate extends Equatable {
       required this.categoryId,
       this.flag,
       this.match,
+      this.otherAccountId,
+      this.closeAmount = false,
       this.source = CategorySource.keyword,
       this.alias,
       this.business});
@@ -91,7 +107,7 @@ class ImportCandidate extends Equatable {
   bool get suggested => flag == null;
 
   @override
-  List<Object?> get props => [key, fileId, row, flag, categoryId, match?.id, source, alias, business];
+  List<Object?> get props => [key, fileId, row, flag, categoryId, match?.id, otherAccountId, closeAmount, source, alias, business];
 }
 
 /// Plans a batch of statement rows against the book: which account they
@@ -200,7 +216,10 @@ class ImportPlanner {
   /// review, each with its entry: the message names its account (by number
   /// or by a sender that went there before), it holds one transaction read
   /// with its direction, in the account's currency, and the book doesn't
-  /// have anything like it already.
+  /// have anything like it already. Each one added counts as in the book
+  /// for the next: the bank's message and the wallet's notice of the same
+  /// purchase, read in one pass, give one entry and the other waits in
+  /// review.
   static List<({String fileId, BookEntry entry})> sureMessages({
     required List<ImportSource> files,
     required List<BookAccount> accounts,
@@ -212,21 +231,21 @@ class ImportPlanner {
   }) {
     final out = <({String fileId, BookEntry entry})>[];
     final placed = accountsFor(files: files, accounts: accounts, entries: book.entries, senders: senders);
+    final adding = <BookEntry>[];
     for (final f in files) {
       final guess = placed[f.id];
       if (!f.message || guess == null || !guess.named || f.rows.length != 1) continue;
       final row = f.rows.single;
       if (row.signGuessed || row.doubtful || (row.currency != null && row.currency != guess.account.currency)) continue;
-      final plan = ImportPlanner.plan(files: [(f.id, f.rows)], account: guess.account, book: book, rules: rules, learned: learned);
+      final plan = ImportPlanner.plan(files: [(f.id, f.rows)], account: guess.account, book: book, rules: rules, learned: learned, told: {f.id}, adding: adding);
       // One Qima can't place still goes in, Uncategorized, and waits in Ask me.
       if (plan.length != 1 || !plan.single.suggested) continue;
       final category = book.accounts[plan.single.categoryId];
       if (category == null) continue;
       final c = plan.single;
-      out.add((
-        fileId: f.id,
-        entry: entryFor(builder: builder, account: guess.account, category: category, row: row, isIn: row.isIn, alias: c.alias, business: c.business),
-      ));
+      final entry = entryFor(builder: builder, account: guess.account, category: category, row: row, isIn: row.isIn, alias: c.alias, business: c.business);
+      out.add((fileId: f.id, entry: entry));
+      adding.add(entry);
     }
     return out;
   }
@@ -237,15 +256,26 @@ class ImportPlanner {
   /// Each row with a flag when it should start unticked and a category.
   ///
   /// A row is "in the book" only when an entry not already matched to
-  /// another row has the same amount going the same way on [account]: two
+  /// another row has its amount going the same way on [account]: two
   /// equal charges on one day stay two, and a purchase never hides its
-  /// refund. Rows from the same merchant are matched first, so a row that
-  /// only shares the amount never takes the entry from the row that is
-  /// really it. A row is "repeated" only when an earlier file (an
-  /// overlapping screenshot) has it as many times; equal rows in one file
-  /// are all kept. Rows the person already added from this batch ([added],
-  /// by candidate key) are matched to their entries first, so an equal row
-  /// still waiting never takes one of them.
+  /// refund. How many days apart the two may be goes by what each is
+  /// ([_daysFor]): a purchase told by a message or a picture ([told], by
+  /// file id) and the statement row that bills it may be [matchDays]
+  /// apart; two of a kind, two days. [adding] are entries on their way
+  /// into the book, counted as in it. Every row and entry that could
+  /// be the same are weighed together, the same merchant first, then the
+  /// exact amount, then the closest day, so a row that only shares the
+  /// amount never takes the entry from the row that is really it. Rows the
+  /// person already added from this batch ([added], by candidate key) are
+  /// matched to their entries first, so an equal row still waiting never
+  /// takes one of them.
+  ///
+  /// A row is "repeated" when a file before it has the same transaction,
+  /// each of that file's rows answering for one: equal rows in one file
+  /// are all kept. Two files of a kind (overlapping screenshots, two
+  /// statements) repeat each other only on the same day. Of a told row
+  /// and a statement row, the told one is the repeat: the statement is
+  /// what the bank settled.
   static List<ImportCandidate> plan({
     required List<(String fileId, List<StatementRow> rows)> files,
     required BookAccount account,
@@ -253,42 +283,121 @@ class ImportPlanner {
     Map<String, String> rules = const {},
     Set<String> added = const {},
     List<MerchantRule> learned = const [],
+    Set<String> told = const {},
+    List<BookEntry> adding = const [],
   }) {
     final categorizer = Categorizer(book, rules: rules, learned: learned);
-    final earlier = <String, int>{};
+    final currency = account.currency ?? 'SAR';
     final flags = <String, ImportFlag>{};
     final rows = <(String key, String fileId, StatementRow row)>[];
+    final byFile = <List<(String key, StatementRow row)>>[];
     for (final (fileId, fileRows) in files) {
-      final here = <String, int>{};
+      final here = <(String, StatementRow)>[];
       for (var i = 0; i < fileRows.length; i++) {
         final r = fileRows[i];
         final key = '$fileId:$i';
         rows.add((key, fileId, r));
-        final sameKey = '${_day(r.date)}|${r.amount.toStringAsFixed(3)}|${Categorizer.merchantKey(r.description)}';
-        final nth = here[sameKey] = (here[sameKey] ?? 0) + 1;
+        here.add((key, r));
         if (r.doubtful) {
           flags[key] = ImportFlag.notTransaction;
         } else if (r.currency != null && r.currency != account.currency) {
           flags[key] = ImportFlag.otherCurrency;
-        } else if (nth <= (earlier[sameKey] ?? 0)) {
-          flags[key] = ImportFlag.repeated;
         }
       }
-      here.forEach((k, n) {
-        if (n > (earlier[k] ?? 0)) earlier[k] = n;
-      });
+      byFile.add(here);
     }
-    final claimed = <String>{};
-    final matches = <String, BookEntry>{};
-    final inOrder = added.isEmpty ? rows : [...rows.where((r) => added.contains(r.$1)), ...rows.where((r) => !added.contains(r.$1))];
-    for (final sameOnly in [true, false]) {
-      for (final (key, _, r) in inOrder) {
+
+    // Repeats across the files of the batch.
+    for (var f = 1; f < files.length; f++) {
+      final answered = <String>{};
+      for (final (key, r) in byFile[f]) {
         if (flags.containsKey(key)) continue;
-        final found = _inBook(book, account, r, claimed, sameMerchantOnly: sameOnly);
-        if (found == null) continue;
-        claimed.add(found.entry.id);
-        matches[key] = found.entry;
-        flags[key] = found.sameMerchant ? ImportFlag.inBook : ImportFlag.maybeInBook;
+        ({String key, int file, int rank, int days})? best;
+        for (var e = 0; e < f; e++) {
+          // Only what was told and what bills it are days apart.
+          final window = told.contains(files[e].$1) == told.contains(files[f].$1) ? 0 : matchDays(account);
+          for (final (earlier, other) in byFile[e]) {
+            if (flags.containsKey(earlier) || answered.contains(earlier)) continue;
+            final rank = _sameRow(r, other, currency);
+            final days = _daysApart(r.date, other.date);
+            if (rank == null || days > window || !_sameMerchant(_rowWords(r), _rowWords(other))) continue;
+            final b = best;
+            if (b == null || rank < b.rank || (rank == b.rank && days < b.days)) best = (key: earlier, file: e, rank: rank, days: days);
+          }
+        }
+        final b = best;
+        if (b == null) continue;
+        answered.add(b.key);
+        final earlierIsTold = told.contains(files[b.file].$1) && !told.contains(files[f].$1);
+        flags[earlierIsTold ? b.key : key] = ImportFlag.repeated;
+      }
+    }
+
+    // Rows the book already has, on this account.
+    final matches = <String, BookEntry>{};
+    final close = <String>{};
+    final claimed = <String>{};
+    // One pass over the book: what is on this account, and what is on
+    // another that could hold the same statement and not on this one.
+    final others = {
+      for (final a in book.accounts.values)
+        if (a.id != account.id && canHoldStatement(a) && a.currency == account.currency) a.id: a,
+    };
+    final onAccount = <BookEntry>[];
+    final elsewhereEntries = <(BookEntry, BookAccount)>[];
+    for (final e in [...book.entries, ...adding]) {
+      if (!_matchable(e)) continue;
+      if (e.lines.any((l) => l.accountId == account.id)) {
+        onAccount.add(e);
+      } else if (others.isNotEmpty) {
+        final on = e.lines.map((l) => others[l.accountId]).nonNulls.firstOrNull;
+        if (on != null) elsewhereEntries.add((e, on));
+      }
+    }
+    final pairs = <({int at, String key, BookEntry entry, _Fit fit})>[];
+    for (var i = 0; i < rows.length; i++) {
+      final (key, fileId, r) = rows[i];
+      if (flags.containsKey(key)) continue;
+      for (final e in onAccount) {
+        final fit = _fit(r, e, account, _daysFor(account, rowTold: told.contains(fileId), entry: e));
+        if (fit != null) pairs.add((at: i, key: key, entry: e, fit: fit));
+      }
+    }
+    int order(({int at, String key, BookEntry entry, _Fit fit}) p) => (p.fit.sameMerchant ? 0 : 1 << 20) + (added.contains(p.key) ? 0 : 1 << 19) + (p.fit.rank << 16) + p.fit.days;
+    pairs.sort((a, b) {
+      final byFit = order(a) - order(b);
+      return byFit != 0 ? byFit : a.at - b.at;
+    });
+    for (final p in pairs) {
+      if (matches.containsKey(p.key) || claimed.contains(p.entry.id)) continue;
+      claimed.add(p.entry.id);
+      matches[p.key] = p.entry;
+      if (p.fit.rank >= _near) close.add(p.key);
+      flags[p.key] = p.fit.sameMerchant && p.fit.rank < _near ? ImportFlag.inBook : ImportFlag.maybeInBook;
+    }
+
+    // Rows another account already has: only one named the same, with the
+    // amount sure, told there and billed here (or the other way round).
+    // Two accounts each billed for the same bill are two payments.
+    final elsewhere = <String, String>{};
+    if (elsewhereEntries.isNotEmpty) {
+      for (final (key, fileId, r) in rows) {
+        if (flags.containsKey(key)) continue;
+        final rowTold = told.contains(fileId);
+        ({BookEntry entry, BookAccount on, int days})? best;
+        for (final (e, on) in elsewhereEntries) {
+          if (claimed.contains(e.id) || rowTold != _billed(e)) continue;
+          final fit = _fit(r, e, on, matchDays(account), named: true);
+          if (fit == null || fit.rank >= _near) continue;
+          final b = best;
+          if (b == null || fit.days < b.days) best = (entry: e, on: on, days: fit.days);
+        }
+        final b = best;
+        if (b == null) continue;
+        claimed.add(b.entry.id);
+        matches[key] = b.entry;
+        elsewhere[key] = b.on.id;
+        flags[key] = ImportFlag.inOtherAccount;
       }
     }
     final out = <ImportCandidate>[];
@@ -301,6 +410,8 @@ class ImportPlanner {
         row: r,
         flag: flags[key],
         match: matches[key],
+        otherAccountId: elsewhere[key],
+        closeAmount: close.contains(key),
         categoryId: guess.categoryId,
         source: guess.source,
         alias: ruled.displayName,
@@ -383,41 +494,121 @@ class ImportPlanner {
     return first.toList()..sort();
   }
 
-  /// The entry in the book that is most likely [r], not yet [claimed]:
-  /// the same amount going the same way on [account] within two days,
-  /// closest in date, one from the same merchant first.
-  static ({BookEntry entry, bool sameMerchant})? _inBook(Book book, BookAccount account, StatementRow r, Set<String> claimed, {bool sameMerchantOnly = false}) {
+  /// How many days apart a purchase as it was told (a message, a picture
+  /// of the app) and as it was billed (a statement row) may be on
+  /// [account]: a card purchase is billed days after it is made (a
+  /// weekend, the scheme's settlement); a bank account moves the same day
+  /// or the next.
+  static int matchDays(BookAccount account) => account.type == AccountType.credit ? 5 : 2;
+
+  /// Two of a kind (two statements, two messages) are the same
+  /// transaction only this close.
+  static const _sameKindDays = 2;
+
+  /// A statement billed [e] already: it carries the day ([entryFor]).
+  static bool _billed(BookEntry e) => e.postedDate != null;
+
+  /// How many days apart a row and [entry] may be and still be one
+  /// transaction: [matchDays] when one was told and the other billed.
+  /// Last week's coffee, billed, is never this week's on a new statement.
+  static int _daysFor(BookAccount account, {required bool rowTold, required BookEntry entry}) =>
+      rowTold == _billed(entry) ? matchDays(account) : _sameKindDays;
+
+  /// A charge in another currency whose amounts are only close.
+  static const _near = 2;
+
+  /// How far the billed amount of a charge in another currency may move
+  /// between the message, at the day's rate, and the statement, in
+  /// hundredths.
+  static const _nearPercent = 4;
+
+  static bool _matchable(BookEntry e) => e.counts && e.template != EntryTemplate.opening;
+
+  /// The statement rows a [plan] found in the book as they were told, as
+  /// entries that now say when the bank billed them: the row's date. Only
+  /// rows the statement gave ([statements], by file id) that are surely
+  /// the entry, and never one billed before it was made. An entry a
+  /// statement billed is not found by a later statement's row days away.
+  static List<BookEntry> posted(Iterable<ImportCandidate> candidates, {required Set<String> statements}) => [
+        for (final c in candidates)
+          if (c.flag == ImportFlag.inBook && statements.contains(c.fileId) && !c.row.dateGuessed)
+            if (c.match case final e? when !_billed(e) && _daysBetween(e.date, c.row.date) >= 0) e.copyWith(postedDate: c.row.date),
+      ];
+
+  /// Whether [r] is [e] on [account]: its amount going the same way,
+  /// [window] days apart at most, counted from the day it was made or the
+  /// day it was billed. [named]: only when both name the same merchant.
+  static _Fit? _fit(StatementRow r, BookEntry e, BookAccount account, int window, {bool named = false}) {
+    var days = _daysApart(r.date, e.date);
+    final billed = e.postedDate;
+    if (billed != null && _daysApart(r.date, billed) < days) days = _daysApart(r.date, billed);
+    if (days > window) return null;
     final currency = account.currency ?? 'SAR';
     final minor = MinorUnits.fromMajor(r.amount.abs(), currency);
-    final day = DateTime(r.date.year, r.date.month, r.date.day);
-    final rowWords = _words('${r.description} ${r.detail}');
-    ({BookEntry entry, bool sameMerchant, int days})? best;
-    for (final e in book.entries) {
-      if (!e.counts || e.template == EntryTemplate.opening || claimed.contains(e.id)) continue;
-      final days = DateTime(e.date.year, e.date.month, e.date.day).difference(day).inDays.abs();
-      if (days > 2) continue;
+    final fee = r.fxFee == null ? 0 : MinorUnits.fromMajor(r.fxFee!, currency);
+    final paid = r.foreignAmount == null || r.foreignCurrency == null ? null : MinorUnits.fromMajor(r.foreignAmount!.abs(), r.foreignCurrency!);
+    int? rank;
+    for (final l in e.lines) {
       // A row whose sign was guessed matches either way.
-      final fits = e.lines.any((l) => l.accountId == account.id && l.amount.abs() == minor && (r.signGuessed || (l.amount > 0) == r.isIn));
-      if (!fits) continue;
-      final entryWords = _words('${e.merchant} ${e.rawMerchant}');
-      // No merchant on one side (a transfer, a row with only a code) can't
-      // contradict the other.
-      final same = rowWords.isEmpty || entryWords.isEmpty || rowWords.any(entryWords.contains);
-      if (sameMerchantOnly && !same) continue;
-      final b = best;
-      if (b == null || (same && !b.sameMerchant) || (same == b.sameMerchant && days < b.days)) best = (entry: e, sameMerchant: same, days: days);
+      if (l.accountId != account.id || !(r.signGuessed || (l.amount > 0) == r.isIn)) continue;
+      final line = l.amount.abs();
+      final foreign = e.foreign;
+      final int? fits;
+      if (line == minor) {
+        fits = 0;
+      } else if ((fee > 0 && line == minor - fee) || foreign?.billed == minor || (foreign != null && foreign.currency == r.foreignCurrency && foreign.amount == paid)) {
+        // The same charge with and without the bank's fee, or the same
+        // sum paid in the other currency.
+        fits = 1;
+      } else if ((paid != null || foreign != null) && _close(line, minor, fee)) {
+        fits = _near;
+      } else {
+        fits = null;
+      }
+      if (fits != null && (rank == null || fits < rank)) rank = fits;
     }
-    final b = best;
-    return b == null ? null : (entry: b.entry, sameMerchant: b.sameMerchant);
+    if (rank == null) return null;
+    final rowWords = _rowWords(r), entryWords = _words('${e.merchant} ${e.rawMerchant}');
+    if (named && !rowWords.any(entryWords.contains)) return null;
+    return (sameMerchant: _sameMerchant(rowWords, entryWords), rank: rank, days: days);
   }
+
+  static bool _close(int line, int minor, int fee) {
+    bool near(int a, int b) => (a - b).abs() * 100 <= _nearPercent * (a > b ? a : b);
+    return near(line, minor) || (fee > 0 && near(line, minor - fee));
+  }
+
+  /// Whether two rows of a batch are one transaction by their amounts and
+  /// the way they went: 0 when the amounts are equal, 1 when they differ
+  /// by the bank's fee or are the same sum in another currency.
+  static int? _sameRow(StatementRow a, StatementRow b, String currency) {
+    if (!(a.signGuessed || b.signGuessed || a.isIn == b.isIn)) return null;
+    final x = MinorUnits.fromMajor(a.amount.abs(), currency), y = MinorUnits.fromMajor(b.amount.abs(), currency);
+    if (x == y) return 0;
+    final gap = (x - y).abs();
+    for (final r in [a, b]) {
+      if (r.fxFee != null && MinorUnits.fromMajor(r.fxFee!, currency) == gap) return 1;
+    }
+    if (a.foreignAmount != null && a.foreignCurrency != null && a.foreignCurrency == b.foreignCurrency && a.foreignAmount!.abs() == b.foreignAmount?.abs()) return 1;
+    return null;
+  }
+
+  /// No merchant on one side (a transfer, a row with only a code) can't
+  /// contradict the other.
+  static bool _sameMerchant(Set<String> a, Set<String> b) => a.isEmpty || b.isEmpty || a.any(b.contains);
+
+  static Set<String> _rowWords(StatementRow r) => _words('${r.description} ${r.detail}');
+
+  /// Whole days from [a] to [b] by the calendar, whatever the hour.
+  static int _daysBetween(DateTime a, DateTime b) => DateTime.utc(b.year, b.month, b.day).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
+
+  static int _daysApart(DateTime a, DateTime b) => _daysBetween(a, b).abs();
 
   /// The words a merchant is known by, without codes, places and labels.
   static Set<String> _words(String text) => {
         for (final w in text.toLowerCase().split(RegExp(r'[^\p{L}]+', unicode: true)))
           if (w.length >= 3 && !Categorizer.isNoiseWord(w)) w,
       };
-
-  static String _day(DateTime d) => '${d.year}-${d.month}-${d.day}';
 
 
   /// The bank's own charges go to Interest & fees. Whole phrases only, and
@@ -479,6 +670,7 @@ class ImportPlanner {
     String? alias,
     bool? business,
     Set<EntryDoubt> doubts = const {},
+    bool billed = false,
   }) {
     final ccy = account.currency ?? 'SAR';
     final amount = MinorUnits.fromMajor(row.amount.abs(), ccy);
@@ -522,6 +714,8 @@ class ImportPlanner {
       business: business,
       doubts: doubts,
       foreign: foreign,
+      // A statement's row is dated the day the bank billed it.
+      postedDate: billed && !row.dateGuessed ? row.date : null,
     );
   }
 }
@@ -531,3 +725,6 @@ class ImportPlanner {
 /// account had nothing before, so the entry is simply its opening balance
 /// and there is no way to choose.
 typedef BalanceEntry = ({BookEntry entry, int tracked, int statement, bool fresh});
+
+/// How well a row fits an entry of the book.
+typedef _Fit = ({bool sameMerchant, int rank, int days});

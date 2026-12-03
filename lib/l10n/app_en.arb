@@ -3009,6 +3009,26 @@
   },
   "importRowName": "Description",
   "importFlagRepeated": "Also in another file",
+  "importFlagCloseAmount": "Close to {merchant} on {date}, charged in another currency: check it isn't the same",
+  "@importFlagCloseAmount": {
+    "placeholders": {
+      "merchant": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
+  "importFlagOtherAccount": "Already in {account}",
+  "@importFlagOtherAccount": {
+    "placeholders": {
+      "account": {"type": "String"}
+    }
+  },
+  "importOverlap": "{count} of {total} rows are already in Qima: this file overlaps one you imported",
+  "@importOverlap": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
   "importFlagCurrency": "In {currency}, not the account's currency",
   "@importFlagCurrency": {
     "placeholders": {

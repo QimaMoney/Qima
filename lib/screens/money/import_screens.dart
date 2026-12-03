@@ -287,10 +287,22 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               book: money.book,
               rules: money.settings.categoryRules,
               added: added,
-              learned: money.settings.merchantRules))
+              learned: money.settings.merchantRules,
+              told: _told(items)))
             if (!settled.contains(c.key)) c,
         ]),
     ];
+  }
+
+  /// The files that tell of a transaction as it was made, not as the bank
+  /// billed it: bank messages and pictures of the bank's app.
+  Set<String> _told(Iterable<ImportItem> items) => {for (final i in items) if (i.file.message || _picture(i.file.name)) i.id};
+
+  /// A statement mostly in the book already covers days of one imported
+  /// before.
+  static bool _overlaps(List<ImportCandidate> rows) {
+    final inBook = rows.where((c) => c.flag == ImportFlag.inBook).length;
+    return inBook >= 3 && inBook * 2 >= rows.length;
   }
 
   /// A row as it goes into the book: corrected, and the way it was set to go.
@@ -440,9 +452,16 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                 ],
                 currency: item.facts.currency ?? account.currency ?? '',
               ),
+            if (!item.file.message && _overlaps(rows))
+              Padding(
+                padding: const EdgeInsets.fromLTRB(DS.spaceMD, 0, DS.spaceMD, DS.spaceXS),
+                child: Text(l10n.importOverlap(rows.where((c) => c.flag == ImportFlag.inBook).length, rows.length),
+                    style: TextStyle(color: colors.textTertiary, fontSize: 12)),
+              ),
             for (final c in rows)
               _CandidateRow(
                 candidate: c,
+                otherAccount: money.book.accounts[c.otherAccountId]?.name,
                 alias: _edited.containsKey(c.key) ? null : c.alias,
                 currency: c.row.currency ?? account.currency ?? '',
                 ticked: _tickedOf(c),
@@ -561,7 +580,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       for (final g in groups) {
         final ticked = g.candidates.where(_tickedOf).toList();
         chosen.addAll(ticked);
-        final added = _entries(g.account, ticked, book, builder, fromPicture: g.items.any((i) => _picture(i.file.name)));
+        final added = _entries(g.account, ticked, book, builder, told: _told(g.items), fromPicture: g.items.any((i) => _picture(i.file.name)));
         entries.addAll(added);
         final fix = _balance(g, book, builder, entries: added);
         final booked = fix != null && (_fixBalance[g.account.id] ?? fix.suggested);
@@ -586,10 +605,18 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       // Only a file that added something counts as imported, so one left
       // out whole can be shared again.
       final addedFrom = {for (final c in chosen) c.fileId};
-      await money.importEntries([...entries, ...fixes], fileHashes: [
-        for (final i in finished)
-          if (i.status == ImportStatus.read && (addedFrom.contains(i.id) || i.settled.containsValue(true))) ?i.hash,
-      ]);
+      // What a statement found in the book from the day it was made now
+      // says when the bank billed it.
+      final billed = ImportPlanner.posted(
+        [for (final g in groups) ...g.candidates.where((c) => !_tickedOf(c))],
+        statements: {for (final i in finished) i.id}.difference(_told(finished)),
+      );
+      await money.importEntries([...entries, ...fixes],
+          fileHashes: [
+            for (final i in finished)
+              if (i.status == ImportStatus.read && (addedFrom.contains(i.id) || i.settled.containsValue(true))) ?i.hash,
+          ],
+          updated: billed);
       for (final g in groups) {
         await _keepRefs(money, g);
       }
@@ -631,7 +658,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       final alone = _Group(group.account, [item], [c]);
       final book = money.state.book;
       final shapes = await _shapes([alone], importer);
-      await money.importEntries(_entries(group.account, [c], book, money.builder));
+      await money.importEntries(_entries(group.account, [c], book, money.builder, told: _told([item])));
       importer.settle(item.id, c.index, added: true);
       await _keepRefs(money, alone);
       await money.learnCategories(_picked([c], book));
@@ -759,7 +786,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     return out;
   }
 
-  List<BookEntry> _entries(BookAccount account, List<ImportCandidate> chosen, Book book, EntryBuilder builder, {bool fromPicture = false}) => [
+  List<BookEntry> _entries(BookAccount account, List<ImportCandidate> chosen, Book book, EntryBuilder builder,
+          {required Set<String> told, bool fromPicture = false}) =>
+      [
         for (final c in chosen)
           if (book.accounts[_category[c.key] ?? c.categoryId]! case final category)
             ImportPlanner.entryFor(
@@ -773,6 +802,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               business: c.business,
               // A row the person looked at and set needs no question later.
               doubts: _touched(c.key) ? const {} : ImportPlanner.doubtsOf(c.row, betweenOwnAccounts: category.side.onBalanceSheet, fromPicture: fromPicture),
+              billed: !told.contains(c.fileId),
             ),
       ];
 
@@ -786,7 +816,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     final readFiles = [for (final i in g.items) if (i.status == ImportStatus.read) i];
     final balance = ImportPlanner.statementBalance([for (final i in readFiles) (i.facts, i.rows)], account);
     if (balance == null) return null;
-    final added = entries ?? _entries(account, g.candidates.where(_tickedOf).toList(), book, builder);
+    final added = entries ?? _entries(account, g.candidates.where(_tickedOf).toList(), book, builder, told: _told(g.items));
     final fix = ImportPlanner.balanceEntry(
         builder: builder, book: book, account: account, added: added, balance: balance, way: _balanceWay[account.id] ?? BalanceWay.opening);
     if (fix == null) return null;
@@ -882,6 +912,9 @@ class _CandidateRow extends StatelessWidget {
 
   /// The rule's name for the row, unless the person renamed it.
   final String? alias;
+
+  /// The name of the account that already has the row.
+  final String? otherAccount;
   final String currency;
   final bool ticked;
   final bool isIn;
@@ -896,6 +929,7 @@ class _CandidateRow extends StatelessWidget {
   const _CandidateRow({
     required this.candidate,
     this.alias,
+    this.otherAccount,
     required this.currency,
     required this.ticked,
     required this.isIn,
@@ -915,8 +949,11 @@ class _CandidateRow extends StatelessWidget {
     final notes = <(String, bool)>[
       if (candidate.flag == ImportFlag.inBook) (l10n.importFlagInBook, true),
       if (candidate.flag == ImportFlag.maybeInBook)
-        (l10n.importFlagMaybeInBook(_matchName(l10n, candidate.match), DateFormat.MMMd(locale).format(candidate.match?.date ?? row.date)), true),
+        ((candidate.closeAmount ? l10n.importFlagCloseAmount : l10n.importFlagMaybeInBook)(
+            _matchName(l10n, candidate.match), DateFormat.MMMd(locale).format(candidate.match?.date ?? row.date)),
+            true),
       if (candidate.flag == ImportFlag.repeated) (l10n.importFlagRepeated, true),
+      if (candidate.flag == ImportFlag.inOtherAccount) (l10n.importFlagOtherAccount(otherAccount ?? ''), true),
       if (candidate.flag == ImportFlag.otherCurrency) (l10n.importFlagCurrency(row.currency ?? ''), true),
       if (candidate.flag == ImportFlag.notTransaction) (l10n.importFlagNotTransaction, true),
       if (row.signGuessed && candidate.flag == null) (l10n.importSignGuessed, false),

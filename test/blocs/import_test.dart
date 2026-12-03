@@ -562,6 +562,167 @@ void main() {
     });
   });
 
+  group('duplicates', () {
+    ImportSource msg(String id, StatementRow row, {String? sender = 'Home Bank'}) => (id: id, message: true, sender: sender, rows: [row], facts: StatementFacts.none);
+    final cafe = StatementRow(date: DateTime(2026, 11, 5), description: 'CORNER CAFE', amount: -18, currency: 'SAR');
+
+    /// [row] in the book on [account], as a bank message adds it, or as a
+    /// statement does ([billed]).
+    Future<BookEntry> book(BookAccount account, StatementRow row, {String category = 'category.dining', bool billed = false}) async {
+      final entry = ImportPlanner.entryFor(
+          builder: money.builder, account: account, category: money.state.book.accounts[category]!, row: row, isIn: row.isIn, billed: billed);
+      await money.importEntries([entry]);
+      return entry;
+    }
+
+    List<ImportFlag?> flags(List<(String, List<StatementRow>)> files, BookAccount account, {Set<String> told = const {}}) =>
+        [for (final c in ImportPlanner.plan(files: files, account: account, book: money.state.book, told: told)) c.flag];
+
+    test('a card purchase told by a message and billed days later is one entry, which then says when it was billed', () async {
+      await money.addAccount(bank, opening: sar(1000), openedOn: DateTime(2026, 10, 1));
+      await money.addAccount(card, opening: 0, openedOn: DateTime(2026, 10, 1));
+      final billed = StatementRow(date: DateTime(2026, 11, 9), description: 'CORNER CAFE RIYADH SA', amount: -18);
+      // A bank account moves the same day or the next: four days is another payment.
+      await book(bank, cafe);
+      expect(flags([('pdf', [billed])], bank), [null]);
+      final told = await book(card, cafe);
+      final plan = ImportPlanner.plan(files: [('pdf', [billed])], account: card, book: money.state.book);
+      expect(plan.single.flag, ImportFlag.inBook);
+      expect(plan.single.match?.id, told.id);
+
+      final posted = ImportPlanner.posted(plan, statements: {'pdf'});
+      expect(posted.single.postedDate, DateTime(2026, 11, 9));
+      expect(ImportPlanner.posted(plan, statements: const {}), isEmpty);
+      await money.importEntries(const [], updated: posted);
+      expect(money.state.entries.singleWhere((e) => e.id == told.id).postedDate, DateTime(2026, 11, 9));
+      // The statement exported again finds it by the day it was billed; the
+      // same coffee on the next statement, days on, is another one.
+      expect(flags([('again', [billed])], card), [ImportFlag.inBook]);
+      expect(flags([('next', [billed.copyWith(date: DateTime(2026, 11, 13))])], card), [null]);
+    });
+
+    test('what a statement billed is not found again by a later statement days on', () async {
+      await money.addAccount(card, opening: 0, openedOn: DateTime(2026, 10, 1));
+      for (final day in [1, 2]) {
+        final e = await book(card, cafe.copyWith(date: DateTime(2026, 11, day)), billed: true);
+        expect(e.postedDate, DateTime(2026, 11, day));
+      }
+      final next = [for (final day in [5, 6]) StatementRow(date: DateTime(2026, 11, day), description: 'CORNER CAFE', amount: -18)];
+      expect(flags([('pdf', next)], card), [null, null]);
+      // Two statements in one batch repeat each other only on the same day.
+      final metro = StatementRow(date: DateTime(2026, 10, 31), description: 'METRO', amount: -4);
+      expect(flags([('oct', [metro]), ('nov', [metro.copyWith(date: DateTime(2026, 11, 1))])], card), [null, null]);
+      expect(flags([('oct', [metro]), ('nov', [metro])], card), [null, ImportFlag.repeated]);
+    });
+
+    test('a statement exported again is all in the book, the charge with a fee included', () async {
+      await money.addAccount(card, opening: 0, openedOn: DateTime(2026, 10, 1));
+      final rows = [
+        cafe,
+        StatementRow(date: DateTime(2026, 11, 6), description: 'BOOKS ONLINE', amount: -102.75, foreignAmount: 27, foreignCurrency: 'USD', fxFee: 2.75),
+        StatementRow(date: DateTime(2026, 11, 7), description: 'PAYMENT RECEIVED', amount: 500),
+      ];
+      final cats = money.state.book.accounts;
+      await money.importEntries([
+        for (final r in rows)
+          ImportPlanner.entryFor(
+              builder: money.builder, account: card, category: cats[r.isIn ? 'category.salary' : 'category.shopping']!, row: r, isIn: r.isIn, billed: true),
+      ]);
+      expect(flags([('again', rows)], card), everyElement(ImportFlag.inBook));
+    });
+
+    test('a message shared twice is read twice and shown, never dropped unseen: the second waits as a repeat', () async {
+      await money.addAccount(bank, opening: sar(1000), openedOn: DateTime(2026, 10, 1));
+      final text = utf8.encode('Purchase of SAR 18.00 at CORNER CAFE on 05/11/26 14:05');
+      await share('Bank message.txt', text, at: DateTime(2026, 11, 5, 14, 6), kind: 'message');
+      await share('Bank message.txt', text, at: DateTime(2026, 11, 6, 9), kind: 'message');
+      await importer.checkInbox();
+      final items = importer.state.items;
+      expect(items.map((i) => i.status), [ImportStatus.read, ImportStatus.read]);
+      expect(flags([for (final i in items) (i.id, i.rows)], bank, told: {for (final i in items) i.id}), [null, ImportFlag.repeated]);
+      final sure = ImportPlanner.sureMessages(
+          files: [for (final i in items) (id: i.id, message: true, sender: 'Home Bank', rows: i.rows, facts: i.facts)],
+          accounts: money.state.balanceAccounts,
+          book: money.state.book,
+          builder: money.builder,
+          senders: {'homebank': 'rajhi'});
+      expect(sure, hasLength(1));
+    });
+
+    test('two messages about one purchase read together add one entry; the other waits', () async {
+      await money.addAccount(bank, opening: sar(1000), openedOn: DateTime(2026, 10, 1));
+      List<String> sure(List<ImportSource> files) => [
+            for (final s in ImportPlanner.sureMessages(
+                files: files, accounts: money.state.balanceAccounts, book: money.state.book, builder: money.builder, senders: {'homebank': 'rajhi'}))
+              s.fileId,
+          ];
+      expect(sure([msg('bank', cafe), msg('wallet', cafe.copyWith(description: 'Corner Cafe'))]), ['bank']);
+      // Days apart, and a purchase with its refund, are each their own.
+      expect(sure([msg('a', cafe), msg('b', cafe.copyWith(date: DateTime(2026, 11, 9)))]), ['a', 'b']);
+      expect(sure([msg('buy', cafe), msg('refund', cafe.copyWith(amount: 18))]), ['buy', 'refund']);
+    });
+
+    test('a purchase a message put on another account is named, not added again', () async {
+      await money.addAccount(bank, opening: sar(1000), openedOn: DateTime(2026, 10, 1));
+      await money.addAccount(card, opening: 0, openedOn: DateTime(2026, 10, 1));
+      await book(bank, cafe);
+      final billed = StatementRow(date: DateTime(2026, 11, 6), description: 'CORNER CAFE RIYADH', amount: -18);
+      final other = StatementRow(date: DateTime(2026, 11, 6), description: 'PETROL STATION', amount: -18);
+      final plan = ImportPlanner.plan(files: [('pdf', [other, billed])], account: card, book: money.state.book);
+      expect(plan.map((c) => c.flag), [null, ImportFlag.inOtherAccount]);
+      expect(plan.last.otherAccountId, 'rajhi');
+      expect(plan.last.suggested, isFalse);
+      // Billed on both: two accounts that pay the same bill are two payments.
+      final music = StatementRow(date: DateTime(2026, 11, 6), description: 'MUSIC APP', amount: -44.99);
+      await book(bank, music, category: 'category.bills', billed: true);
+      expect(flags([('pdf', [music])], card), [null]);
+      // A transfer between the two is on both already, and is found as itself.
+      await money.importEntries([money.builder.cardPayment(bank, card, sar(300), DateTime(2026, 11, 6))]);
+      expect(flags([('pdf', [StatementRow(date: DateTime(2026, 11, 6), description: 'PAYMENT', amount: 300)])], card), [ImportFlag.inBook]);
+    });
+
+    test('a charge in another currency is found with the bank\'s fee, and for checking when the rate moved', () async {
+      await money.addAccount(card, opening: 0, openedOn: DateTime(2026, 10, 1));
+      await book(card, StatementRow(date: DateTime(2026, 11, 5), description: 'BOOKS ONLINE', amount: -100, currency: 'SAR'), category: 'category.shopping');
+      final withFee = StatementRow(date: DateTime(2026, 11, 7), description: 'BOOKS ONLINE', amount: -102.75, foreignAmount: 27, foreignCurrency: 'USD', fxFee: 2.75);
+      expect(flags([('pdf', [withFee])], card), [ImportFlag.inBook]);
+      final moved = StatementRow(date: DateTime(2026, 11, 7), description: 'BOOKS ONLINE', amount: -101.40, foreignAmount: 27, foreignCurrency: 'USD');
+      final close = ImportPlanner.plan(files: [('pdf', [moved])], account: card, book: money.state.book).single;
+      expect((close.flag, close.closeAmount), (ImportFlag.maybeInBook, true));
+      expect(ImportPlanner.plan(files: [('pdf', [withFee])], account: card, book: money.state.book).single.closeAmount, isFalse);
+      // A charge in the account's own currency is never matched by a close amount.
+      expect(flags([('pdf', [StatementRow(date: DateTime(2026, 11, 7), description: 'BOOKS ONLINE', amount: -101.40)])], card), [null]);
+      // The other way round: the statement first, with its fee, then the message.
+      await book(card, StatementRow(date: DateTime(2026, 11, 12), description: 'MUSIC APP', amount: -41.10, foreignAmount: 10.66, foreignCurrency: 'USD', fxFee: 1.10),
+          category: 'category.bills', billed: true);
+      expect(flags([('m', [StatementRow(date: DateTime(2026, 11, 12), description: 'MUSIC APP', amount: -40)])], card, told: {'m'}), [ImportFlag.inBook]);
+    });
+
+    test('two equal purchases on one day stay two, and a refund is never its purchase', () async {
+      await money.addAccount(bank, opening: sar(1000), openedOn: DateTime(2026, 10, 1));
+      expect(flags([('pdf', [cafe, cafe])], bank), [null, null]);
+      await book(bank, cafe);
+      await book(bank, cafe);
+      expect(flags([('pdf', [cafe, cafe, cafe])], bank), [ImportFlag.inBook, ImportFlag.inBook, null]);
+      expect(flags([('pdf', [cafe.copyWith(amount: 18)])], bank), [null]);
+      expect(flags([('m', [cafe.copyWith(amount: -55)]), ('pdf', [cafe.copyWith(amount: 55)])], bank, told: {'m'}), [null, null]);
+    });
+
+    test('a message and the statement row for it in one batch: the message is the repeat, whichever came first', () async {
+      await money.addAccount(card, opening: 0, openedOn: DateTime(2026, 10, 1));
+      final told = cafe.copyWith(amount: -64);
+      final billed = StatementRow(date: DateTime(2026, 11, 8), description: 'CORNER CAFE RIYADH SA', amount: -64);
+      expect(flags([('m', [told]), ('pdf', [billed])], card, told: {'m'}), [ImportFlag.repeated, null]);
+      expect(flags([('pdf', [billed]), ('m', [told])], card, told: {'m'}), [null, ImportFlag.repeated]);
+      // The nearest day answers first; another shop's equal charge is its own.
+      final next = billed.copyWith(date: DateTime(2026, 11, 5));
+      expect(flags([('pdf', [billed, next]), ('m', [told])], card, told: {'m'}), [null, null, ImportFlag.repeated]);
+      expect(flags([('m', [told]), ('pdf', [billed.copyWith(description: 'PETROL STATION')])], card, told: {'m'}), [null, null]);
+      // Each row of an earlier file answers for one row of a later one.
+      expect(flags([('a', [told]), ('b', [told]), ('c', [told, told])], card), [null, ImportFlag.repeated, ImportFlag.repeated, null]);
+    });
+  });
+
   group('to categorize', () {
     test('uncategorized entries group by merchant, one choice sorts the group and is remembered', () async {
       await money.addAccount(bank, opening: sar(1000), openedOn: DateTime(2026, 10, 1));

@@ -4796,6 +4796,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get importFlagRepeated => 'También en otro archivo';
 
   @override
+  String importFlagCloseAmount(String merchant, String date) {
+    return 'Parecido a $merchant el $date, cobrado en otra moneda: comprueba que no es la misma';
+  }
+
+  @override
+  String importFlagOtherAccount(String account) {
+    return 'Ya está en $account';
+  }
+
+  @override
+  String importOverlap(int count, int total) {
+    return '$count de $total filas ya están en Qima: este archivo se solapa con uno que ya importaste';
+  }
+
+  @override
   String importFlagCurrency(String currency) {
     return 'En $currency, no en la moneda de la cuenta';
   }
