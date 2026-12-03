@@ -89,11 +89,13 @@ void main() {
     await tester.pumpAndSettle();
 
     final strings = await l10n();
-    await tester.runAsync(() async {
-      await tester.tap(find.text(strings.backupExportSheetAction));
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-    });
-    await tester.pump();
+    await tester.runAsync(() => tester.tap(find.text(strings.backupExportSheetAction)));
+    // The backup reads real files: wait for its answer, however long the
+    // machine takes, not for a fixed time.
+    for (var i = 0; i < 100 && find.text(strings.backupErrorHoldingsUnreadable).evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump();
+    }
     expect(find.text(strings.backupErrorHoldingsUnreadable), findsOneWidget);
     expect(find.text(strings.backupExportSheetFailed), findsNothing);
     expect(find.text(strings.backupExportSheetAction), findsOneWidget, reason: 'the sheet stays open');
