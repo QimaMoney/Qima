@@ -4796,6 +4796,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get importFlagRepeated => 'También en otro archivo';
 
   @override
+  String importFlagCloseAmount(String merchant, String date) {
+    return 'Parecido a $merchant el $date, cobrado en otra moneda: comprueba que no es la misma';
+  }
+
+  @override
   String importFlagOtherAccount(String account) {
     return 'Ya está en $account';
   }

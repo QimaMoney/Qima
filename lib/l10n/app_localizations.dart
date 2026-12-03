@@ -8153,6 +8153,12 @@ abstract class AppLocalizations {
   /// **'Also in another file'**
   String get importFlagRepeated;
 
+  /// No description provided for @importFlagCloseAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Close to {merchant} on {date}, charged in another currency: check it isn\'t the same'**
+  String importFlagCloseAmount(String merchant, String date);
+
   /// No description provided for @importFlagOtherAccount.
   ///
   /// In en, this message translates to:

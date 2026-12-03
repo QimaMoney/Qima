@@ -1373,6 +1373,7 @@
   "importTransferWith": "تحويل · {name}",
   "importRowName": "الوصف",
   "importFlagRepeated": "موجودة في ملف آخر",
+  "importFlagCloseAmount": "قريبة من {merchant} بتاريخ {date} بعملة أخرى: تأكد أنها ليست نفسها",
   "importFlagOtherAccount": "موجودة في {account}",
   "importOverlap": "{count} من {total} معاملة موجودة في قيمة: هذا الملف يتداخل مع ملف استوردته من قبل",
   "importFlagCurrency": "بعملة {currency} وليست عملة الحساب",

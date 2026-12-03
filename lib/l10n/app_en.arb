@@ -3009,6 +3009,13 @@
   },
   "importRowName": "Description",
   "importFlagRepeated": "Also in another file",
+  "importFlagCloseAmount": "Close to {merchant} on {date}, charged in another currency: check it isn't the same",
+  "@importFlagCloseAmount": {
+    "placeholders": {
+      "merchant": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
   "importFlagOtherAccount": "Already in {account}",
   "@importFlagOtherAccount": {
     "placeholders": {

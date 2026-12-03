@@ -252,15 +252,6 @@ class StatementReader extends _ReaderCore with _Dates, _Amounts, _Layout, _Recon
   /// own, folded into that charge ([StatementRow.fxFee]).
   static List<StatementRow> withFxFees(List<StatementRow> rows) => _Reconcile._withFxFees(rows);
 
-  /// Whether a message gives the day and the hour of what it tells. The
-  /// same words from the same sender are then the same message, whenever
-  /// it was shared.
-  bool saysWhen(String text) {
-    final t = _Text.normalize(text);
-    _decideOrder([t]);
-    return _Dates._time.hasMatch(t) && _dates(t).$1.isNotEmpty;
-  }
-
   /// One row per message: shared text such as a bank SMS. Messages are
   /// separated by blank lines.
   List<StatementRow> readMessages(String text) {

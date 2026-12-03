@@ -4781,6 +4781,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get importFlagRepeated => 'موجودة في ملف آخر';
 
   @override
+  String importFlagCloseAmount(String merchant, String date) {
+    return 'قريبة من $merchant بتاريخ $date بعملة أخرى: تأكد أنها ليست نفسها';
+  }
+
+  @override
   String importFlagOtherAccount(String account) {
     return 'موجودة في $account';
   }
