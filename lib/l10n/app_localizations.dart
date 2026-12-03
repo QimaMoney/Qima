@@ -8153,6 +8153,18 @@ abstract class AppLocalizations {
   /// **'Also in another file'**
   String get importFlagRepeated;
 
+  /// No description provided for @importFlagOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in {account}'**
+  String importFlagOtherAccount(String account);
+
+  /// No description provided for @importOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} rows are already in Qima: this file overlaps one you imported'**
+  String importOverlap(int count, int total);
+
   /// No description provided for @importFlagCurrency.
   ///
   /// In en, this message translates to:

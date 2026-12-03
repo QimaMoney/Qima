@@ -1373,6 +1373,8 @@
   "importTransferWith": "تحويل · {name}",
   "importRowName": "الوصف",
   "importFlagRepeated": "موجودة في ملف آخر",
+  "importFlagOtherAccount": "موجودة في {account}",
+  "importOverlap": "{count} من {total} معاملة موجودة في قيمة: هذا الملف يتداخل مع ملف استوردته من قبل",
   "importFlagCurrency": "بعملة {currency} وليست عملة الحساب",
   "importDateGuessed": "لم يُعثر على تاريخ: استُخدم يوم المشاركة",
   "importSignGuessed": "تحقق: وارد أم صادر؟",

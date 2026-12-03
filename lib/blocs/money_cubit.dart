@@ -425,18 +425,22 @@ class MoneyCubit extends Cubit<MoneyState> {
   /// Adds a batch of imported entries in one write, after checking every
   /// one against the book with the others in it, and remembers the files
   /// they came from so the same file is never imported twice. Nothing is
-  /// saved if any entry is refused.
-  Future<void> importEntries(List<BookEntry> entries, {Iterable<String> fileHashes = const []}) async {
-    final ids = {for (final e in entries) e.id};
-    final book = Book(state.accounts, [for (final e in state.entries) if (!ids.contains(e.id)) e, ...entries]);
+  /// saved if any entry is refused. [updated] are entries already in the
+  /// book that the import found again and now say more (the day the bank
+  /// billed them), saved in the same write.
+  Future<void> importEntries(List<BookEntry> entries, {Iterable<String> fileHashes = const [], List<BookEntry> updated = const []}) async {
+    final all = [...entries, ...updated];
+    final ids = {for (final e in all) e.id};
+    final book = Book(state.accounts, [for (final e in state.entries) if (!ids.contains(e.id)) e, ...all]);
+    // [updated] were in the book already and only say more of themselves.
     for (final e in entries) {
       _check(book, e);
     }
-    if (entries.isNotEmpty) {
-      final saved = await store.entries.upsertAll(entries);
+    if (all.isNotEmpty) {
+      final saved = await store.entries.upsertAll(all);
       if (isClosed) return;
       emit(state.copyWith(entries: saved));
-      Usage.track('entries_imported', {'count': entries.length});
+      if (entries.isNotEmpty) Usage.track('entries_imported', {'count': entries.length});
     }
     await markImported(fileHashes);
   }

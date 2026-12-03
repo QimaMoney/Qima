@@ -1373,6 +1373,8 @@
   "importTransferWith": "Virement · {name}",
   "importRowName": "Libellé",
   "importFlagRepeated": "Aussi dans un autre fichier",
+  "importFlagOtherAccount": "Déjà dans {account}",
+  "importOverlap": "{count} lignes sur {total} sont déjà dans Qima : ce fichier recoupe un fichier déjà importé",
   "importFlagCurrency": "En {currency}, pas dans la devise du compte",
   "importDateGuessed": "Pas de date : jour du partage utilisé",
   "importSignGuessed": "À vérifier : entrée ou sortie ?",

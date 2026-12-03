@@ -287,10 +287,18 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               book: money.book,
               rules: money.settings.categoryRules,
               added: added,
-              learned: money.settings.merchantRules))
+              learned: money.settings.merchantRules,
+              messages: {for (final i in items) if (i.file.message) i.id}))
             if (!settled.contains(c.key)) c,
         ]),
     ];
+  }
+
+  /// A statement mostly in the book already covers days of one imported
+  /// before.
+  static bool _overlaps(List<ImportCandidate> rows) {
+    final inBook = rows.where((c) => c.flag == ImportFlag.inBook).length;
+    return inBook >= 3 && inBook * 2 >= rows.length;
   }
 
   /// A row as it goes into the book: corrected, and the way it was set to go.
@@ -440,9 +448,16 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                 ],
                 currency: item.facts.currency ?? account.currency ?? '',
               ),
+            if (!item.file.message && _overlaps(rows))
+              Padding(
+                padding: const EdgeInsets.fromLTRB(DS.spaceMD, 0, DS.spaceMD, DS.spaceXS),
+                child: Text(l10n.importOverlap(rows.where((c) => c.flag == ImportFlag.inBook).length, rows.length),
+                    style: TextStyle(color: colors.textTertiary, fontSize: 12)),
+              ),
             for (final c in rows)
               _CandidateRow(
                 candidate: c,
+                otherAccount: money.book.accounts[c.otherAccountId]?.name,
                 alias: _edited.containsKey(c.key) ? null : c.alias,
                 currency: c.row.currency ?? account.currency ?? '',
                 ticked: _tickedOf(c),
@@ -586,10 +601,18 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       // Only a file that added something counts as imported, so one left
       // out whole can be shared again.
       final addedFrom = {for (final c in chosen) c.fileId};
-      await money.importEntries([...entries, ...fixes], fileHashes: [
-        for (final i in finished)
-          if (i.status == ImportStatus.read && (addedFrom.contains(i.id) || i.settled.containsValue(true))) ?i.hash,
-      ]);
+      // What a statement found in the book from the day it was made now
+      // says when the bank billed it.
+      final billed = ImportPlanner.posted(
+        [for (final g in groups) ...g.candidates.where((c) => !_tickedOf(c))],
+        statements: {for (final i in finished) if (!i.file.message) i.id},
+      );
+      await money.importEntries([...entries, ...fixes],
+          fileHashes: [
+            for (final i in finished)
+              if (i.status == ImportStatus.read && (addedFrom.contains(i.id) || i.settled.containsValue(true))) ?i.hash,
+          ],
+          updated: billed);
       for (final g in groups) {
         await _keepRefs(money, g);
       }
@@ -882,6 +905,9 @@ class _CandidateRow extends StatelessWidget {
 
   /// The rule's name for the row, unless the person renamed it.
   final String? alias;
+
+  /// The name of the account that already has the row.
+  final String? otherAccount;
   final String currency;
   final bool ticked;
   final bool isIn;
@@ -896,6 +922,7 @@ class _CandidateRow extends StatelessWidget {
   const _CandidateRow({
     required this.candidate,
     this.alias,
+    this.otherAccount,
     required this.currency,
     required this.ticked,
     required this.isIn,
@@ -917,6 +944,7 @@ class _CandidateRow extends StatelessWidget {
       if (candidate.flag == ImportFlag.maybeInBook)
         (l10n.importFlagMaybeInBook(_matchName(l10n, candidate.match), DateFormat.MMMd(locale).format(candidate.match?.date ?? row.date)), true),
       if (candidate.flag == ImportFlag.repeated) (l10n.importFlagRepeated, true),
+      if (candidate.flag == ImportFlag.inOtherAccount) (l10n.importFlagOtherAccount(otherAccount ?? ''), true),
       if (candidate.flag == ImportFlag.otherCurrency) (l10n.importFlagCurrency(row.currency ?? ''), true),
       if (candidate.flag == ImportFlag.notTransaction) (l10n.importFlagNotTransaction, true),
       if (row.signGuessed && candidate.flag == null) (l10n.importSignGuessed, false),

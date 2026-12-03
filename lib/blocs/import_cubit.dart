@@ -153,12 +153,7 @@ class ImportCubit extends Cubit<ImportState> {
       ImportItem result;
       try {
         final bytes = await inbox.bytes(item.file);
-        // A bank message is told apart by when it came and who sent it as
-        // well as its words: the same text next month is a new payment.
-        final hash = sha256.convert([
-          if (item.file.message) ...utf8.encode('${item.file.receivedAt.toUtc().toIso8601String()}\n${item.file.sender ?? ''}\n'),
-          ...bytes,
-        ]).toString();
+        final hash = _hash(item.file, bytes);
         final duplicate = state.items.any((i) => i.id != item.id && i.hash == hash);
         if (wasImported(hash) || duplicate) {
           result = item.copyWith(status: ImportStatus.alreadyImported, hash: hash);
@@ -192,6 +187,20 @@ class ImportCubit extends Cubit<ImportState> {
       }
       _update(result);
     }
+  }
+
+  /// What tells one file from another. A bank message is told apart by
+  /// who sent it and when it came as well as its words: the same text next
+  /// month is a new payment. One that gives its own day and hour is the
+  /// same message whenever it is shared, so sharing it again adds nothing.
+  static String _hash(ImportFile file, List<int> bytes) {
+    if (!file.message) return sha256.convert(bytes).toString();
+    final text = utf8.decode(bytes, allowMalformed: true);
+    if (StatementReader(received: file.receivedAt).saysWhen(text)) {
+      final words = StatementReader.normalize(text).trim().replaceAll(RegExp(r'\s+'), ' ');
+      return sha256.convert(utf8.encode('message\n${senderKey(file.sender)}\n$words')).toString();
+    }
+    return sha256.convert([...utf8.encode('${file.receivedAt.toUtc().toIso8601String()}\n${file.sender ?? ''}\n'), ...bytes]).toString();
   }
 
   void _update(ImportItem item) {
