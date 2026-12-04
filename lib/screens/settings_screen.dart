@@ -1096,6 +1096,19 @@ class _OnDeviceModelSectionState extends State<_OnDeviceModelSection> {
               if (mounted) setState(() => _asked = null);
             },
           ),
+          // What the model did for imports since the app opened: a model
+          // that only says nothing is off in practice.
+          ValueListenableBuilder(
+            valueListenable: ModelUsage.counts,
+            builder: (context, counts, _) => !cubit.state.onDeviceModel || counts.answered + counts.silent == 0
+                ? const SizedBox.shrink()
+                : Padding(
+                    key: const ValueKey('modelUsage'),
+                    padding: const EdgeInsets.only(bottom: DS.spaceXS),
+                    child: Text(l10n.modelUsage(counts.answered, counts.silent),
+                        style: TextStyle(color: counts.answered == 0 ? colors.down : colors.textSecondary, fontSize: 12)),
+                  ),
+          ),
           Padding(
             padding: const EdgeInsets.only(bottom: DS.spaceSM),
             child: Text(

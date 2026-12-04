@@ -1961,5 +1961,12 @@
   "metricDebtToEquityMeaning": "Ce que l'entreprise doit pour 100 d'argent des actionnaires. 100 % signifie autant de dette que de capitaux propres.",
   "metricDebtToEquityReading": "Plus bas est plus sûr. Plus de 200 % environ est souvent vu comme élevé, même si banques et services publics en portent plus. De faibles capitaux propres peuvent le faire exploser.",
   "metricFreeCashFlowMeaning": "L'argent restant sur les 12 derniers mois après l'activité et l'achat d'équipements et de bâtiments.",
-  "metricFreeCashFlowReading": "Positif et en hausse est mieux : il peut payer dividendes, dette ou croissance. Négatif, elle consomme de l'argent, ce qui peut être normal si elle investit beaucoup."
+  "metricFreeCashFlowReading": "Positif et en hausse est mieux : il peut payer dividendes, dette ou croissance. Négatif, elle consomme de l'argent, ce qui peut être normal si elle investit beaucoup.",
+  "importStatusLocked": "Ce PDF est protégé par un mot de passe",
+  "importUnlock": "Saisir le mot de passe",
+  "importPasswordTitle": "Mot de passe du PDF",
+  "importPasswordHint": "Utilisé une fois pour l'ouvrir, jamais conservé",
+  "importPasswordWrong": "Ce mot de passe ne l'ouvre pas",
+  "importPagesNotRead": "Seules les premières pages ont été lues : {count} de plus ont été laissées de côté",
+  "modelUsage": "Depuis l'ouverture de l'app : {answered} réponses, {silent} sans réponse"
 }

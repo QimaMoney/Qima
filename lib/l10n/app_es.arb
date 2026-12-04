@@ -1961,5 +1961,12 @@
   "metricDebtToEquityMeaning": "Lo que debe la empresa por cada 100 de dinero de los accionistas. 100% es tanta deuda como patrimonio.",
   "metricDebtToEquityReading": "Más bajo es más seguro. Más de un 200% suele verse como alto, aunque bancos y servicios públicos suelen tener más. Un patrimonio pequeño puede dispararlo.",
   "metricFreeCashFlowMeaning": "El efectivo que quedó en los últimos 12 meses tras operar y pagar equipos y edificios.",
-  "metricFreeCashFlowReading": "Positivo y creciente es mejor: puede pagar dividendos, deuda o crecimiento. Negativo significa que consume efectivo, lo que puede ser normal si invierte mucho."
+  "metricFreeCashFlowReading": "Positivo y creciente es mejor: puede pagar dividendos, deuda o crecimiento. Negativo significa que consume efectivo, lo que puede ser normal si invierte mucho.",
+  "importStatusLocked": "Este PDF está protegido con contraseña",
+  "importUnlock": "Introducir contraseña",
+  "importPasswordTitle": "Contraseña del PDF",
+  "importPasswordHint": "Se usa una vez para abrirlo y no se guarda",
+  "importPasswordWrong": "Esa contraseña no lo abre",
+  "importPagesNotRead": "Solo se leyeron las primeras páginas: {count} más quedaron fuera",
+  "modelUsage": "Desde que se abrió la app: {answered} respuestas, {silent} sin respuesta"
 }

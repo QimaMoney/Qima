@@ -346,7 +346,8 @@ extension _BankMessages on _Rows {
     // A name ends where the person's own masked card or account starts.
     String named(String raw) {
       final mask = _Facts._masked.firstMatch(raw);
-      final head = mask == null || mask.start == 0 ? raw : raw.substring(0, mask.start);
+      // The word just before the mask names it ("card **4471"), not the other side.
+      final head = mask == null || mask.start == 0 ? raw : raw.substring(0, mask.start).replaceFirst(StatementReader._ownBeforeMask, '');
       final n = _Text._clean(head.replaceAll(StatementReader._nameEnd, ''));
       return n.length >= 2 && !own(head) ? n : '';
     }

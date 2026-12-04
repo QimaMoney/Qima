@@ -17,9 +17,29 @@ abstract class TextRecognitionService {
 
   /// A statement PDF, screenshot or photo as pages of positioned text: a
   /// PDF's own text where it has some, Vision for scanned pages and images,
-  /// and both for a page whose own text looked jumbled.
+  /// and both for a page whose own text looked jumbled. A locked PDF is
+  /// opened with [password], used once and never kept; without it, or with
+  /// a wrong one, it reads as [DocumentRead.locked].
   /// Null when the file can't be read.
-  Future<List<DocPage>?> readDocument(String path, List<String> languageTags);
+  Future<DocumentRead?> readDocument(String path, List<String> languageTags, {String? password});
+}
+
+/// A document read by [TextRecognitionService.readDocument].
+class DocumentRead {
+  final List<DocPage> pages;
+
+  /// The PDF needs its password.
+  final bool locked;
+
+  /// Pages past the most read in one go, left out.
+  final int pagesNotRead;
+
+  const DocumentRead(this.pages, {this.pagesNotRead = 0}) : locked = false;
+
+  const DocumentRead.locked()
+      : pages = const [],
+        pagesNotRead = 0,
+        locked = true;
 }
 
 class NoTextRecognition implements TextRecognitionService {
@@ -32,7 +52,7 @@ class NoTextRecognition implements TextRecognitionService {
   Future<List<String>?> recognize(String imagePath, List<String> languageTags) async => null;
 
   @override
-  Future<List<DocPage>?> readDocument(String path, List<String> languageTags) async => null;
+  Future<DocumentRead?> readDocument(String path, List<String> languageTags, {String? password}) async => null;
 }
 
 class PlatformTextRecognition implements TextRecognitionService {
@@ -66,17 +86,22 @@ class PlatformTextRecognition implements TextRecognitionService {
   }
 
   @override
-  Future<List<DocPage>?> readDocument(String path, List<String> languageTags) async {
+  Future<DocumentRead?> readDocument(String path, List<String> languageTags, {String? password}) async {
     try {
-      final pages = await _channel.invokeListMethod<Map<dynamic, dynamic>>('readDocument', {'path': path, 'languages': languageTags});
-      if (pages == null) return null;
-      return [
-        for (final p in pages)
+      final read = await _channel.invokeMapMethod<Object?, Object?>('readDocument', {
+        'path': path,
+        'languages': languageTags,
+        'password': ?password,
+      });
+      if (read == null) return null;
+      if (read['locked'] == true) return const DocumentRead.locked();
+      return DocumentRead([
+        for (final p in (read['pages'] as List? ?? const []).whereType<Map<Object?, Object?>>())
           DocPage(
             [for (final t in (p['tokens'] as List? ?? const [])) DocToken.fromJson(t as Map<dynamic, dynamic>)],
             recognized: p['ocr'] is List ? [for (final t in p['ocr'] as List) DocToken.fromJson(t as Map<dynamic, dynamic>)] : null,
           ),
-      ];
+      ], pagesNotRead: (read['pagesNotRead'] as num?)?.toInt() ?? 0);
     } on MissingPluginException {
       return null;
     } on PlatformException catch (e) {

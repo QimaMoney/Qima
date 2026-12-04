@@ -4007,5 +4007,14 @@
   "metricDebtToEquityMeaning": "What the company owes for every 100 of shareholders' own money. 100% means as much debt as equity.",
   "metricDebtToEquityReading": "Lower is safer. Above about 200% is often seen as high, though banks and utilities normally carry more. Small equity can make it very large.",
   "metricFreeCashFlowMeaning": "The cash left over the last 12 months after running the business and paying for equipment and buildings.",
-  "metricFreeCashFlowReading": "Positive and growing is better: it can pay dividends, debt or growth. Negative means it burns cash, which can be fine while it invests heavily."
+  "metricFreeCashFlowReading": "Positive and growing is better: it can pay dividends, debt or growth. Negative means it burns cash, which can be fine while it invests heavily.",
+  "importStatusLocked": "This PDF needs its password",
+  "importUnlock": "Enter password",
+  "importPasswordTitle": "PDF password",
+  "importPasswordHint": "Used once to open it, never kept",
+  "importPasswordWrong": "That password didn't open it",
+  "importPagesNotRead": "Only the first pages were read: {count} more were left out",
+  "modelUsage": "Since the app opened: {answered} answered, {silent} gave nothing",
+  "@importPagesNotRead": {"placeholders": {"count": {"type": "int"}}},
+  "@modelUsage": {"placeholders": {"answered": {"type": "int"}, "silent": {"type": "int"}}}
 }

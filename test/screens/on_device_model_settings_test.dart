@@ -91,6 +91,30 @@ void main() {
     }
   });
 
+  testWidgets('with the model on, Settings says how often it answered the import and how often it said nothing', (tester) async {
+    try {
+      final (app, _) = await show(tester, TargetPlatform.iOS);
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      final toggle = find.widgetWithText(SwitchListTile, l10n.settingsUseModel);
+      await tester.scrollUntilVisible(toggle, 300, scrollable: find.byType(Scrollable).first);
+      ModelUsage.counts.value = (answered: 0, silent: 0);
+      addTearDown(() => ModelUsage.counts.value = (answered: 0, silent: 0));
+      ModelUsage.record(answered: true, what: 'a message');
+      ModelUsage.record(answered: false, what: 'a message');
+      ModelUsage.record(answered: false, what: 'statement lines');
+      await tester.pumpAndSettle();
+      // Off: nothing to say.
+      expect(find.byKey(const ValueKey('modelUsage')), findsNothing);
+
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(app.settings.state.onDeviceModel, isTrue);
+      expect(find.text(l10n.modelUsage(1, 2)), findsOneWidget);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
+
   testWidgets('Linux: the model is not asked about (which starts its download) until it is turned on', (tester) async {
     try {
       final model = _CountingModel();

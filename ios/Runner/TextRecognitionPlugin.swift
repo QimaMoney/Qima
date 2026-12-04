@@ -38,9 +38,11 @@ final class TextRecognitionPlugin: NSObject, FlutterPlugin {
     case "readDocument":
       guard let path = args["path"] as? String else { return result(nil) }
       let languages = args["languages"] as? [String] ?? ["en-US"]
+      // Used to open a locked PDF once, never kept.
+      let password = args["password"] as? String
       DispatchQueue.global(qos: .userInitiated).async {
-        let pages = DocumentReader.read(URL(fileURLWithPath: path), languages: languages)
-        DispatchQueue.main.async { result(pages) }
+        let read = DocumentReader.read(URL(fileURLWithPath: path), languages: languages, password: password)
+        DispatchQueue.main.async { result(read) }
       }
     default:
       result(FlutterMethodNotImplemented)
@@ -90,13 +92,19 @@ final class TextRecognitionPlugin: NSObject, FlutterPlugin {
 /// in page fractions from the top left (`DocToken` in Dart). A PDF's own
 /// text is used where it has some; a scanned page, a screenshot or a photo
 /// is read with Vision. Nothing leaves the device.
+///
+/// Answers `["pages": [...], "pagesNotRead": n]`, n being the pages past
+/// [maxPages] that were left out, for Dart to say so; `["locked": true]` for a PDF that needs a password (or got a
+/// wrong one); nil when the file can't be read.
 enum DocumentReader {
-  static let maxPages = 40
+  static let maxPages = 120
 
-  static func read(_ url: URL, languages: [String]) -> [[String: Any]]? {
+  static func read(_ url: URL, languages: [String], password: String? = nil) -> [String: Any]? {
     if url.pathExtension.lowercased() == "pdf" {
       guard let document = PDFDocument(url: url) else { return nil }
-      if document.isLocked { return nil }
+      if document.isLocked {
+        guard let password, document.unlock(withPassword: password) else { return ["locked": true] }
+      }
       var pages: [[String: Any]] = []
       for index in 0..<min(document.pageCount, maxPages) {
         guard let page = document.page(at: index) else { continue }
@@ -117,10 +125,10 @@ enum DocumentReader {
           pages.append(["tokens": text])
         }
       }
-      return pages
+      return ["pages": pages, "pagesNotRead": max(0, document.pageCount - maxPages)]
     }
     guard let tokens = recognizeBoxes(VNImageRequestHandler(url: url, options: [:]), languages: languages) else { return nil }
-    return [["tokens": tokens]]
+    return ["pages": [["tokens": tokens]], "pagesNotRead": 0]
   }
 
   /// The page's text in runs: each word placed by its own selection (whose

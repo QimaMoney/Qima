@@ -9,6 +9,7 @@ import 'entry_builder.dart';
 import 'merchant_rule.dart';
 import 'message_shape.dart';
 import 'minor_units.dart';
+import 'statement_confidence.dart';
 import 'statement_facts.dart';
 import 'statement_reader.dart';
 
@@ -215,7 +216,9 @@ class ImportPlanner {
   /// The bank messages among [files] Qima is sure enough of to add without
   /// review, each with its entry: the message names its account (by number
   /// or by a sender that went there before), it holds one transaction read
-  /// with its direction, in the account's currency, and the book doesn't
+  /// by its bank's template or the shape the person taught for its sender
+  /// ([StatementConfidence.sure]), with its direction, in the account's
+  /// currency, and the book doesn't
   /// have anything like it already. Each one added counts as in the book
   /// for the next: the bank's message and the wallet's notice of the same
   /// purchase, read in one pass, give one entry and the other waits in
@@ -236,7 +239,8 @@ class ImportPlanner {
       final guess = placed[f.id];
       if (!f.message || guess == null || !guess.named || f.rows.length != 1) continue;
       final row = f.rows.single;
-      if (row.signGuessed || row.doubtful || (row.currency != null && row.currency != guess.account.currency)) continue;
+      // A guessed direction or a doubtful line already keeps a row below sure.
+      if (row.confidence < StatementConfidence.sure || (row.currency != null && row.currency != guess.account.currency)) continue;
       final plan = ImportPlanner.plan(files: [(f.id, f.rows)], account: guess.account, book: book, rules: rules, learned: learned, told: {f.id}, adding: adding);
       // One Qima can't place still goes in, Uncategorized, and waits in Ask me.
       if (plan.length != 1 || !plan.single.suggested) continue;

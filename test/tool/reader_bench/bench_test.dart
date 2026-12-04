@@ -38,9 +38,9 @@ class FakeRecognition implements TextRecognitionService {
   Future<List<String>?> recognize(String imagePath, List<String> languageTags) async => null;
 
   @override
-  Future<List<DocPage>?> readDocument(String path, List<String> languageTags) async {
+  Future<DocumentRead?> readDocument(String path, List<String> languageTags, {String? password}) async {
     calls++;
-    return path.contains('broken') ? null : statementPages();
+    return path.contains('broken') ? null : DocumentRead(statementPages());
   }
 }
 
@@ -63,12 +63,6 @@ class FakeModel implements AiAssistProvider {
 
   @override
   Future<String?> phrase(String sentence, String localeTag) async => null;
-
-  @override
-  Future<List<PageStructure>?> structurePages(String path, List<DocPage> pages, String localeTag) async {
-    calls++;
-    return null;
-  }
 
   @override
   Future<List<LineLabel>?> labelStatementLines(List<String> lines, String localeTag) async {
@@ -213,7 +207,6 @@ void main() {
       final moved = ModelRecording(
         available: true,
         status: 'ready',
-        structure: recorded.structure,
         lines: ModelCall(asked: ['a line that is no longer there', ...recorded.lines!.asked as List], answer: recorded.lines!.answer),
       );
       final (read, stale) = await replay(folder.importFile('Bank A/statement.pdf'),

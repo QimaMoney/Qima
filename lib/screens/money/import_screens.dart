@@ -405,6 +405,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
           ImportStatus.alreadyImported => l10n.importStatusAlready,
           ImportStatus.unsupported => l10n.importStatusUnsupported,
           ImportStatus.unreadable => l10n.importStatusUnreadable,
+          ImportStatus.locked => l10n.importStatusLocked,
           ImportStatus.read => item.rows.isEmpty ? l10n.importStatusNothing : l10n.importRowFound(item.rows.length),
         };
         body.add(MoneySection(
@@ -436,8 +437,19 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                   const SizedBox(width: DS.spaceXS),
                 ],
                 Expanded(child: Text(status, style: TextStyle(color: colors.textTertiary, fontSize: 12))),
+                if (item.status == ImportStatus.locked)
+                  TextButton(
+                    key: ValueKey('importUnlock-${item.id}'),
+                    onPressed: _saving ? null : () => _unlock(item),
+                    child: Text(l10n.importUnlock),
+                  ),
               ]),
             ),
+            if (item.pagesNotRead > 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(DS.spaceMD, 0, DS.spaceMD, DS.spaceXS),
+                child: Text(l10n.importPagesNotRead(item.pagesNotRead), style: TextStyle(color: colors.down, fontSize: 12)),
+              ),
             if (item.status == ImportStatus.read && !item.facts.isEmpty)
               _FactsLine(
                 facts: item.facts,
@@ -878,6 +890,18 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     await money.giveStatementRefs(current, {...current.statementRefs, ...keep}.toList());
   }
 
+  /// Asks for a locked PDF's password and reads it again with it. The
+  /// password goes no further than that one reading.
+  Future<void> _unlock(ImportItem item) async {
+    final l10n = AppLocalizations.of(context)!;
+    final importer = context.read<ImportCubit>();
+    final messenger = ScaffoldMessenger.of(context);
+    final password = await showDialog<String>(context: context, builder: (_) => const _PasswordDialog());
+    if (password == null || password.isEmpty) return;
+    final opened = await importer.unlock(item.id, password);
+    if (!opened && mounted) messenger.showSnackBar(SnackBar(content: Text(l10n.importPasswordWrong)));
+  }
+
   Future<void> _discardAll(ImportState imports) async {
     final l10n = AppLocalizations.of(context)!;
     final importer = context.read<ImportCubit>();
@@ -895,6 +919,46 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     if (yes != true) return;
     await importer.remove(imports.items.map((i) => i.id));
     if (mounted) navigator.pop();
+  }
+}
+
+class _PasswordDialog extends StatefulWidget {
+  const _PasswordDialog();
+
+  @override
+  State<_PasswordDialog> createState() => _PasswordDialogState();
+}
+
+class _PasswordDialogState extends State<_PasswordDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    void done() => Navigator.of(context).pop(_controller.text);
+    return AlertDialog(
+      title: Text(l10n.importPasswordTitle),
+      content: TextField(
+        key: const ValueKey('importPassword'),
+        controller: _controller,
+        autofocus: true,
+        obscureText: true,
+        autocorrect: false,
+        enableSuggestions: false,
+        decoration: InputDecoration(helperText: l10n.importPasswordHint, helperMaxLines: 2),
+        onSubmitted: (_) => done(),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.commonCancel)),
+        TextButton(key: const ValueKey('importPasswordOpen'), onPressed: done, child: Text(l10n.importUnlock)),
+      ],
+    );
   }
 }
 

@@ -136,17 +136,15 @@ class ModelRecording {
 
   /// [ModelStatus] by name.
   final String status;
-  final ModelCall? structure;
   final ModelCall? lines;
   final ModelCall? message;
 
-  const ModelRecording({required this.available, required this.status, this.structure, this.lines, this.message});
+  const ModelRecording({required this.available, required this.status, this.lines, this.message});
 
   Map<String, Object?> toJson() => {
         'version': recordingVersion,
         'available': available,
         'status': status,
-        'structurePages': structure?.toJson(),
         'labelStatementLines': lines?.toJson(),
         'readMessage': message?.toJson(),
       };
@@ -154,7 +152,6 @@ class ModelRecording {
   factory ModelRecording.fromJson(Map<String, dynamic> json) => ModelRecording(
         available: json['available'] == true,
         status: json['status'] as String? ?? ModelStatus.unsupported.name,
-        structure: ModelCall.fromJson(json['structurePages']),
         lines: ModelCall.fromJson(json['labelStatementLines']),
         message: ModelCall.fromJson(json['readMessage']),
       );
@@ -171,15 +168,6 @@ const _kindNames = {
 };
 
 Map<String, Object?> _labelJson(LineLabel l) => {'line': l.line, 'kind': _kindNames[l.kind], 'name': l.name};
-
-Map<String, Object?> _structureJson(PageStructure s) => {
-      'rows': [
-        for (final r in s.rows) {'date': r.date, 'amount': r.amount, 'balance': r.balance, 'direction': r.direction, 'name': r.name},
-      ],
-      'opening': s.opening,
-      'closing': s.closing,
-      'account': s.account,
-    };
 
 Map<String, Object?> _messageJson(MessageLabels m) => {'intent': m.intent?.name, 'amount': m.amount, 'balance': m.balance, 'name': m.name};
 
@@ -207,10 +195,10 @@ class RecordingRecognition implements TextRecognitionService {
   Future<List<String>?> recognize(String imagePath, List<String> languageTags) => inner.recognize(imagePath, languageTags);
 
   @override
-  Future<List<DocPage>?> readDocument(String path, List<String> languageTags) async {
-    final pages = await inner.readDocument(path, languageTags);
-    recorded = PagesRecording(languages: languageTags, pages: pages);
-    return pages;
+  Future<DocumentRead?> readDocument(String path, List<String> languageTags, {String? password}) async {
+    final read = await inner.readDocument(path, languageTags, password: password);
+    recorded = PagesRecording(languages: languageTags, pages: read?.pages);
+    return read;
   }
 }
 
@@ -221,14 +209,13 @@ class RecordingAssist implements AiAssistProvider {
   final AiAssistProvider inner;
   final String localeTag;
   bool? _available;
-  ModelCall? _structure, _lines, _message;
+  ModelCall? _lines, _message;
 
   RecordingAssist(this.inner, this.localeTag);
 
   Future<ModelRecording> recording() async => ModelRecording(
         available: _available ?? await inner.isAvailable(),
         status: (await inner.status(localeTag)).name,
-        structure: _structure,
         lines: _lines,
         message: _message,
       );
@@ -244,18 +231,6 @@ class RecordingAssist implements AiAssistProvider {
 
   @override
   Future<String?> phrase(String sentence, String localeTag) => inner.phrase(sentence, localeTag);
-
-  @override
-  Future<List<PageStructure>?> structurePages(String path, List<DocPage> pages, String localeTag) async {
-    try {
-      final answer = await inner.structurePages(path, pages, localeTag);
-      _structure = ModelCall(answer: answer?.map(_structureJson).toList());
-      return answer;
-    } catch (_) {
-      _structure = const ModelCall(failed: true);
-      rethrow;
-    }
-  }
 
   @override
   Future<List<LineLabel>?> labelStatementLines(List<String> lines, String localeTag) async {
@@ -296,7 +271,10 @@ class ReplayRecognition implements TextRecognitionService {
   Future<List<String>?> recognize(String imagePath, List<String> languageTags) async => null;
 
   @override
-  Future<List<DocPage>?> readDocument(String path, List<String> languageTags) async => recording?.pages;
+  Future<DocumentRead?> readDocument(String path, List<String> languageTags, {String? password}) async {
+    final pages = recording?.pages;
+    return pages == null ? null : DocumentRead(pages);
+  }
 }
 
 /// A model that gives back the recorded answers. An answer about lines or a
@@ -323,20 +301,6 @@ class ReplayAssist implements AiAssistProvider {
 
   static void _failIf(ModelCall call) {
     if (call.failed) throw StateError('The recorded call failed');
-  }
-
-  @override
-  Future<List<PageStructure>?> structurePages(String path, List<DocPage> pages, String localeTag) async {
-    final call = recording.structure;
-    if (call == null) return null;
-    _failIf(call);
-    final raw = call.answer;
-    if (raw is! List) return null;
-    if (raw.length != pages.length) {
-      stale = true;
-      return null;
-    }
-    return [for (final p in raw) p is Map<Object?, Object?> ? PageStructure.fromMap(p) : const PageStructure()];
   }
 
   @override
