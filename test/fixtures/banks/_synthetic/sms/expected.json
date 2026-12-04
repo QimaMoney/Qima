@@ -1,0 +1,10 @@
+{
+  "sender": "TestBank",
+  "received": "2026-12-04",
+  "messages": {
+    "purchase.txt": {"date": "2026-12-03", "amount": -45.50, "currency": "SAR", "description": "TEST CAFE", "card": "1234", "balance": null, "intent": "purchase"},
+    "refund.txt": {"date": "2026-12-02", "amount": 20.00, "currency": "SAR", "description": "TEST SHOP", "card": "1234", "balance": null, "intent": "refund"},
+    "otp.txt": null,
+    "notice.txt": null
+  }
+}

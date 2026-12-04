@@ -57,7 +57,11 @@ void main() {
 
     test('a name ends at the line it is on and before the person\'s own card', () {
       expect(reader.readMessages('Purchase SAR 12.00\nfrom Dune Club\ncard **4471\non 20/11/26').single.description, 'Dune Club');
-      expect(reader.readMessages('Purchase of SAR 12.00 from Dune Club card **4471 on 20/11/26').single.description, 'Dune Club card');
+      expect(reader.readMessages('Purchase of SAR 12.00 from Dune Club card **4471 on 20/11/26').single.description, 'Dune Club');
+      expect(reader.readMessages('Purchase of SAR 45.50 at TEST CAFE with card **1234 on 03/12/26').single.description, 'TEST CAFE');
+      expect(reader.readMessages('Refund of SAR 20.00 from TEST SHOP to your account on 02/12/26').single.description, 'TEST SHOP');
+      // A name that only has the word inside it keeps it.
+      expect(reader.readMessages('Purchase of SAR 30.00 at CARDINAL BOOKS on 03/12/26').single.description, 'CARDINAL BOOKS');
     });
 
     test('a currency written straight after an Arabic word is still the amount\'s', () {

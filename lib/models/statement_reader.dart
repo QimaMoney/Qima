@@ -281,8 +281,10 @@ class StatementReader extends _ReaderCore with _Dates, _Amounts, _Layout, _Recon
   static final _merchantAt = RegExp(r'(?:\bat\b|لدى|\bchez\b|\ben\b)\s*:?\s*([^\d\s*][^·]{1,40})', caseSensitive: false);
   static final _paidTo = RegExp(r'(?:\bto\b|(?:^|\s)(?:إلى|الى|لصالح)(?=\s))\s*:?\s*([^\d\s*][^·]{1,40})', caseSensitive: false);
   static final _paidFrom = RegExp(r'(?:\bfrom\b|(?:^|\s)من(?=\s))\s*:?\s*([^\d\s*][^·]{1,40})', caseSensitive: false);
-  // Where a name stops: the date, a reference, the next sentence.
-  static final _nameEnd = RegExp(r'(?:\s(?:on|at|ref|reference|بتاريخ|في|برقم|رقم|le|el|via|عبر)(?:\s|$)|(?<![\s.]\p{L})(?<!\.)\.(?=\s|$)|[،,;:](?:\s|$)|\s\d).*$', caseSensitive: false, unicode: true);
+  // Where a name stops: the date, a reference, the next sentence, the
+  // person's own card or account ("with card **1234", "to your account",
+  // "بالبطاقة").
+  static final _nameEnd = RegExp(r'(?:\s(?:(?:with|using|by|to|from|on|via)\s+(?:your\s+)?)?(?:card|account|a/c|بطاقة|بطاقتك|بالبطاقة|حساب|حسابك|carte|compte|tarjeta|cuenta)(?!\p{L})|\s(?:on|at|ref|reference|بتاريخ|في|برقم|رقم|le|el|via|عبر)(?:\s|$)|(?<![\s.]\p{L})(?<!\.)\.(?=\s|$)|[،,;:](?:\s|$)|\s\d).*$', caseSensitive: false, unicode: true);
   // A message's "Label: value" line, and the labels that name who was paid.
   static final _fieldLabel = RegExp(r'^\s*\p{L}[\p{L}\s()/.-]{0,30}:\s*\S', unicode: true);
   static final _payeeField = RegExp(
@@ -295,7 +297,7 @@ class StatementReader extends _ReaderCore with _Dates, _Amounts, _Layout, _Recon
     r'(?:limit|balance|available|remaining|الرصيد|المتبقي|المتاح|الحد|المتوفر|solde|plafond|disponible|saldo|límite)[^\d]{0,20}$',
     caseSensitive: false,
   );
-  static final _accountWords = RegExp(r'^(?:your\s)?(?:account|card|a/c|حساب|حسابك|بطاقة|بطاقتك|compte|cuenta)', caseSensitive: false);
+  static final _accountWords = RegExp(r'^(?:your\s)?(?:account|card|a/c|حساب|حسابك|بطاقة|بطاقتك|compte|cuenta)(?!\p{L})', caseSensitive: false, unicode: true);
 }
 
 /// What every stage shares about one reading.
