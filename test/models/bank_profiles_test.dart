@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:qima/models/bank_profiles.dart';
 import 'package:qima/models/statement_confidence.dart';
 import 'package:qima/models/statement_reader.dart';
+import 'package:qima/services/ai_assist_provider.dart';
 import 'package:qima/services/import/import_inbox.dart';
 import 'package:qima/services/import/statement_files.dart';
 import 'package:qima/services/text_recognition_service.dart';
@@ -138,6 +139,18 @@ void main() {
     });
   });
 
+  group('the on-device model', () {
+    test('each time the import asks, whether it answered is counted', () async {
+      ModelUsage.counts.value = (answered: 0, silent: 0);
+      addTearDown(() => ModelUsage.counts.value = (answered: 0, silent: 0));
+      final inbox = _Inbox();
+      final files = StatementFiles(recognition: const NoTextRecognition(), inbox: inbox, assist: () => _QuietModel());
+      inbox.files['a'] = utf8.encode('Something happened on your account');
+      await files.read(ImportFile(id: 'a', name: 'Bank message.txt', receivedAt: received, path: ''), languages: const ['en-US']);
+      expect(ModelUsage.counts.value, (answered: 0, silent: 1));
+    });
+  });
+
   group('confidence', () {
     final row = StatementRow(date: received, description: 'TEST CAFE', amount: -5);
 
@@ -151,4 +164,10 @@ void main() {
       expect(StatementConfidence.of(row.copyWith(doubtful: true, signGuessed: true, dateGuessed: true)), 0.0);
     });
   });
+}
+
+/// A model that is there but answers nothing.
+class _QuietModel extends NullAiAssistProvider {
+  @override
+  Future<bool> isAvailable() async => true;
 }

@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../models/statement_facts.dart';
-import '../models/statement_reader.dart';
 import '../models/transaction_capture.dart';
 
 /// The one seam between Qima's domain layer and an on-device language model
@@ -61,14 +60,6 @@ abstract class AiAssistProvider {
   /// help. The reader checks every label against the line itself; see
   /// `StatementReader.withLabels`.
   Future<List<LineLabel>?> labelStatementLines(List<String> lines, String localeTag);
-
-  /// Says, for each page of the document at [path], which of its words
-  /// ([pages], numbered from 0 per page) are each transaction's date,
-  /// amount, balance and direction, and which are the opening and closing
-  /// balances, with each payee's name read off the picture. Returns null
-  /// when the model can't help. It points at words and never writes a
-  /// figure; see `StatementReader.withStructure`.
-  Future<List<PageStructure>?> structurePages(String path, List<DocPage> pages, String localeTag);
 
   /// Says what one bank message ([text]) is about: what happened, and the
   /// exact words of its amount, the balance it leaves and who it was with.
@@ -143,10 +134,20 @@ class NullAiAssistProvider implements AiAssistProvider {
   Future<List<LineLabel>?> labelStatementLines(List<String> lines, String localeTag) async => null;
 
   @override
-  Future<List<PageStructure>?> structurePages(String path, List<DocPage> pages, String localeTag) async => null;
-
-  @override
   Future<MessageLabels?> readMessage(String text, String localeTag) async => null;
+}
+
+/// How often the on-device model answered the import since the app
+/// opened, and how often it said nothing (unavailable, failed, or no
+/// answer), shown in Settings so a model that has gone quiet can be told.
+abstract final class ModelUsage {
+  static final counts = ValueNotifier<({int answered, int silent})>((answered: 0, silent: 0));
+
+  static void record({required bool answered, required String what}) {
+    final c = counts.value;
+    counts.value = answered ? (answered: c.answered + 1, silent: c.silent) : (answered: c.answered, silent: c.silent + 1);
+    if (!answered) debugPrint('AiAssist: the model said nothing for $what');
+  }
 }
 
 /// The OS's own on-device model (v4 phase 6): Apple's Foundation Models on
@@ -223,27 +224,6 @@ class PlatformAiAssistProvider implements AiAssistProvider {
       return null;
     } on PlatformException catch (e) {
       debugPrint('AiAssist: labelStatementLines failed: $e');
-      return null;
-    }
-  }
-
-  @override
-  Future<List<PageStructure>?> structurePages(String path, List<DocPage> pages, String localeTag) async {
-    if (pages.isEmpty) return null;
-    try {
-      final raw = await _channel.invokeListMethod<Object?>('structurePages', {
-        'path': path,
-        'locale': localeTag,
-        'pages': [
-          for (final p in pages) [for (final t in p.tokens) {'t': t.text, 'x': t.x, 'y': t.y, 'w': t.w, 'h': t.h}],
-        ],
-      });
-      if (raw == null || raw.length != pages.length) return null;
-      return [for (final p in raw) p is Map<Object?, Object?> ? PageStructure.fromMap(p) : const PageStructure()];
-    } on MissingPluginException {
-      return null;
-    } on PlatformException catch (e) {
-      debugPrint('AiAssist: structurePages failed: $e');
       return null;
     }
   }

@@ -314,8 +314,6 @@ class DesktopAiAssistProvider implements AiAssistProvider, StoppableModel {
   @override
   Future<List<LineLabel>?> labelStatementLines(List<String> lines, String localeTag) async => null;
 
-  @override
-  Future<List<PageStructure>?> structurePages(String path, List<DocPage> pages, String localeTag) async => null;
 
   /// The Apple and Android models' question, with the intent asked for
   /// last: a small model names it better once it has copied the words.

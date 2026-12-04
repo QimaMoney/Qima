@@ -65,12 +65,6 @@ class FakeModel implements AiAssistProvider {
   Future<String?> phrase(String sentence, String localeTag) async => null;
 
   @override
-  Future<List<PageStructure>?> structurePages(String path, List<DocPage> pages, String localeTag) async {
-    calls++;
-    return null;
-  }
-
-  @override
   Future<List<LineLabel>?> labelStatementLines(List<String> lines, String localeTag) async {
     calls++;
     return [
@@ -213,7 +207,6 @@ void main() {
       final moved = ModelRecording(
         available: true,
         status: 'ready',
-        structure: recorded.structure,
         lines: ModelCall(asked: ['a line that is no longer there', ...recorded.lines!.asked as List], answer: recorded.lines!.answer),
       );
       final (read, stale) = await replay(folder.importFile('Bank A/statement.pdf'),

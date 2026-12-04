@@ -68,7 +68,7 @@ class StatementFiles {
         final doc = await recognition.readDocument(file.path, languages, password: password);
         if (doc == null) return const StatementRead(ReadOutcome.unreadable);
         if (doc.locked) return const StatementRead(ReadOutcome.locked);
-        return (await _labelled(reader, file.path, doc.pages, languages.first)).withPagesNotRead(doc.pagesNotRead);
+        return (await _labelled(reader, doc.pages, languages.first)).withPagesNotRead(doc.pagesNotRead);
       }
       final bytes = await inbox.bytes(file);
       if (ext == 'xlsx') {
@@ -117,18 +117,15 @@ class StatementFiles {
   }
 
   /// A PDF or a picture, read by the rules and then, when the model is on,
-  /// checked against what the model says: which words on each page make
-  /// up each row (kept only when the numbers back it), then what each line
-  /// is.
-  Future<StatementRead> _labelled(StatementReader reader, String path, List<DocPage> read, String localeTag) async {
+  /// checked against what the model says each line is.
+  Future<StatementRead> _labelled(StatementReader reader, List<DocPage> read, String localeTag) async {
     _knowBank(reader, read);
     var (pages, rows, facts) = best(reader, read);
     final model = assist();
     if (await model.isAvailable()) {
-      final structures = await model.structurePages(path, pages, localeTag);
-      if (structures != null) (rows, facts) = reader.withStructure(pages, rows, facts, structures);
       final lines = reader.lineTexts(pages);
       final labels = await model.labelStatementLines(lines, localeTag);
+      ModelUsage.record(answered: labels != null && labels.isNotEmpty, what: 'statement lines');
       if (labels != null && labels.isNotEmpty) (rows, facts) = reader.withLabels(rows, facts, lines, labels);
     }
     return _scored(rows, facts);
@@ -206,6 +203,7 @@ class StatementFiles {
         final model = assist();
         if (await model.isAvailable()) {
           final labels = await model.readMessage(text, localeTag);
+          ModelUsage.record(answered: labels != null, what: 'a message');
           if (labels != null) rows = reader.withMessageLabels(text, rows, labels);
         }
       }

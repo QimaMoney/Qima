@@ -848,8 +848,6 @@ class _MessageModel implements AiAssistProvider {
   @override
   Future<List<LineLabel>?> labelStatementLines(List<String> lines, String localeTag) async => null;
   @override
-  Future<List<PageStructure>?> structurePages(String path, List<DocPage> pages, String localeTag) async => null;
-  @override
   Future<MessageLabels?> readMessage(String text, String localeTag) async =>
       const MessageLabels(intent: MessageIntent.debit, amount: '120.00 SAR', name: 'DUNE GYM');
 }

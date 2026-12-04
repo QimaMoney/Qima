@@ -114,6 +114,7 @@ private enum Model {
         "total": labels.total, "currency": labels.currency, "date": labels.date,
       ]
     } catch {
+      NSLog("OnDeviceModel: labelTransaction failed: \(error)")
       return nil
     }
   }
@@ -160,6 +161,7 @@ private enum Model {
           out.append(["line": l.line, "kind": l.kind, "name": l.name])
         }
       } catch {
+        NSLog("OnDeviceModel: labelLines failed at line \(start): \(error)")
         return out.isEmpty ? nil : out
       }
       start = end
@@ -202,6 +204,7 @@ private enum Model {
       let r = try await session.respond(to: String(text.prefix(1200)), generating: MessageReading.self).content
       return ["intent": r.intent, "amount": r.amount, "balance": r.balance, "name": r.name]
     } catch {
+      NSLog("OnDeviceModel: readMessage failed: \(error)")
       return nil
     }
   }
@@ -222,6 +225,7 @@ private enum Model {
     do {
       return try await session.respond(to: sentence).content
     } catch {
+      NSLog("OnDeviceModel: phrase failed: \(error)")
       return nil
     }
   }

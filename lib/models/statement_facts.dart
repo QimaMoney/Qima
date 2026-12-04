@@ -179,60 +179,6 @@ class LineLabel extends Equatable {
   List<Object?> get props => [line, kind, name];
 }
 
-/// One transaction as the on-device model sees it on a page: which of the
-/// page's words ([DocPage.tokens], by index) are its date, amount, balance
-/// and direction, and who it was with in its own words. Never a figure:
-/// the reader takes every figure from the words pointed at.
-class StructuredRow extends Equatable {
-  final int? date;
-  final int? amount;
-  final int? balance;
-  final List<int> direction;
-
-  /// The payee or merchant as written on the picture; digits are dropped.
-  final String name;
-
-  const StructuredRow({this.date, this.amount, this.balance, this.direction = const [], this.name = ''});
-
-  static StructuredRow? fromMap(Map<Object?, Object?> m) {
-    int? id(Object? v) => v is int && v >= 0 ? v : null;
-    final name = m['name'];
-    return StructuredRow(
-      date: id(m['date']),
-      amount: id(m['amount']),
-      balance: id(m['balance']),
-      direction: [for (final v in (m['direction'] as List? ?? const [])) ?id(v)],
-      name: name is String ? name.replaceAll(RegExp(r'[0-9\u0660-\u0669\u06F0-\u06F9]'), '').trim() : '',
-    );
-  }
-
-  @override
-  List<Object?> get props => [date, amount, balance, direction, name];
-}
-
-/// What the on-device model says one page holds, as word indexes.
-class PageStructure extends Equatable {
-  final List<StructuredRow> rows;
-  final int? opening;
-  final int? closing;
-  final int? account;
-
-  const PageStructure({this.rows = const [], this.opening, this.closing, this.account});
-
-  static PageStructure fromMap(Map<Object?, Object?> m) {
-    int? id(Object? v) => v is int && v >= 0 ? v : null;
-    return PageStructure(
-      rows: [for (final r in (m['rows'] as List? ?? const [])) if (r is Map<Object?, Object?>) ?StructuredRow.fromMap(r)],
-      opening: id(m['opening']),
-      closing: id(m['closing']),
-      account: id(m['account']),
-    );
-  }
-
-  @override
-  List<Object?> get props => [rows, opening, closing, account];
-}
-
 /// What the on-device model says one bank message is: what happened, and
 /// the exact words of its amount, the balance it leaves and who it was
 /// with. Never a figure of its own: the reader finds each of these words in
