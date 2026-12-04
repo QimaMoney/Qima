@@ -254,6 +254,15 @@ class StatementReader extends _ReaderCore with _Dates, _Amounts, _Layout, _Recon
   static String normalize(String s) => _Text.normalize(s);
   static double? parseNumber(String raw, {String? currency}) => _Amounts.parseNumber(raw, currency: currency);
 
+  /// The first date in [text], read the way the rules read one: in the
+  /// order the text shows, else [knownDayFirst]; Hijri converted; a year
+  /// left out taken from [received].
+  DateTime? firstDate(String text) {
+    final t = _Text.normalize(text);
+    _decideOrder([t]);
+    return _dates(t).$1.firstOrNull?.value;
+  }
+
   /// The currency code a word or sign stands for ("ر.س", "sar", "\$").
   static String? currencyOf(String word) => _Amounts._currencyOf(word.trim());
   static DateTime hijriToGregorian(int y, int m, int d) => _Dates.hijriToGregorian(y, m, d);
@@ -281,10 +290,17 @@ class StatementReader extends _ReaderCore with _Dates, _Amounts, _Layout, _Recon
   static final _merchantAt = RegExp(r'(?:\bat\b|لدى|\bchez\b|\ben\b)\s*:?\s*([^\d\s*][^·]{1,40})', caseSensitive: false);
   static final _paidTo = RegExp(r'(?:\bto\b|(?:^|\s)(?:إلى|الى|لصالح)(?=\s))\s*:?\s*([^\d\s*][^·]{1,40})', caseSensitive: false);
   static final _paidFrom = RegExp(r'(?:\bfrom\b|(?:^|\s)من(?=\s))\s*:?\s*([^\d\s*][^·]{1,40})', caseSensitive: false);
+  // The words that label a masked card or account number just after them.
+  static final _ownBeforeMask = RegExp(
+      r'\s(?:(?:with|using|by|to|from|on|via)\s+)?(?:your\s+)?(?:card|account|a/c|بطاقة|بطاقتك|بالبطاقة|حساب|حسابك|carte|compte|tarjeta|cuenta)(?:\s+(?:no\.?|number|ending(?:\s+in)?|رقم|المنتهية))?\s*$',
+      caseSensitive: false,
+      unicode: true);
   // Where a name stops: the date, a reference, the next sentence, the
-  // person's own card or account ("with card **1234", "to your account",
-  // "بالبطاقة").
-  static final _nameEnd = RegExp(r'(?:\s(?:(?:with|using|by|to|from|on|via)\s+(?:your\s+)?)?(?:card|account|a/c|بطاقة|بطاقتك|بالبطاقة|حساب|حسابك|carte|compte|tarjeta|cuenta)(?!\p{L})|\s(?:on|at|ref|reference|بتاريخ|في|برقم|رقم|le|el|via|عبر)(?:\s|$)|(?<![\s.]\p{L})(?<!\.)\.(?=\s|$)|[،,;:](?:\s|$)|\s\d).*$', caseSensitive: false, unicode: true);
+  // person's own card or account: one the message says it went with or to
+  // ("with card", "to your account", not "to account of …"), or one given
+  // by its number ("card **1234", "بطاقة 1234"). "APPLE GIFT CARD" keeps
+  // its last word.
+  static final _nameEnd = RegExp(r'(?:\s(?:with|using|by|to|from|on|via)\s+(?:your\s+)?(?:card|account|a/c|carte|compte|tarjeta|cuenta)(?!\p{L})(?!\s+(?:of|de)(?!\p{L}))|\s(?:card|account|a/c|بطاقة|بطاقتك|بالبطاقة|حساب|حسابك|carte|compte|tarjeta|cuenta)(?:\s+(?:no\.?|number|ending(?:\s+in)?|رقم|المنتهية(?:\s+ب)?))?\s*[*xX•#\d]|\s(?:on|at|ref|reference|بتاريخ|في|برقم|رقم|le|el|via|عبر)(?:\s|$)|(?<![\s.]\p{L})(?<!\.)\.(?=\s|$)|[،,;:](?:\s|$)|\s\d).*$', caseSensitive: false, unicode: true);
   // A message's "Label: value" line, and the labels that name who was paid.
   static final _fieldLabel = RegExp(r'^\s*\p{L}[\p{L}\s()/.-]{0,30}:\s*\S', unicode: true);
   static final _payeeField = RegExp(
@@ -297,7 +313,9 @@ class StatementReader extends _ReaderCore with _Dates, _Amounts, _Layout, _Recon
     r'(?:limit|balance|available|remaining|الرصيد|المتبقي|المتاح|الحد|المتوفر|solde|plafond|disponible|saldo|límite)[^\d]{0,20}$',
     caseSensitive: false,
   );
-  static final _accountWords = RegExp(r'^(?:your\s)?(?:account|card|a/c|حساب|حسابك|بطاقة|بطاقتك|compte|cuenta)(?!\p{L})', caseSensitive: false, unicode: true);
+  // Latin words whole ("CARDINAL BOOKS" is a name); Arabic ones as a
+  // prefix, with their possessive endings ("حسابي", "بطاقتكم").
+  static final _accountWords = RegExp(r'^(?:your\s)?(?:(?:account|card|a/c|compte|cuenta)(?!\p{L})|حساب|بطاقة|بطاقت)', caseSensitive: false, unicode: true);
 }
 
 /// What every stage shares about one reading.

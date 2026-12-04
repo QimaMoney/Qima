@@ -1,18 +1,6 @@
 import 'message_shape.dart';
 import 'statement_reader.dart';
 
-/// What a trailing minus ("3,075.00-") means on a bank's statements.
-enum TrailingMinus {
-  /// Money in: a card statement marking its refunds and payments.
-  credit,
-
-  /// Money out.
-  debit,
-
-  /// Decided from the document itself.
-  auto,
-}
-
 /// One way a bank writes one kind of message, taken from the bank's real
 /// messages. The pattern runs on the message as [StatementReader.normalize]
 /// gives it (Arabic-Indic digits folded), with named groups: `amount`
@@ -41,10 +29,10 @@ class BankProfile {
   /// and Arabic, matched on the first page in lower case.
   final List<RegExp> headerMatch;
 
-  /// Whether dates in figures put the day first; null when the document
-  /// decides.
+  /// Whether dates in figures put the day first, and whether a trailing
+  /// minus ("3,075.00-") is money in; null when the document decides.
   final bool? dayFirst;
-  final TrailingMinus trailingMinus;
+  final bool? trailingMinusCredit;
 
   /// The currency the bank's accounts are usually in.
   final String currency;
@@ -56,7 +44,7 @@ class BankProfile {
     this.senderMatch = const [],
     this.headerMatch = const [],
     this.dayFirst,
-    this.trailingMinus = TrailingMinus.auto,
+    this.trailingMinusCredit,
     this.sms = const [],
   });
 }
@@ -117,12 +105,14 @@ abstract final class BankProfiles {
     return (profiles ?? all).where((p) => p.senderMatch.any((m) => m.hasMatch(key))).firstOrNull;
   }
 
-  /// The bank a statement is from: the one its first page names most. A
-  /// statement names other banks too (a transfer to one), so a tie names
+  /// The bank a statement is from: the one its first page names most,
+  /// leaving out the transaction lines (a date or an amount on them),
+  /// where other banks are named as a transfer's other side. A tie names
   /// none.
   static BankProfile? forDocument(List<DocPage> pages, {List<BankProfile>? profiles}) {
     if (pages.isEmpty) return null;
-    final text = StatementReader.normalize(pages.first.tokens.map((t) => t.text).join(' ')).toLowerCase();
+    final lines = StatementReader(received: DateTime(2000)).lineTexts([pages.first]);
+    final text = lines.where((l) => !_transactionLine.hasMatch(l)).join('\n').toLowerCase();
     BankProfile? best;
     var top = 0, tie = false;
     for (final p in profiles ?? all) {
@@ -154,7 +144,7 @@ abstract final class BankProfiles {
       final amount = StatementReader.parseNumber(_group(m, 'amount') ?? '', currency: currency);
       if (amount == null || amount == 0 || t.intent.direction == 0) continue;
       final rawDate = _group(m, 'date');
-      final date = rawDate == null ? null : _date(rawDate, dayFirst: profile.dayFirst ?? true, received: received);
+      final date = rawDate == null ? null : (StatementReader(received: received)..knownDayFirst = profile.dayFirst).firstDate(rawDate);
       final balance = _group(m, 'balance');
       final card = _group(m, 'card')?.replaceAll(RegExp(r'\D'), '');
       return TemplateRead(
@@ -180,26 +170,5 @@ abstract final class BankProfiles {
     return v == null || v.isEmpty ? null : v;
   }
 
-  /// A date in figures ("03/12/2026", "03-12-26", "2026-12-03", "03/12"),
-  /// in the bank's order. A year left out is the one that puts the day
-  /// nearest before [received].
-  static DateTime? _date(String raw, {required bool dayFirst, required DateTime received}) {
-    final parts = raw.split(RegExp(r'[-/.]')).map((p) => int.tryParse(p.trim())).toList();
-    if (parts.length < 2 || parts.any((p) => p == null)) return null;
-    int y, mo, d;
-    if (parts.length == 3 && parts[0]! > 31) {
-      (y, mo, d) = (parts[0]!, parts[1]!, parts[2]!);
-    } else {
-      (d, mo) = dayFirst ? (parts[0]!, parts[1]!) : (parts[1]!, parts[0]!);
-      if (parts.length == 3) {
-        y = parts[2]! < 100 ? 2000 + parts[2]! : parts[2]!;
-      } else {
-        y = received.year;
-        if (DateTime(y, mo, d).isAfter(received.add(const Duration(days: 1)))) y--;
-      }
-    }
-    if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
-    final date = DateTime(y, mo, d);
-    return date.month == mo ? date : null;
-  }
+  static final _transactionLine = RegExp(r'\d[.,]\d{2}(?!\d)|(?<!\d)\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}(?!\d)');
 }

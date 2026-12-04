@@ -49,6 +49,12 @@ void main() {
       // A transfer to another bank names it too.
       expect(BankProfiles.forDocument([_page(['Saudi National Bank', 'AlAhli', 'Transfer to Saudi Awwal Bank'])])?.id, 'snb');
       expect(BankProfiles.forDocument([_page(['Emirates NBD', 'Saudi Awwal Bank'])]), isNull);
+      // Transfers to another bank on the page are its rows, not its name.
+      expect(
+          BankProfiles.forDocument([
+            _page(['AlAhli eStatement', '01/11/2026 Transfer to Saudi Awwal Bank 500.00', '02/11/2026 Transfer to Saudi Awwal Bank 300.00'])
+          ])?.id,
+          'snb');
       expect(BankProfiles.forDocument([_page(['Statement of account'])]), isNull);
       expect(BankProfiles.forDocument([_page(['البنك التجاري الدولي'])])?.id, 'cib_eg');
       expect(BankProfiles.forDocument(const []), isNull);
@@ -93,6 +99,16 @@ void main() {
     test('a code or a payment still to come gives no row', () {
       expect(read('Your OTP is 123456. Do not share.')!.row, isNull);
       expect(read('SAR 500 will be deducted on 05/12')!.row, isNull);
+    });
+
+    test('a template\'s date is read the way the rules read one: a month name, a Hijri date', () {
+      final bank = BankProfile(id: 'dates', currency: 'SAR', dayFirst: true, senderMatch: [RegExp(r'^datebank$')], sms: [
+        SmsTemplate(RegExp(r'^Paid SAR (?<amount>[\d.]+) on (?<date>.+)$'), MessageIntent.purchase),
+      ]);
+      DateTime? date(String text) => BankProfiles.readMessage(text, sender: 'DateBank', received: received, profiles: [bank])?.row?.date;
+      expect(date('Paid SAR 5.00 on 03 Dec'), DateTime(2026, 12, 3));
+      expect(date('Paid SAR 5.00 on 03/12/2026'), DateTime(2026, 12, 3));
+      expect(date('Paid SAR 5.00 on 12/06/1448'), StatementReader.hijriToGregorian(1448, 6, 12));
     });
 
     test('a message no template fits, or from another sender, is left to the rules', () {
@@ -148,6 +164,16 @@ void main() {
       inbox.files['a'] = utf8.encode('Something happened on your account');
       await files.read(ImportFile(id: 'a', name: 'Bank message.txt', receivedAt: received, path: ''), languages: const ['en-US']);
       expect(ModelUsage.counts.value, (answered: 0, silent: 1));
+
+      // A model turned on that can't be asked says nothing too; one turned
+      // off is not counted.
+      ModelUsage.counts.value = (answered: 0, silent: 0);
+      await StatementFiles(recognition: const NoTextRecognition(), inbox: inbox, assist: () => _GoneModel())
+          .read(ImportFile(id: 'a', name: 'Bank message.txt', receivedAt: received, path: ''), languages: const ['en-US']);
+      expect(ModelUsage.counts.value, (answered: 0, silent: 1));
+      await StatementFiles(recognition: const NoTextRecognition(), inbox: inbox)
+          .read(ImportFile(id: 'a', name: 'Bank message.txt', receivedAt: received, path: ''), languages: const ['en-US']);
+      expect(ModelUsage.counts.value, (answered: 0, silent: 1));
     });
   });
 
@@ -165,6 +191,9 @@ void main() {
     });
   });
 }
+
+/// A model the person turned on that the device can't run.
+class _GoneModel extends NullAiAssistProvider {}
 
 /// A model that is there but answers nothing.
 class _QuietModel extends NullAiAssistProvider {

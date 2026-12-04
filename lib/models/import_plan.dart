@@ -239,7 +239,8 @@ class ImportPlanner {
       final guess = placed[f.id];
       if (!f.message || guess == null || !guess.named || f.rows.length != 1) continue;
       final row = f.rows.single;
-      if (row.confidence < StatementConfidence.sure || row.signGuessed || row.doubtful || (row.currency != null && row.currency != guess.account.currency)) continue;
+      // A guessed direction or a doubtful line already keeps a row below sure.
+      if (row.confidence < StatementConfidence.sure || (row.currency != null && row.currency != guess.account.currency)) continue;
       final plan = ImportPlanner.plan(files: [(f.id, f.rows)], account: guess.account, book: book, rules: rules, learned: learned, told: {f.id}, adding: adding);
       // One Qima can't place still goes in, Uncategorized, and waits in Ask me.
       if (plan.length != 1 || !plan.single.suggested) continue;

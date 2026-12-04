@@ -84,7 +84,9 @@ void main() {
             for (final p in jsonDecode(File('${pages.path}/$file').readAsStringSync()) as List)
               DocPage([for (final t in (p as Map)['tokens'] as List) DocToken.fromJson(t as Map)]),
           ];
-          final (_, rows, facts) = StatementFiles.best(StatementReader(received: received), doc);
+          // Read as the import reads it, with the bank's profile.
+          final read = StatementFiles(recognition: const NoTextRecognition(), inbox: _Inbox()).readByRules(StatementReader(received: received), doc);
+          final (rows, facts) = (read.rows, read.facts);
           final w = want as Map<String, dynamic>;
           expect(rows, hasLength(w['rows'] as int), reason: file);
           expect(Reconciliation.of(facts, rows)?.addsUp, isTrue, reason: '$file: opening and rows come to closing');

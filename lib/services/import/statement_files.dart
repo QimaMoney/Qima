@@ -96,17 +96,22 @@ class StatementFiles {
     return _scored(rows, facts);
   }
 
+  /// A PDF's or a picture's [pages] read by the rules alone, as the import
+  /// reads them before asking the model: with what their bank says, and
+  /// with how sure each row is.
+  StatementRead readByRules(StatementReader reader, List<DocPage> pages) {
+    _knowBank(reader, pages);
+    final (_, rows, facts) = best(reader, pages);
+    return _scored(rows, facts);
+  }
+
   /// What the statement's bank says about how it writes dates and minus
   /// signs, for the reader to use where the document doesn't show it.
   void _knowBank(StatementReader reader, List<DocPage> pages) {
     final bank = BankProfiles.forDocument(pages, profiles: banks);
     if (bank == null) return;
     reader.knownDayFirst = bank.dayFirst;
-    reader.knownTrailingMinusCredit = switch (bank.trailingMinus) {
-      TrailingMinus.credit => true,
-      TrailingMinus.debit => false,
-      TrailingMinus.auto => null,
-    };
+    reader.knownTrailingMinusCredit = bank.trailingMinusCredit;
   }
 
   /// A statement's rows with how sure each is: a statement whose balances
@@ -122,10 +127,11 @@ class StatementFiles {
     _knowBank(reader, read);
     var (pages, rows, facts) = best(reader, read);
     final model = assist();
-    if (await model.isAvailable()) {
+    if (await _available(model, 'statement lines')) {
       final lines = reader.lineTexts(pages);
       final labels = await model.labelStatementLines(lines, localeTag);
-      ModelUsage.record(answered: labels != null && labels.isNotEmpty, what: 'statement lines');
+      // An empty answer is an answer: a page of headings has no lines to label.
+      ModelUsage.record(answered: labels != null, what: 'statement lines');
       if (labels != null && labels.isNotEmpty) (rows, facts) = reader.withLabels(rows, facts, lines, labels);
     }
     return _scored(rows, facts);
@@ -201,7 +207,7 @@ class StatementFiles {
         template = true;
       } else {
         final model = assist();
-        if (await model.isAvailable()) {
+        if (await _available(model, 'a message')) {
           final labels = await model.readMessage(text, localeTag);
           ModelUsage.record(answered: labels != null, what: 'a message');
           if (labels != null) rows = reader.withMessageLabels(text, rows, labels);
@@ -210,6 +216,15 @@ class StatementFiles {
     }
     rows = StatementConfidence.score(rows, template: template);
     return StatementRead(ReadOutcome.read, rows, reader.messageFacts(text, rows));
+  }
+
+  /// Whether the model can be asked. A model the person turned on that
+  /// can't be asked counts as saying nothing ([ModelUsage]); one turned off
+  /// ([NullAiAssistProvider] itself) is not counted.
+  static Future<bool> _available(AiAssistProvider model, String what) async {
+    final available = await model.isAvailable();
+    if (!available && model.runtimeType != NullAiAssistProvider) ModelUsage.record(answered: false, what: '$what (model unavailable)');
+    return available;
   }
 
   List<DocPage>? _tablePages(String text) {

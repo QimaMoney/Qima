@@ -60,8 +60,13 @@ void main() {
       expect(reader.readMessages('Purchase of SAR 12.00 from Dune Club card **4471 on 20/11/26').single.description, 'Dune Club');
       expect(reader.readMessages('Purchase of SAR 45.50 at TEST CAFE with card **1234 on 03/12/26').single.description, 'TEST CAFE');
       expect(reader.readMessages('Refund of SAR 20.00 from TEST SHOP to your account on 02/12/26').single.description, 'TEST SHOP');
-      // A name that only has the word inside it keeps it.
+      // A name that only has the word inside it keeps it, and so does one
+      // that ends with it when no number follows.
       expect(reader.readMessages('Purchase of SAR 30.00 at CARDINAL BOOKS on 03/12/26').single.description, 'CARDINAL BOOKS');
+      expect(reader.readMessages('Purchase of SAR 50.00 at APPLE GIFT CARD on 03/12/26').single.description, 'APPLE GIFT CARD');
+      // The person's own account in Arabic, with its possessive ending, is
+      // never the other side.
+      expect(reader.readMessages('شراء بمبلغ 25.00 ر.س\nلدى مقهى تست\nحسابي **1234').single.description, isNot(contains('حسابي')));
     });
 
     test('a currency written straight after an Arabic word is still the amount\'s', () {
