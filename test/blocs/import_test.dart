@@ -13,6 +13,7 @@ import 'package:qima/models/message_shape.dart';
 import 'package:qima/models/minor_units.dart';
 import 'package:qima/models/money.dart';
 import 'package:qima/models/money_settings.dart';
+import 'package:qima/models/statement_confidence.dart';
 import 'package:qima/models/statement_facts.dart';
 import 'package:qima/models/statement_reader.dart';
 import 'package:qima/models/transaction_capture.dart';
@@ -409,7 +410,7 @@ void main() {
   group('bank messages', () {
     ImportSource msg(String id, StatementRow row, {String? sender, List<StatementRef> refs = const []}) =>
         (id: id, message: true, sender: sender, rows: [row], facts: StatementFacts(refs: refs));
-    final buy = StatementRow(date: DateTime(2026, 11, 6), description: 'CORNER CAFE', amount: -18, currency: 'SAR');
+    final buy = StatementRow(date: DateTime(2026, 11, 6), description: 'CORNER CAFE', amount: -18, currency: 'SAR', confidence: StatementConfidence.sure);
 
     test('each message finds its own account; statements stay together', () {
       final named = card.copyWith(statementRefs: ['card:7712']);
@@ -448,6 +449,8 @@ void main() {
           msg('noSender', buy),
           msg('guessed', buy.copyWith(signGuessed: true), sender: 'Home Bank'),
           msg('usd', buy.copyWith(currency: 'USD'), sender: 'Home Bank'),
+          // Read by the rules alone, with no template behind it.
+          msg('rules', buy.copyWith(confidence: StatementRow.plain), sender: 'Home Bank'),
         ],
         accounts: money.state.balanceAccounts,
         book: book,
@@ -564,7 +567,7 @@ void main() {
 
   group('duplicates', () {
     ImportSource msg(String id, StatementRow row, {String? sender = 'Home Bank'}) => (id: id, message: true, sender: sender, rows: [row], facts: StatementFacts.none);
-    final cafe = StatementRow(date: DateTime(2026, 11, 5), description: 'CORNER CAFE', amount: -18, currency: 'SAR');
+    final cafe = StatementRow(date: DateTime(2026, 11, 5), description: 'CORNER CAFE', amount: -18, currency: 'SAR', confidence: StatementConfidence.sure);
 
     /// [row] in the book on [account], as a bank message adds it, or as a
     /// statement does ([billed]).
@@ -640,8 +643,13 @@ void main() {
       final items = importer.state.items;
       expect(items.map((i) => i.status), [ImportStatus.read, ImportStatus.read]);
       expect(flags([for (final i in items) (i.id, i.rows)], bank, told: {for (final i in items) i.id}), [null, ImportFlag.repeated]);
+      // Read by the rules, neither is sure enough to add on its own; read
+      // by the bank's template, only one is added.
+      expect(items.map((i) => i.rows.single.confidence), everyElement(StatementRow.plain));
       final sure = ImportPlanner.sureMessages(
-          files: [for (final i in items) (id: i.id, message: true, sender: 'Home Bank', rows: i.rows, facts: i.facts)],
+          files: [
+            for (final i in items) (id: i.id, message: true, sender: 'Home Bank', rows: [for (final r in i.rows) r.copyWith(confidence: StatementConfidence.sure)], facts: i.facts)
+          ],
           accounts: money.state.balanceAccounts,
           book: money.state.book,
           builder: money.builder,

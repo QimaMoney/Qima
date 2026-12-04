@@ -95,7 +95,8 @@ mixin _Dates on _ReaderCore {
         if (b > 12 && a <= 12) month++;
       }
     }
-    _dayFirst = month <= day;
+    // A document with no day over 12 goes by its bank, else day first.
+    _dayFirst = day == 0 && month == 0 ? knownDayFirst ?? true : month <= day;
   }
 
   /// Years Saudi and Gulf statements print Hijri dates in (1448 is 2026).

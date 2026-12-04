@@ -28,7 +28,7 @@ mixin _Amounts on _ReaderCore {
         plain++;
       }
     }
-    _trailingMinusIsCredit = credits > 0 && credits * 2 >= marked && marked < plain;
+    _trailingMinusIsCredit = knownTrailingMinusCredit ?? (credits > 0 && credits * 2 >= marked && marked < plain);
   }
 
   // Money.

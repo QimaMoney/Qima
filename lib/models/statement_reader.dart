@@ -102,6 +102,13 @@ class StatementRow extends Equatable {
   /// into this one: [amount] includes it.
   final double? fxFee;
 
+  /// How sure the reading is, 0 to 1 ([StatementConfidence]): [plain] for
+  /// a row the rules read with its own date and direction, higher when the
+  /// bank's template or the statement's balances back it.
+  final double confidence;
+
+  static const plain = 0.6;
+
   const StatementRow({
     required this.date,
     required this.description,
@@ -116,6 +123,7 @@ class StatementRow extends Equatable {
     this.foreignAmount,
     this.foreignCurrency,
     this.fxFee,
+    this.confidence = plain,
   });
 
   bool get isIn => amount > 0;
@@ -134,6 +142,7 @@ class StatementRow extends Equatable {
         foreignAmount: foreignAmount,
         foreignCurrency: foreignCurrency,
         fxFee: fxFee,
+        confidence: confidence,
       );
 
   StatementRow copyWith(
@@ -148,7 +157,8 @@ class StatementRow extends Equatable {
           bool? doubtful,
           double? foreignAmount,
           String? foreignCurrency,
-          double? fxFee}) =>
+          double? fxFee,
+          double? confidence}) =>
       StatementRow(
         date: date ?? this.date,
         description: description ?? this.description,
@@ -163,10 +173,12 @@ class StatementRow extends Equatable {
         foreignAmount: foreignAmount ?? this.foreignAmount,
         foreignCurrency: foreignCurrency ?? this.foreignCurrency,
         fxFee: fxFee ?? this.fxFee,
+        confidence: confidence ?? this.confidence,
       );
 
   @override
-  List<Object?> get props => [date, dateGuessed, description, detail, amount, signGuessed, currency, balance, line, doubtful, foreignAmount, foreignCurrency, fxFee];
+  List<Object?> get props =>
+      [date, dateGuessed, description, detail, amount, signGuessed, currency, balance, line, doubtful, foreignAmount, foreignCurrency, fxFee, confidence];
 
   @override
   String toString() => 'StatementRow(${date.toIso8601String().substring(0, 10)}, $description, $amount ${currency ?? ''})';
@@ -241,6 +253,9 @@ class StatementReader extends _ReaderCore with _Dates, _Amounts, _Layout, _Recon
 
   static String normalize(String s) => _Text.normalize(s);
   static double? parseNumber(String raw, {String? currency}) => _Amounts.parseNumber(raw, currency: currency);
+
+  /// The currency code a word or sign stands for ("ر.س", "sar", "\$").
+  static String? currencyOf(String word) => _Amounts._currencyOf(word.trim());
   static DateTime hijriToGregorian(int y, int m, int d) => _Dates.hijriToGregorian(y, m, d);
 
   /// How many neighbouring pairs of [rows] the running balance links, read
@@ -288,6 +303,12 @@ abstract class _ReaderCore {
   /// When the file was shared: the year for dates written without one, and
   /// the day for "Today".
   final DateTime received;
+
+  /// What the bank's profile says, for a document that doesn't show it:
+  /// whether dates in figures put the day first, and whether a trailing
+  /// minus is money in. Null leaves it to the document.
+  bool? knownDayFirst;
+  bool? knownTrailingMinusCredit;
 
   _ReaderCore({required this.received});
 }
