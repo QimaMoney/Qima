@@ -7041,4 +7041,29 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get metricFreeCashFlowReading =>
       'Positivo y creciente es mejor: puede pagar dividendos, deuda o crecimiento. Negativo significa que consume efectivo, lo que puede ser normal si invierte mucho.';
+
+  @override
+  String get importStatusLocked => 'Este PDF está protegido con contraseña';
+
+  @override
+  String get importUnlock => 'Introducir contraseña';
+
+  @override
+  String get importPasswordTitle => 'Contraseña del PDF';
+
+  @override
+  String get importPasswordHint => 'Se usa una vez para abrirlo y no se guarda';
+
+  @override
+  String get importPasswordWrong => 'Esa contraseña no lo abre';
+
+  @override
+  String importPagesNotRead(int count) {
+    return 'Solo se leyeron las primeras páginas: $count más quedaron fuera';
+  }
+
+  @override
+  String modelUsage(int answered, int silent) {
+    return 'Desde que se abrió la app: $answered respuestas, $silent sin respuesta';
+  }
 }

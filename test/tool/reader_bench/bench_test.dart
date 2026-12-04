@@ -38,9 +38,9 @@ class FakeRecognition implements TextRecognitionService {
   Future<List<String>?> recognize(String imagePath, List<String> languageTags) async => null;
 
   @override
-  Future<List<DocPage>?> readDocument(String path, List<String> languageTags) async {
+  Future<DocumentRead?> readDocument(String path, List<String> languageTags, {String? password}) async {
     calls++;
-    return path.contains('broken') ? null : statementPages();
+    return path.contains('broken') ? null : DocumentRead(statementPages());
   }
 }
 

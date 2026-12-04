@@ -7027,4 +7027,29 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get metricFreeCashFlowReading =>
       'الموجب المتنامي أفضل: يموّل التوزيعات أو سداد الدين أو النمو. والسالب يعني استهلاك النقد، وقد يكون مقبولًا مع استثمار كبير.';
+
+  @override
+  String get importStatusLocked => 'هذا الملف محمي بكلمة مرور';
+
+  @override
+  String get importUnlock => 'أدخل كلمة المرور';
+
+  @override
+  String get importPasswordTitle => 'كلمة مرور الملف';
+
+  @override
+  String get importPasswordHint => 'تُستخدم مرة واحدة لفتحه ولا تُحفظ';
+
+  @override
+  String get importPasswordWrong => 'لم تفتحه كلمة المرور هذه';
+
+  @override
+  String importPagesNotRead(int count) {
+    return 'قُرئت الصفحات الأولى فقط: تُركت $count صفحة أخرى';
+  }
+
+  @override
+  String modelUsage(int answered, int silent) {
+    return 'منذ فتح التطبيق: أجاب $answered مرة، ولم يُعطِ شيئًا $silent مرة';
+  }
 }

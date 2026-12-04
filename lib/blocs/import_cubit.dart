@@ -27,6 +27,9 @@ enum ImportStatus {
 
   /// Couldn't be opened or read.
   unreadable,
+
+  /// A PDF that needs its password ([ImportCubit.unlock]).
+  locked,
 }
 
 class ImportItem extends Equatable {
@@ -44,8 +47,16 @@ class ImportItem extends Equatable {
   /// is dealt with.
   final Map<int, bool> settled;
 
+  /// Pages of a long PDF that were left out: its rows are not all here.
+  final int pagesNotRead;
+
   const ImportItem(this.file,
-      {this.status = ImportStatus.waiting, this.rows = const [], this.facts = StatementFacts.none, this.hash, this.settled = const {}});
+      {this.status = ImportStatus.waiting,
+      this.rows = const [],
+      this.facts = StatementFacts.none,
+      this.hash,
+      this.settled = const {},
+      this.pagesNotRead = 0});
 
   String get id => file.id;
   bool get done => status != ImportStatus.waiting && status != ImportStatus.reading;
@@ -53,11 +64,17 @@ class ImportItem extends Equatable {
   /// How many rows still wait for the person.
   int get openRows => rows.length - settled.length;
 
-  ImportItem copyWith({ImportStatus? status, List<StatementRow>? rows, StatementFacts? facts, String? hash, Map<int, bool>? settled}) => ImportItem(file,
-      status: status ?? this.status, rows: rows ?? this.rows, facts: facts ?? this.facts, hash: hash ?? this.hash, settled: settled ?? this.settled);
+  ImportItem copyWith({ImportStatus? status, List<StatementRow>? rows, StatementFacts? facts, String? hash, Map<int, bool>? settled, int? pagesNotRead}) =>
+      ImportItem(file,
+          status: status ?? this.status,
+          rows: rows ?? this.rows,
+          facts: facts ?? this.facts,
+          hash: hash ?? this.hash,
+          settled: settled ?? this.settled,
+          pagesNotRead: pagesNotRead ?? this.pagesNotRead);
 
   @override
-  List<Object?> get props => [file, status, rows, facts, hash, settled];
+  List<Object?> get props => [file, status, rows, facts, hash, settled, pagesNotRead];
 }
 
 class ImportState extends Equatable {
@@ -163,17 +180,7 @@ class ImportCubit extends Cubit<ImportState> {
         if (wasImported(hash) || duplicate) {
           result = item.copyWith(status: ImportStatus.alreadyImported, hash: hash);
         } else {
-          final read = await files.read(item.file, languages: languages(), shapes: shapes());
-          result = item.copyWith(
-            hash: hash,
-            rows: read.rows,
-            facts: read.facts,
-            status: switch (read.outcome) {
-              ReadOutcome.read => ImportStatus.read,
-              ReadOutcome.unsupported => ImportStatus.unsupported,
-              ReadOutcome.unreadable => ImportStatus.unreadable,
-            },
-          );
+          result = _withRead(item.copyWith(hash: hash), await files.read(item.file, languages: languages(), shapes: shapes()));
         }
       } catch (e) {
         debugPrint('Import: ${item.file.name}: $e');
@@ -192,6 +199,36 @@ class ImportCubit extends Cubit<ImportState> {
       }
       _update(result);
     }
+  }
+
+  static ImportItem _withRead(ImportItem item, StatementRead read) => item.copyWith(
+        rows: read.rows,
+        facts: read.facts,
+        pagesNotRead: read.pagesNotRead,
+        status: switch (read.outcome) {
+          ReadOutcome.read => ImportStatus.read,
+          ReadOutcome.unsupported => ImportStatus.unsupported,
+          ReadOutcome.unreadable => ImportStatus.unreadable,
+          ReadOutcome.locked => ImportStatus.locked,
+        },
+      );
+
+  /// Reads a locked PDF again with its [password], which is used for this
+  /// one reading and never kept. False when it still doesn't open.
+  Future<bool> unlock(String id, String password) async {
+    final item = state.items.where((i) => i.id == id && i.status == ImportStatus.locked).firstOrNull;
+    if (item == null) return false;
+    _update(item.copyWith(status: ImportStatus.reading));
+    ImportItem result;
+    try {
+      result = _withRead(item, await files.read(item.file, languages: languages(), shapes: shapes(), password: password));
+    } catch (e) {
+      debugPrint('Import: ${item.file.name}: $e');
+      result = item.copyWith(status: ImportStatus.unreadable);
+    }
+    if (isClosed) return false;
+    _update(result);
+    return result.status != ImportStatus.locked;
   }
 
   void _update(ImportItem item) {

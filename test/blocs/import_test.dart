@@ -32,6 +32,12 @@ int sar(num major) => MinorUnits.fromMajor(major, 'SAR');
 class FakeRecognition implements TextRecognitionService {
   List<DocPage>? pages;
   final read = <String>[];
+
+  /// The password a locked PDF opens with; null when it isn't locked.
+  String? lockedWith;
+
+  /// Pages left out, as for a PDF longer than the most read.
+  int pagesNotRead = 0;
   FakeRecognition(this.pages);
 
   @override
@@ -39,9 +45,11 @@ class FakeRecognition implements TextRecognitionService {
   @override
   Future<List<String>?> recognize(String imagePath, List<String> languageTags) async => null;
   @override
-  Future<List<DocPage>?> readDocument(String path, List<String> languageTags) async {
+  Future<DocumentRead?> readDocument(String path, List<String> languageTags, {String? password}) async {
     read.add(path);
-    return pages;
+    if (lockedWith != null && password != lockedWith) return const DocumentRead.locked();
+    final p = pages;
+    return p == null ? null : DocumentRead(p, pagesNotRead: pagesNotRead);
   }
 }
 
@@ -153,6 +161,32 @@ void main() {
       expect(items[2].rows.single.description, 'ALBAIK');
       expect(recognition.read, hasLength(1));
       expect(importer.state.rowCount, 4);
+    });
+
+    test('a locked PDF asks for its password and opens with the right one; a long one says what was left out', () async {
+      recognition
+        ..pages = [DocPage(line(0.1, [('05/11/2026 ALBAIK', 0.05, 0.5), ('45.00 SAR-', 0.7, 0.2)]))]
+        ..lockedWith = 'secret';
+      await share('locked.pdf', [1, 2, 3]);
+      await importer.checkInbox();
+      final id = importer.state.items.single.id;
+      expect(importer.state.items.single.status, ImportStatus.locked);
+      expect(await importer.unlock(id, 'wrong'), isFalse);
+      expect(importer.state.items.single.status, ImportStatus.locked);
+      expect(await importer.unlock(id, 'secret'), isTrue);
+      expect(importer.state.items.single.status, ImportStatus.read);
+      expect(importer.state.items.single.rows.single.description, 'ALBAIK');
+      expect(importer.state.items.single.pagesNotRead, 0);
+      // Only a locked file is opened again.
+      expect(await importer.unlock(id, 'secret'), isFalse);
+
+      recognition
+        ..lockedWith = null
+        ..pagesNotRead = 7;
+      await share('long.pdf', [4, 5, 6]);
+      await importer.checkInbox();
+      expect(importer.state.items.last.status, ImportStatus.read);
+      expect(importer.state.items.last.pagesNotRead, 7);
     });
 
     test('a shared bank message becomes one row; an unknown file type says so', () async {

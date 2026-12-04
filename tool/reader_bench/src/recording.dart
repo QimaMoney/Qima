@@ -207,10 +207,10 @@ class RecordingRecognition implements TextRecognitionService {
   Future<List<String>?> recognize(String imagePath, List<String> languageTags) => inner.recognize(imagePath, languageTags);
 
   @override
-  Future<List<DocPage>?> readDocument(String path, List<String> languageTags) async {
-    final pages = await inner.readDocument(path, languageTags);
-    recorded = PagesRecording(languages: languageTags, pages: pages);
-    return pages;
+  Future<DocumentRead?> readDocument(String path, List<String> languageTags, {String? password}) async {
+    final read = await inner.readDocument(path, languageTags, password: password);
+    recorded = PagesRecording(languages: languageTags, pages: read?.pages);
+    return read;
   }
 }
 
@@ -296,7 +296,10 @@ class ReplayRecognition implements TextRecognitionService {
   Future<List<String>?> recognize(String imagePath, List<String> languageTags) async => null;
 
   @override
-  Future<List<DocPage>?> readDocument(String path, List<String> languageTags) async => recording?.pages;
+  Future<DocumentRead?> readDocument(String path, List<String> languageTags, {String? password}) async {
+    final pages = recording?.pages;
+    return pages == null ? null : DocumentRead(pages);
+  }
 }
 
 /// A model that gives back the recorded answers. An answer about lines or a

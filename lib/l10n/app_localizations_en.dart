@@ -6986,4 +6986,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get metricFreeCashFlowReading =>
       'Positive and growing is better: it can pay dividends, debt or growth. Negative means it burns cash, which can be fine while it invests heavily.';
+
+  @override
+  String get importStatusLocked => 'This PDF needs its password';
+
+  @override
+  String get importUnlock => 'Enter password';
+
+  @override
+  String get importPasswordTitle => 'PDF password';
+
+  @override
+  String get importPasswordHint => 'Used once to open it, never kept';
+
+  @override
+  String get importPasswordWrong => 'That password didn\'t open it';
+
+  @override
+  String importPagesNotRead(int count) {
+    return 'Only the first pages were read: $count more were left out';
+  }
+
+  @override
+  String modelUsage(int answered, int silent) {
+    return 'Since the app opened: $answered answered, $silent gave nothing';
+  }
 }

@@ -11698,6 +11698,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Positive and growing is better: it can pay dividends, debt or growth. Negative means it burns cash, which can be fine while it invests heavily.'**
   String get metricFreeCashFlowReading;
+
+  /// No description provided for @importStatusLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF needs its password'**
+  String get importStatusLocked;
+
+  /// No description provided for @importUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter password'**
+  String get importUnlock;
+
+  /// No description provided for @importPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF password'**
+  String get importPasswordTitle;
+
+  /// No description provided for @importPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Used once to open it, never kept'**
+  String get importPasswordHint;
+
+  /// No description provided for @importPasswordWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That password didn\'t open it'**
+  String get importPasswordWrong;
+
+  /// No description provided for @importPagesNotRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the first pages were read: {count} more were left out'**
+  String importPagesNotRead(int count);
+
+  /// No description provided for @modelUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Since the app opened: {answered} answered, {silent} gave nothing'**
+  String modelUsage(int answered, int silent);
 }
 
 class _AppLocalizationsDelegate

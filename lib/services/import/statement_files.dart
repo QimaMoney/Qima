@@ -12,7 +12,14 @@ import '../text_recognition_service.dart';
 import 'import_inbox.dart';
 
 /// What reading one file gave.
-enum ReadOutcome { read, unsupported, unreadable }
+enum ReadOutcome {
+  read,
+  unsupported,
+  unreadable,
+
+  /// A PDF that needs its password.
+  locked,
+}
 
 /// One file, read: its rows and what it says about itself.
 class StatementRead {
@@ -20,7 +27,12 @@ class StatementRead {
   final List<StatementRow> rows;
   final StatementFacts facts;
 
-  const StatementRead(this.outcome, [this.rows = const [], this.facts = StatementFacts.none]);
+  /// Pages of a long PDF left out.
+  final int pagesNotRead;
+
+  const StatementRead(this.outcome, [this.rows = const [], this.facts = StatementFacts.none, this.pagesNotRead = 0]);
+
+  StatementRead withPagesNotRead(int n) => StatementRead(outcome, rows, facts, n);
 }
 
 /// Turns one inbox file into statement rows, whatever it is: a PDF (text or
@@ -46,16 +58,17 @@ class StatementFiles {
   static AiAssistProvider _noModel() => const NullAiAssistProvider();
 
   /// [shapes] are how senders write their messages, learned from messages
-  /// the person corrected.
-  Future<StatementRead> read(ImportFile file, {required List<String> languages, List<MessageShape> shapes = const []}) async {
+  /// the person corrected. [password] opens a locked PDF, once.
+  Future<StatementRead> read(ImportFile file, {required List<String> languages, List<MessageShape> shapes = const [], String? password}) async {
     final reader = StatementReader(received: file.receivedAt);
     final ext = file.extension;
     if (!supported.contains(ext)) return const StatementRead(ReadOutcome.unsupported);
     try {
       if (ext == 'pdf' || images.contains(ext)) {
-        final pages = await recognition.readDocument(file.path, languages);
-        if (pages == null) return const StatementRead(ReadOutcome.unreadable);
-        return _labelled(reader, file.path, pages, languages.first);
+        final doc = await recognition.readDocument(file.path, languages, password: password);
+        if (doc == null) return const StatementRead(ReadOutcome.unreadable);
+        if (doc.locked) return const StatementRead(ReadOutcome.locked);
+        return (await _labelled(reader, file.path, doc.pages, languages.first)).withPagesNotRead(doc.pagesNotRead);
       }
       final bytes = await inbox.bytes(file);
       if (ext == 'xlsx') {

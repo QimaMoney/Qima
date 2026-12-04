@@ -108,7 +108,7 @@ class _PdfRecognition implements TextRecognitionService {
   @override
   Future<List<String>?> recognize(String imagePath, List<String> languageTags) async => null;
   @override
-  Future<List<DocPage>?> readDocument(String path, List<String> languageTags) async => [
+  Future<DocumentRead?> readDocument(String path, List<String> languageTags, {String? password}) async => DocumentRead([
         DocPage([
           const DocToken('Today', 0.05, 0.10, 0.2, 0.02),
           const DocToken('Starbucks Olaya Riyadh with a long branch name', 0.05, 0.14, 0.5, 0.025),
@@ -116,7 +116,7 @@ class _PdfRecognition implements TextRecognitionService {
           const DocToken('Amazon', 0.05, 0.18, 0.3, 0.025),
           const DocToken('USD 1,234,567.89', 0.6, 0.18, 0.35, 0.025),
         ]),
-      ];
+      ]);
 }
 
 /// A banking app's account screen: the account and its balance, no
@@ -127,13 +127,13 @@ class _AccountScreen implements TextRecognitionService {
   @override
   Future<List<String>?> recognize(String imagePath, List<String> languageTags) async => null;
   @override
-  Future<List<DocPage>?> readDocument(String path, List<String> languageTags) async => [
+  Future<DocumentRead?> readDocument(String path, List<String> languageTags, {String? password}) async => DocumentRead([
         DocPage([
           const DocToken('Current account', 0.069, 0.109, 0.324, 0.016),
           const DocToken('Available balance', 0.066, 0.189, 0.274, 0.015),
           const DocToken('25,000.00 SAR', 0.069, 0.223, 0.695, 0.049),
         ]),
-      ];
+      ]);
 }
 
 void main() {
